@@ -84,7 +84,7 @@ class KnowledgeRepository {
     private List<Fix> fixes(String sql, Map<String, ?> params) {
         List<Fix> found = jdbc.sql(sql).params(params).query((rs, i) -> new Fix(rs.getLong("id"), rs.getString("problem"),
             List.of((String[]) rs.getArray("phrases").getArray()), rs.getLong("category_id"), rs.getString("type"), rs.getLong("screen_id"),
-            rs.getString("screen"), rs.getString("checklist"), rs.getString("error_code"), rs.getString("status"),
+            rs.getString("screen"), rs.getString("likely_cause"), rs.getString("checklist"), rs.getString("error_code"), rs.getString("status"),
             Audience.valueOf(rs.getString("audience")), rs.getString("created_by"), rs.getString("approved_by"), rs.getInt("version"), new ArrayList<>())).list();
         if (found.isEmpty()) return found;
         Map<Long, Fix> byId = new LinkedHashMap<>();
@@ -130,6 +130,27 @@ class KnowledgeRepository {
     int agreement(String query, long categoryId) {
         return jdbc.sql("select count(*) from (select category_id from tickets where status in ('Resolved','Closed') order by similarity(clean_text, :q) desc limit 5) x where category_id = :c")
             .param("q", query).param("c", categoryId).query(Integer.class).single();
+    }
+
+    /** Sabse naye mahine ke 15 sabse zyada aane wale incident. Ek type ek hi baar aata hai. */
+    List<TopIncident> top(boolean internal) {
+        return jdbc.sql("""
+                with recent as (select * from tickets where created_at >= (select date_trunc('month', max(created_at)) from tickets))
+                select c.name as type, count(*) as n, max(r.created_at)::text as last_seen,
+                  mode() within group (order by nullif(trim(r.resolution_notes), '')) as solution,
+                  mode() within group (order by r.title) as title,
+                  (select min(f.problem) from fixes f where f.category_id = c.id and""" + VISIBLE + """
+                  ) as problem
+                from recent r join categories c on c.id = r.category_id group by c.id, c.name order by n desc, last_seen desc, type limit 15""")
+            .param("internal", internal).query((rs, i) -> new TopIncident(rs.getString("problem") == null ? rs.getString("title") : rs.getString("problem"),
+                rs.getString("type"), rs.getInt("n"), rs.getString("last_seen"), rs.getString("solution"), rs.getString("problem") != null)).list();
+    }
+
+    String typeName(long categoryId) { return jdbc.sql("select name from categories where id = :c").param("c", categoryId).query(String.class).single(); }
+
+    Stats stats() {
+        return jdbc.sql("select count(*), count(distinct category_id), min(created_at)::text, max(created_at)::text from tickets")
+            .query((rs, i) -> new Stats(rs.getInt(1), rs.getInt(2), rs.getString(3), rs.getString(4))).single();
     }
 
     List<String> common() {

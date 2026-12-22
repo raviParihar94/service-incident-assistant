@@ -53,13 +53,14 @@ class FixService {
         params.put("p", problem);
         params.put("ph", phrases.toArray(String[]::new));
         params.put("se", search.toArray(String[]::new));
+        params.put("lc", TextCleaner.mask(r.likelyCause()));
         params.put("ch", TextCleaner.mask(r.checklist()));
         params.put("a", r.audience().name());
         params.put("u", user);
         params.put("id", id);
         long fix = (id == null
-            ? jdbc.sql("insert into fixes(category_id, screen_id, problem, phrases, search_phrases, checklist, audience, status, created_by) values (:c, :s, :p, :ph, :se, :ch, :a, 'DRAFT', :u) returning id")
-            : jdbc.sql("update fixes set category_id = :c, screen_id = :s, problem = :p, phrases = :ph, search_phrases = :se, checklist = :ch, audience = :a, status = 'DRAFT', approved_by = null, approved_at = null, version = version + 1 where id = :id returning id"))
+            ? jdbc.sql("insert into fixes(category_id, screen_id, problem, phrases, search_phrases, likely_cause, checklist, audience, status, created_by) values (:c, :s, :p, :ph, :se, :lc, :ch, :a, 'DRAFT', :u) returning id")
+            : jdbc.sql("update fixes set category_id = :c, screen_id = :s, problem = :p, phrases = :ph, search_phrases = :se, likely_cause = :lc, checklist = :ch, audience = :a, status = 'DRAFT', approved_by = null, approved_at = null, version = version + 1 where id = :id returning id"))
             .params(params).query(Long.class).optional().orElseThrow(FixService::missing);
         jdbc.sql("delete from fix_steps where fix_id = :f").param("f", fix).update();
         jdbc.sql("delete from known_errors where fix_id = :f").param("f", fix).update();

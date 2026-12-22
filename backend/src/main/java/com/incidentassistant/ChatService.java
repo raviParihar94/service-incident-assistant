@@ -60,7 +60,7 @@ class ChatService {
             if (conversations.messages(id).size() != before.size()) return false;
             conversations.add(id, Message.ai(text, before.getLast().buttons()), ai.chatModel());
             return true;
-        }))).map(text -> view(user, id));
+        }))).map(text -> view(user, internal, id));
     }
 
     /** Chalti baatcheet ke beech fix badla ya hataya gaya ho to purane step par nahi chalna. */
@@ -70,18 +70,29 @@ class ChatService {
     }
 
     @Transactional
-    ChatView start(String user, String screenCode) {
+    ChatView start(String user, boolean internal, String screenCode) {
         Long screen = screenCode == null || screenCode.isBlank() ? null : knowledge.screenId(screenCode).orElse(null);
         UUID id = conversations.create(user, screen);
         conversations.add(id, Message.bot("Hello. Please tell me your problem in simple words. If you see an error, type it also.", List.of()));
-        return view(user, id);
+        return view(user, internal, id);
     }
 
     @Transactional(readOnly = true)
-    ChatView view(String user, UUID id) {
+    ChatView view(String user, boolean internal, UUID id) {
         Conversation c = conversations.find(id, user, false).orElseThrow(ChatService::missing);
         List<Match> matches = c.problemText == null ? List.of() : knowledge.similar(knowledge.normalize(c.problemText), c.categoryId);
-        return new ChatView(id, c.state, conversations.messages(id), matches);
+        return new ChatView(id, c.state, conversations.messages(id), matches, solution(c, internal));
+    }
+
+    /** Screen ke neeche wala hissa: type, kaaran aur saare steps, aur user abhi kahan hai. */
+    private Solution solution(Conversation c, boolean internal) {
+        if (c.problem == null || c.categoryId == null) return null;
+        Optional<Fix> fix = current(c, internal);
+        List<SolutionStep> steps = fix.map(Fix::steps).orElse(List.of()).stream().map(s -> new SolutionStep(s.no(), s.instruction(),
+            c.state == State.GUIDING && s.no() == c.currentStep ? "CURRENT"
+                : c.tried.stream().anyMatch(t -> t.startsWith(s.instruction() + " Answer: ")) ? "DONE" : "TODO")).toList();
+        return new Solution(c.problem, knowledge.typeName(c.categoryId), c.confidence, knowledge.past(c.categoryId).total(),
+            fix.map(Fix::likelyCause).orElse(null), fix.map(Fix::checklist).orElse(null), steps);
     }
 
     @Transactional
@@ -99,7 +110,7 @@ class ChatService {
             turn.typed(text, buttons);
         }
         conversations.save(c);
-        return view(user, id);
+        return view(user, internal, id);
     }
 
     private static ResponseStatusException missing() { return new ResponseStatusException(HttpStatus.NOT_FOUND); }

@@ -14,6 +14,7 @@ class FixApiTest extends ApiTest {
     Map<String, Object> fix(String problem, String code) {
         return new HashMap<>(Map.of("problem", problem, "phrases", List.of(problem + " again"), "type", "Warranty", "screen", "Claim list",
             "errorCode", code, "checklist", "Claim no.", "audience", "ALL",
+            "likelyCause", "A filter is on, call 9000000000",
             "steps", List.of(Map.of("instruction", "Clear all filters.", "explanation", "Call 9000000000"), Map.of("instruction", "Search again.", "explanation", ""))));
     }
 
@@ -45,6 +46,7 @@ class FixApiTest extends ApiTest {
         Reply r = ask("dealer", "warranty claim invisible");
         assertThat(r.last().get("step").get("instruction").asString()).isEqualTo("Clear all filters.");
         assertThat(ask("dealer", "getting err-200 on screen").last().get("step").get("instruction").asString()).isEqualTo("Clear all filters.");
+        assertThat(r.body().get("solution").get("likelyCause").asString()).isEqualTo("A filter is on, call [PHONE]");
         r = press("dealer", r, "Explain more");
         assertThat(r.last().get("text").asString()).contains("[PHONE]");
         r = press("dealer", press("dealer", r, "No, still same"), "No, still same");
@@ -70,6 +72,22 @@ class FixApiTest extends ApiTest {
         assertThat(ask("dealer", "margin defect verify").body().toString()).doesNotContain("Margin defect verify", "Clear all filters");
         assertThat(ask("dealer", "error int-900").body().toString()).doesNotContain("Clear all filters");
         assertThat(ask("team", "margin defect verify").last().get("kind").asString()).isEqualTo("STEP");
+    }
+
+    boolean dashboardHasFix(String who, String type) {
+        for (var t : call(who, HttpMethod.GET, "/api/top-incidents", null).body()) if (type.equals(t.get("type").asString())) return t.get("hasFix").asBoolean();
+        throw new AssertionError(type);
+    }
+
+    @Test
+    void dashboardDoesNotTellDealerAboutInternalFix() {
+        var f = fix("Estimate rounding secret", "");
+        f.put("type", "Estimate");
+        f.put("audience", "INTERNAL");
+        approve("approver", save(f));
+        assertThat(dashboardHasFix("team", "Estimate")).isTrue();
+        assertThat(dashboardHasFix("dealer", "Estimate")).isFalse();
+        assertThat(call("dealer", HttpMethod.GET, "/api/top-incidents", null).body().toString()).doesNotContain("secret");
     }
 
     @Test

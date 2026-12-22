@@ -132,4 +132,45 @@ class ChatApiTest extends ApiTest {
         r = say("dealer", press("dealer", r, "Yes, it worked"), "stock showing nil in system");
         assertThat(r.body().toString()).doesNotContain("Please select one of these").contains("Part stock showing zero");
     }
+
+    @Test
+    void solutionShowsTypeCauseAndEveryStepWithProgress() {
+        Reply r = ask("dealer", "irn not generated");
+        var s = r.body().get("solution");
+        assertThat(s.get("problem").asString()).isEqualTo("IRN not generated");
+        assertThat(s.get("match").asString()).isEqualTo("HIGH");
+        assertThat(s.get("similarCount").asInt()).isEqualTo(4);
+        assertThat(s.get("steps")).isEmpty();
+        s = press("dealer", press("dealer", r, "Create invoice"), "Not processed").body().get("solution");
+        assertThat(s.get("likelyCause").asString()).isNotBlank();
+        assertThat(s.get("checklist").asString()).isNotBlank();
+        assertThat(s.get("steps").get(0).get("state").asString()).isEqualTo("DONE");
+        assertThat(s.get("steps").findValuesAsString("state").stream().filter("CURRENT"::equals)).hasSize(1);
+    }
+
+    @Test
+    void noSolutionIsShownUntilProblemIsKnown() {
+        assertThat(open("dealer").body().get("solution").isNull()).isTrue();
+        assertThat(ask("dealer", "bill not coming from system").body().get("solution").isNull()).isTrue();
+    }
+
+    @Test
+    void dashboardShowsTop15IncidentsMostFrequentFirst() {
+        var top = call("dealer", HttpMethod.GET, "/api/top-incidents", null).body();
+        assertThat(top).hasSize(15);
+        var first = top.get(0);
+        assertThat(first.get("title").asString()).isEqualTo("IRN not generated");
+        assertThat(first.get("count").asInt()).isEqualTo(4);
+        assertThat(first.get("hasFix").asBoolean()).isTrue();
+        assertThat(first.get("solution").asString()).contains("GSTIN");
+        for (int i = 1; i < 15; i++) assertThat(top.get(i).get("count").asInt()).isLessThanOrEqualTo(top.get(i - 1).get("count").asInt());
+    }
+
+    @Test
+    void statsCountPastIncidents() {
+        var s = call("dealer", HttpMethod.GET, "/api/stats", null).body();
+        assertThat(s.get("incidents").asInt()).isEqualTo(31);
+        assertThat(s.get("types").asInt()).isEqualTo(15);
+        assertThat(s.get("to").asString()).isEqualTo("2026-11-27");
+    }
 }
