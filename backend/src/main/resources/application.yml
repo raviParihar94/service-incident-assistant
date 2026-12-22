@@ -1,0 +1,23 @@
+spring:
+  application.name: service-incident-assistant
+  config.import: "optional:file:../.env[.properties],optional:file:.env[.properties]"
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/incidents}
+    username: incidents
+    password: ${DB_PASSWORD:}
+  flyway.locations: classpath:db/migration,classpath:db/demo   # asli data se pehle db/demo hatana hai
+server:
+  address: 127.0.0.1
+  port: 8080
+app.ai:   # Ollama isi computer par. enabled: false karne par chat bina AI ke chalti hai
+  enabled: ${AI_ENABLED:true}
+  url: ${OLLAMA_URL:http://127.0.0.1:11434}
+  embed-model: nomic-embed-text
+  # AI se step dobara likhwana. Band hai: llama3.2 aur llama3 dono ne demo steps ka matlab badal diya tha.
+  # Naya model lagao to pehle saare steps ke jawab khud padhkar hi true karna.
+  simple-words: false
+  chat-model: llama3.2
+app.users:
+  dealer: { password: "${DEALER_PASSWORD:}", role: DEALER }
+  team: { password: "${TEAM_PASSWORD:}", role: TEAM }
+  approver: { password: "${APPROVER_PASSWORD:}", role: APPROVER }

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Incident assistant architecture</title>
+<meta name="claude:search" content="Hindi system design plan for a service incident chatbot, in simple words. Shows nine diagrams: end-to-end flow, overview, high level design, message flow, conversation states, confidence, data preparation, database tables and screen layout. Covers Java, Spring AI, Ollama, PostgreSQL and where Redis fits, plus APIs, safety, phases and open questions.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceff4);--soft:light-dark(#e9f2fa,#14263a);--line:light-dark(#c5ced8,#39424f);--blue:light-dark(#0b4f8a,#8cc4f2);--red:light-dark(#c1121f,#ff8a92);
+--person0:light-dark(#fff,#0f1217);--person1:light-dark(#10131a,#d5dbe4);--person2:var(--ink);--plain0:light-dark(#f0f2f5,#252c37);--plain1:light-dark(#5b6472,#8b95a5);--plain2:var(--ink);--java0:#0b4f8a;--java1:light-dark(#0b4f8a,#5fa3da);--java2:#fff;--py0:light-dark(#10131a,#eceff4);--py1:var(--py0);--py2:light-dark(#fff,#10131a);--db0:light-dark(#dcebf8,#1b3a57);--db1:var(--java1);--db2:var(--ink);--good0:var(--db0);--good1:var(--java1);--good2:var(--ink);--warn0:light-dark(#fde8ea,#4a1a20);--warn1:var(--red);--warn2:var(--ink);--group0:var(--bg);--group1:var(--java1);--group2:var(--blue);--zone0:none;--panel0:var(--bg);--panel1:var(--plain1);--panel2:var(--ink);--lane0:none;--lane1:var(--plain1);--lane2:var(--ink);--later0:var(--bg);--later1:var(--plain1);--later2:var(--ink);--label0:none;--label1:none;--label2:var(--ink);--zone1:var(--plain1);--zone2:light-dark(#4a5361,#aab3c0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Mukta,"Nirmala UI",sans-serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+section>*,header>*{max-width:1100px;margin-inline:auto}
+header{background:#0b4f8a;color:#fff;padding-bottom:28px}
+header p{font-size:19px;margin-block:12px 0}header p,section>p,li{text-wrap:pretty}
+section>p{max-width:1100px;padding-right:max(0px,calc(100% - 720px))}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.15;margin-block:0}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.2;margin-block:0 12px}
+h3{font-size:20px;line-height:1.3;margin-block:28px 6px}
+nav{display:flex;gap:4px;padding:0 max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav a{color:var(--blue);padding:10px;min-height:44px;text-decoration:none;font-weight:700}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:2}}
+.soft{background:var(--soft)}
+figure{margin-block:20px 0}figure svg{display:block;width:100%;height:auto}
+figure>div{overflow-x:auto}figcaption{margin-top:10px;font-size:15px}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}
+pre{background:var(--plain0);padding:16px;font:14px/1.55 Consolas,"Nirmala UI",monospace;border-radius:6px}
+code{font:.9em Consolas,monospace;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}th{border-bottom:2px solid var(--blue)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 40px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:2px 12px;margin-block:14px}.bar i{display:block;height:18px;background:var(--java1);align-self:center}.bar span{grid-column:1/-1}.bar b{font-size:22px;line-height:1}
+mark{background:var(--warn0);color:var(--ink);padding:0 3px}
+ol,ul{padding-left:22px}li{margin-block:6px;max-width:75ch}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}.stack tbody tr{border-bottom:1px solid var(--line)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<body>
+<header><h1>Service Incident Assistant: पूरा system design</h1>
+<p>User टूटी-फूटी English में problem लिखेगा। Bot screen और error पूछेगा, सही fix ढूँढेगा और एक-एक step करवाएगा। पूरा backend Java में होगा, AI model अपने server पर चलेगा और Redis की ज़रूरत शुरू में नहीं है।</p></header>
+<nav class="scroll"><a href="#e2e">End-to-end</a><a href="#over">Overview</a><a href="#hld">HLD</a><a href="#tech">क्या-क्या लगेगा</a><a href="#flow">Flow</a><a href="#ai">AI</a><a href="#data">Data</a><a href="#db">Database</a><a href="#ui">Screen</a><a href="#api">API</a><a href="#ops">सुरक्षा</a><a href="#next">आगे क्या</a></nav>
+
+<section id="e2e" class="soft"><h2>End-to-end flow: error आने से fix सीखने तक</h2>
+<figure><div>{{E2E}}</div><figcaption>ऊपर dealer, बीच में हमारा system, नीचे हमारी team। नंबर 1 से 10 तक पढ़। छोटी screen पर दाएँ-बाएँ खिसकाएँ।</figcaption></figure>
+<p>मकसद: <b>ticket बनने से पहले ही problem हल हो जाए।</b> जो हल न हो, उससे bot अगली बार के लिए सीखे।</p>
+<h3>एक असली जैसा example</h3>
+<ol><li>Dealer tax code बना रहा है। Screen पर "Record not found" आता है।</li>
+<li>वह कोने में <b>Help for incident</b> दबाता है।</li>
+<li>Chat खुलता है। Screen ID link के साथ आ जाती है, इसलिए bot screen नहीं पूछता।</li>
+<li>Bot उसी screen और उसी error का approved fix ढूँढता है।</li>
+<li>Bot बताता है: "First, please check that the HSN code is entered." फिर नतीजा पूछता है।</li>
+<li>ठीक हो गया तो बात ख़त्म। Ticket नहीं बना।</li>
+<li>ठीक नहीं हुआ तो ticket का text तैयार मिलता है।</li>
+<li>Team ticket देखकर हल ढूँढती है।</li>
+<li>Team admin screen में error, कारण और steps लिखती है।</li>
+<li>जानकार approve करता है। अगले dealer को यही fix सीधे मिलेगा।</li></ol>
+<p>Error और steps सिर्फ़ example हैं।</p>
+<h3>कौन क्या देखेगा</h3>
+<table class="stack"><thead><tr><th>चीज़</th><th>Dealer</th><th>हमारी team</th></tr></thead><tbody>
+<tr><td>Chat और approved steps</td><td>हाँ</td><td>हाँ</td></tr><tr><td>मिलते incidents, status और % similar</td><td>title, status और तब दिया गया solution</td><td>पूरी जानकारी</td></tr><tr><td>Defect जाँचने वाले सवाल</td><td>नहीं</td><td>हाँ</td></tr><tr><td>नया error और fix जोड़ना</td><td>नहीं</td><td>हाँ</td></tr><tr><td>Dashboard</td><td>नहीं</td><td>हाँ</td></tr></tbody></table>
+<h3>हर महीने का काम</h3>
+<ol><li>पिछले महीने के tickets की CSV लो और personal data हटाओ।</li><li>एक जैसे tickets जोड़कर एक problem बनाओ।</li><li>सबसे ज़्यादा आने वाली 15 problems चुनो।</li><li>हर एक का error, screen, कारण और steps लिखो।</li><li>जानकार से approve करवाओ।</li></ol></section>
+
+<section id="over"><h2>सबसे पहले पूरी तस्वीर</h2>
+<figure><div>{{OVER}}</div><figcaption>Java app बीच में है। हर चीज़ उसी से होकर जाती है। छोटी screen पर diagram को दाएँ-बाएँ खिसकाएँ।</figcaption></figure>
+<p>इसे service center के counter की तरह सोच:</p>
+<ul><li><b>Java app counter का मैनेजर है।</b> तय करता है कि अब क्या पूछना है और कौन सा fix देना है।</li>
+<li><b>Database फ़ाइलों की अलमारी है।</b> पुराने tickets, FAQ और approved fix यहीं हैं।</li>
+<li><b>AI model अच्छा बोलने वाला साथी है।</b> टूटी-फूटी बात समझता है और step को आसान शब्दों में बताता है। Fix खुद तय नहीं करता।</li></ul></section>
+
+<section class="soft"><h2>तेरी images से design में क्या बदला</h2>
+<table class="stack"><thead><tr><th>Image में दिखा</th><th>हमारे design में</th></tr></thead><tbody>
+<tr><td>Input box के नीचे 6 क्लिक करने वाले सवाल</td><td>वहाँ ये example जैसे लगते हैं। हम दो lists देंगे: user के recent सवाल और सबके common सवाल</td></tr>
+<tr><td>सवालों में error code और part number भी हैं</td><td>Code को सबसे पहले हूबहू ढूँढेंगे। Masking और सफ़ाई इन्हें छेड़ेगी नहीं</td></tr>
+<tr><td>बाईं तरफ़ fix, दाईं तरफ़ मिलते tickets और %</td><td>यही बँटवारा रहेगा, बस बाईं तरफ़ बातचीत चलेगी</td></tr>
+<tr><td>अलग FAQ sheet: सवाल और problem का ब्योरा</td><td>यह दूसरा data source है, इसलिए <code>faqs</code> table जुड़ी</td></tr>
+<tr><td>FAQ की कुछ lines में लिखा है कि कारण या हल record नहीं हुआ</td><td>ऐसी lines से fix नहीं बनेगा। जानकार पहले जवाब लिखेगा, तब bot दिखाएगा</td></tr></tbody></table>
+<p>FAQ sheet के सिर्फ़ पहले दो columns दिख रहे हैं। आगे resolution वाला column है या नहीं, यह देखना ज़रूरी है।</p></section>
+
+<section id="hld"><h2>HLD: अंदर के सारे हिस्से</h2>
+<figure><div>{{HLD}}</div><figcaption>HLD यानी High Level Design: कौन-कौन से हिस्से हैं और कौन किससे बात करता है। टूटी line = बाद में जुड़ेगा।</figcaption></figure>
+<p>Java app एक ही है, पर अंदर साफ़ हिस्सों में बँटी है। इसे <b>modular monolith</b> कहते हैं। अभी 10 अलग-अलग services बनाना बेवजह का बोझ होगा।</p>
+<table class="stack"><thead><tr><th>Java का हिस्सा</th><th>काम</th></tr></thead><tbody>
+<tr><td>Chat API</td><td>Message लेता है और जवाब टुकड़ों में भेजता है, जैसे कोई type कर रहा हो (इसे SSE कहते हैं)</td></tr>
+<tr><td>Security</td><td>Login, कौन क्या देख सकता है, और एक मिनट में कितने messages</td></tr>
+<tr><td>Conversation</td><td>याद रखता है कि user ने क्या बताया और वह किस step पर है</td></tr>
+<tr><td>Text सफ़ाई</td><td>Phone, email, GSTIN, VIN और गाड़ी का नंबर छिपाता है। "bill" को "invoice" समझता है</td></tr>
+<tr><td>Search</td><td>Error code, FAQ और पुराने tickets में ढूँढता है</td></tr>
+<tr><td>Confidence</td><td>तय करता है कि fix देना है, पूछना है या रुकना है</td></tr>
+<tr><td>Answer writer</td><td>Approved step AI को देकर आसान English में समझवाता है</td></tr>
+<tr><td>Ticket draft</td><td>हल न निकले तो सारी जानकारी जोड़कर ticket का text बनाता है</td></tr>
+<tr><td>Import + admin</td><td>CSV लाता है और fix approve करने की screen देता है</td></tr>
+<tr><td>History</td><td>Recent सवाल, common सवाल और सही/गलत का feedback</td></tr></tbody></table></section>
+
+<section id="tech" class="soft"><h2>क्या-क्या लगेगा, और क्यों</h2>
+<table class="stack"><thead><tr><th>चीज़</th><th>काम</th><th>यही क्यों</th></tr></thead><tbody>
+<tr><td>Java 25 + Spring Boot</td><td>पूरा backend</td><td>तुझे एक ही भाषा सँभालनी है</td></tr>
+<tr><td>Spring AI</td><td>Java को AI से जोड़ना</td><td>कल model बदले तो code कम बदलेगा</td></tr>
+<tr><td>Ollama</td><td>AI model अपने server पर चलाना</td><td>Text बाहर नहीं जाता</td></tr>
+<tr><td>PostgreSQL</td><td>सारा data</td><td>भरोसेमंद, और search भी इसी में हो जाती है</td></tr>
+<tr><td>pgvector</td><td>मतलब वाली search</td><td>अलग vector database नहीं चाहिए</td></tr>
+<tr><td>pg_trgm</td><td>Typo वाली search</td><td>PostgreSQL के साथ ही आता है</td></tr>
+<tr><td>React</td><td>Chat screen</td><td>Live chat बनाना आसान</td></tr>
+<tr><td>Nginx</td><td>सबसे आगे का दरवाज़ा</td><td>HTTPS सँभालता है, अंदर का कुछ नहीं दिखने देता</td></tr>
+<tr><td>Docker Compose</td><td>सब कुछ एक साथ चलाना</td><td>एक command से system चालू</td></tr>
+<tr><td>Prometheus + Grafana</td><td>System की सेहत देखना</td><td>धीमा या बंद हो तो पता चले। Phase 5 में</td></tr></tbody></table>
+<h3>Redis कहाँ लगेगा</h3>
+<p>Redis बहुत तेज़ याददाश्त है, जैसे मेज़ पर रखी पर्ची। PostgreSQL अलमारी है। <b>पहले version में Redis नहीं लगाएँगे</b>, क्योंकि एक service center की team जितने users के लिए PostgreSQL काफ़ी होना चाहिए।</p>
+<table class="stack"><thead><tr><th>काम</th><th>अभी</th><th>Redis कब लाएँ</th></tr></thead><tbody>
+<tr><td>Common सवालों की list</td><td>Java की अपनी memory में, 10 मिनट</td><td>App की 2+ copy चलें और सबमें list एक जैसी चाहिए</td></tr>
+<tr><td>एक मिनट में कितने messages</td><td>Java की memory में गिनती</td><td>2+ copy में गिनती एक जगह रखनी हो</td></tr>
+<tr><td>चल रही बातचीत</td><td>PostgreSQL</td><td>नापने पर यही धीमा निकले। असली copy फिर भी PostgreSQL में रहेगी</td></tr></tbody></table>
+<p>AI का जवाब सबसे धीमा हिस्सा होगा, और Redis उसे तेज़ नहीं करता। उसके लिए GPU और छोटा model काम आते हैं।</p>
+<h3>ये चीज़ें अभी नहीं लगानी</h3>
+<ul><li><b>Kafka:</b> बहुत सारे systems में लगातार data भेजने के लिए है। हमारे पास एक app है।</li><li><b>Kubernetes:</b> बहुत सारे servers सँभालने के लिए है।</li><li><b>Elasticsearch:</b> इतने कम tickets PostgreSQL आराम से ढूँढ लेगा।</li></ul></section>
+
+<section id="flow"><h2>एक message भेजने पर क्या-क्या होता है</h2>
+<figure><div>{{MSG}}</div><figcaption>नीला = Java, काला = AI (dark theme में सफ़ेद), लाल = bot रुककर पूछता है या ticket की तरफ़ जाता है।</figcaption></figure>
+<h3>पूरी बातचीत का example</h3>
+<table class="stack"><thead><tr><th>कौन</th><th>Message</th><th>अंदर क्या हुआ</th></tr></thead><tbody>
+<tr><td>User</td><td>irn not genrate</td><td>काम समझा, screen और error नहीं पता</td></tr>
+<tr><td>Bot</td><td>Which screen are you on? You can type the screen ID or the menu path.</td><td>हालत: COLLECTING, सवाल 1</td></tr>
+<tr><td>User</td><td>dont know id. billing then invoice</td><td>Path को <code>screens</code> table से मिलाया</td></tr>
+<tr><td>Bot</td><td>That is enough, thank you. Do you see any error message?</td><td>सवाल 2</td></tr>
+<tr><td>User</td><td>invalid gstin</td><td>Screen + error से approved fix मिला</td></tr>
+<tr><td>Bot</td><td>Step 1: Open the customer details and check the GSTIN. Is it 15 characters long?</td><td>हालत: GUIDING, step 1</td></tr></tbody></table>
+<p>Screen का path और steps सिर्फ़ example हैं। असली वाले जानकार व्यक्ति से आएँगे।</p>
+<h3>Bot को याद कैसे रहता है</h3>
+<figure><div>{{STATE}}</div><figcaption>हर बातचीत की एक "हालत" database में रहती है। Browser बंद हो जाए तब भी user वहीं से शुरू कर सकता है।</figcaption></figure>
+<h3>पहले क्या solution दिया था</h3>
+<p>Problem का type समझते ही bot उसी type के पुराने incidents के solution दिखाएगा, सबसे ज़्यादा काम आया हुआ सबसे ऊपर। यह <code>tickets</code> के <code>resolution_notes</code> से आएगा। जहाँ solution लिखा ही नहीं गया, वहाँ bot साफ़ बोलेगा कि record नहीं है।</p>
+<h3>पूछने के नियम</h3>
+<ul><li>Help link से screen ID आ गई हो तो screen मत पूछो।</li><li>एक बार में एक सवाल, fix से पहले ज़्यादा से ज़्यादा 3।</li><li>User जो बता चुका है, वह दोबारा नहीं पूछना।</li><li>Screen न पता हो तो 4-5 screens के buttons दिखाना।</li><li>Step काम न करे तो अगला step। सब ख़त्म हो जाएँ तो ticket draft।</li></ul></section>
+
+<section class="soft"><h2>Bot को पता होना चाहिए कि उसे कब नहीं पता</h2>
+<figure><div>{{CONF}}</div><figcaption>सीमा कितनी हो, यह test के सवाल देखकर तय होगा।</figcaption></figure>
+<p>एक नियम सबसे ऊपर है: <b>approved fix नहीं है तो steps भी नहीं</b>, चाहे score कितना भी अच्छा हो। तब bot मिलते tickets और ticket draft देगा।</p>
+<p>Screen पर "82%" नहीं, <b>"82% similar"</b> लिखेंगे। यह बताता है कि पुराना ticket कितना मिलता है, यह नहीं कि fix 82% सही है।</p></section>
+
+<section id="ai"><h2>AI दो बार काम आता है, फ़ैसला Java करता है</h2>
+<div class="two"><div><h3>पहली बार: बात समझना</h3><p>AI टूटी-फूटी English से काम की बातें निकालकर देता है:</p><pre>{
+  "action": "GENERATE_IRN",
+  "screen": "billing then invoice",
+  "errorText": "invalid gstin",
+  "errorCode": null
+}</pre><p>Java इसे अपनी tables से मिलाता है। Table में नहीं है तो नहीं मानेगा।</p></div>
+<div><h3>दूसरी बार: समझाना</h3><p>AI को सिर्फ़ एक approved step और बातचीत दी जाती है। वह उसे आसान शब्दों में समझाता है।</p><p>Approved step screen पर <b>हूबहू</b> दिखेगा और AI का समझाना उसके साथ। AI कुछ गड़बड़ बोल दे, तब भी सही step सामने रहेगा।</p></div></div>
+<h3>Search तीन तरह से होगी</h3>
+<ol><li><b>Code से:</b> error code या part number हूबहू मिला तो सबसे ऊपर।</li><li><b>शब्दों से</b> (<code>pg_trgm</code>): शब्द को 3-3 अक्षरों में तोड़कर मिलाता है, इसलिए typo चल जाता है।</li><li><b>मतलब से</b> (<code>pgvector</code>): वाक्य को 768 numbers में बदलते हैं। मिलते मतलब के numbers पास होते हैं।</li></ol>
+<p>शब्दों से मेल कितना निकलता है, <code>pg_trgm</code> के formula से:</p>
+<div class="bar"><span>"irn not genrated" और "irn not generated"</span><div style="align-self:center"><i style="width:{{S1}}%"></i></div><b>{{S1}}%</b><span>"bill not coming from system" और "invoice not generated"</span><div style="align-self:center"><i style="width:{{S2}}%;background:var(--red)"></i></div><b>{{S2}}%</b></div>
+<p>दूसरे में मतलब पास है पर शब्द अलग हैं। इसीलिए dictionary (<code>glossary</code>) और मतलब वाली search भी चाहिए।</p>
+<p>तीनों की lists को position के हिसाब से जोड़कर top 5 बनते हैं (नाम: Reciprocal Rank Fusion)। Problem का type उन्हीं 5 tickets के type से तय होता है, इसलिए <b>अलग से कोई model train नहीं करना</b>।</p>
+<h3>कौन सा AI model</h3>
+<p>Chat के लिए 7-8B size के 2-3 open models को 50 असली जैसे सवालों पर चलाकर चुनेंगे। ऐसे model को GPU में करीब 8 GB या ज़्यादा memory चाहिए। Embedding के लिए पहला उम्मीदवार <code>nomic-embed-text</code> है, जो 768 numbers देता है। चुनने से पहले हर model का license भी देखना होगा।</p></section>
+
+<section id="data" class="soft"><h2>Data तीन जगह से आएगा</h2>
+<figure><div>{{PIPE}}</div><figcaption>Fix और FAQ के जवाब जानकार की मंज़ूरी के बिना user तक नहीं पहुँचते।</figcaption></figure>
+<h3>Data कैसा दिखेगा</h3><p>ये सब बनावटी examples हैं।</p>
+<table class="stack"><thead><tr><th>Table</th><th>एक line ऐसी होगी</th></tr></thead><tbody>
+<tr><td>tickets</td><td>DEMO-101, IRN not generated, IRN / e-invoice, Resolved, 2026-11-03</td></tr>
+<tr><td>faqs</td><td>"Why is the receipt not printing?", जवाब, APPROVED</td></tr>
+<tr><td>screens</td><td>BIL-01, Create invoice, Billing &gt; Invoice &gt; Create</td></tr>
+<tr><td>known_errors</td><td>BIL-01, ERR-100, "Invalid GSTIN", fix 7</td></tr>
+<tr><td>fix_steps</td><td>fix 7, step 1, "Open customer details and check the GSTIN", "GSTIN has 15 characters"</td></tr>
+<tr><td>glossary</td><td>bill = invoice</td></tr></tbody></table>
+<div class="two"><div><h3>User ने लिखा</h3><pre style="white-space:pre-wrap">ERR-100 for gstin <mark>29ABCDE1234F1Z5</mark>, call <mark>9000000000</mark></pre></div><div><h3>Save हुआ</h3><pre style="white-space:pre-wrap">ERR-100 for gstin <mark>[GSTIN]</mark>, call <mark>[PHONE]</mark></pre></div></div>
+<p>Error code बचा रहा, personal data छिप गया। लोगों के नाम pattern से नहीं पकड़े जा सकते, इसलिए customer name वाला column export से पहले ही हटवाना होगा।</p></section>
+
+<section id="db"><h2>Database में 11 tables हैं</h2>
+<figure><div>{{ER}}</div><figcaption>PK = उस line की पहचान, FK = दूसरी table का पता। <code>conversations</code> के category, screen और fix वाले रिश्ते FK से दिखाए हैं, तीर नहीं खींचे।</figcaption></figure>
+<ul><li><b>सीखने वाला data:</b> tickets, faqs, screens, known_errors, fixes, fix_steps, categories, glossary।</li><li><b>बातचीत वाला data:</b> conversations, messages, feedback।</li><li><code>audience</code> बताता है कि fix या FAQ सबके लिए है या सिर्फ़ हमारी team के लिए।</li><li><code>user_ref</code> में नाम नहीं, login की ID रहेगी। Recent सवाल दिखाने के लिए यह चाहिए।</li></ul></section>
+
+<section id="ui" class="soft"><h2>Screen ऐसी दिखेगी</h2>
+<figure><div>{{UI}}</div><figcaption>सारा data बनावटी है। Phone पर "Similar incidents" chat के नीचे आएगा।</figcaption></figure>
+<ul><li><b>Your recent:</b> उसी user के पिछले 5 सवाल। Click करने पर पुरानी बातचीत खुलेगी।</li><li><b>Common:</b> पिछले 30 दिन की सबसे ज़्यादा आई problems। यहाँ हमारा लिखा साफ़ सवाल दिखेगा, किसी user का text नहीं।</li><li><b>Buttons:</b> user को कम type करना पड़े, इसलिए आम जवाब buttons में।</li><li>रंग और नाम हमारे अपने हैं। पुराने tool से सिर्फ़ idea लिया है।</li></ul></section>
+
+<section id="api"><h2>Screen और Java इन APIs से बात करेंगे</h2>
+<table class="stack"><thead><tr><th>API</th><th>काम</th></tr></thead><tbody>
+<tr><td><code>POST /api/conversations</code></td><td>नई बातचीत शुरू, Help link से आई screen ID के साथ</td></tr>
+<tr><td><code>POST /api/conversations/{id}/messages</code></td><td>Message भेजो, जवाब live आता है</td></tr>
+<tr><td><code>GET /api/conversations/{id}</code></td><td>पुरानी बातचीत खोलो</td></tr>
+<tr><td><code>GET /api/me/recent</code></td><td>मेरे recent सवाल</td></tr>
+<tr><td><code>GET /api/common-questions</code></td><td>सबके common सवाल</td></tr>
+<tr><td><code>GET /api/incidents/{id}</code></td><td>एक पुराना ticket देखो</td></tr>
+<tr><td><code>POST /api/feedback</code></td><td>सही था या गलत</td></tr>
+<tr><td><code>POST /api/admin/fixes</code></td><td>नया error और उसके steps जोड़ो (सिर्फ़ team)</td></tr>
+<tr><td><code>GET /api/admin/stats</code></td><td>Dashboard की गिनती (सिर्फ़ team)</td></tr>
+<tr><td><code>POST /api/admin/import</code></td><td>CSV डालो (सिर्फ़ admin)</td></tr>
+<tr><td><code>POST /api/admin/fixes/{id}/approve</code></td><td>Fix मंज़ूर करो (सिर्फ़ जानकार)</td></tr></tbody></table>
+<h3>Bot का एक जवाब</h3>
+<pre>{
+  "state": "GUIDING",
+  "confidence": "HIGH",
+  "message": "The customer's GSTIN looks like the problem.",
+  "step": {
+    "no": 1, "total": 3,
+    "instruction": "Open customer details and check the GSTIN"
+  },
+  "buttons": ["It is correct", "It is wrong", "Explain more"],
+  "matches": [{"ticketNo": "DEMO-101", "similarity": 82}]
+}</pre></section>
+
+<section id="ops" class="soft"><h2>सुरक्षा और खराबी का इंतज़ाम</h2>
+<div class="two"><div><h3>Data सुरक्षित कैसे रहेगा</h3><ul><li>बाहर से सिर्फ़ Nginx दिखेगा। Database और AI अंदर बंद रहेंगे।</li><li>User सिर्फ़ अपनी बातचीत देख सकेगा।</li><li>Personal data AI तक पहुँचने और save होने से पहले छिपेगा।</li><li>Ticket या message में लिखी बात AI के लिए सिर्फ़ जानकारी है, आदेश नहीं। AI database में कुछ बदल नहीं सकता।</li></ul></div>
+<div><h3>कुछ बंद हो जाए तो</h3><ul><li><b>AI बंद:</b> approved step फिर भी दिखेगा, सवाल buttons से पूछे जाएँगे। बस बातचीत सादी होगी।</li><li><b>AI धीमा:</b> step तुरंत दिखेगा, समझाना बाद में आएगा।</li><li><b>Database बंद:</b> bot साफ़ बोलेगा कि अभी नहीं चल रहा।</li><li><b>Server खराब:</b> रात के backup से वापस लाएँगे।</li></ul></div></div></section>
+
+<section id="next"><h2>काम पाँच हिस्सों में होगा</h2>
+<table class="stack"><thead><tr><th>Phase</th><th>क्या बनेगा</th><th>कब पूरा माना जाएगा</th></tr></thead><tbody>
+<tr><td>1. Data की नींव</td><td>नकली data, 11 tables, masking, code और शब्द वाली search</td><td>दोबारा import पर duplicate न बनें, codes सही-सलामत रहें</td></tr>
+<tr><td>2. बातचीत</td><td>हालत, सवाल पूछना, steps, ticket draft। अभी बिना AI</td><td>10 नकली problems शुरू से अंत तक चलें</td></tr>
+<tr><td>3. AI</td><td>बात समझना, समझाना, मतलब वाली search, model चुनना</td><td>50 सवालों पर कोई गलत step न जोड़े</td></tr>
+<tr><td>4. Screen</td><td>Chat, similar incidents, recent, common, admin, dashboard, Help link</td><td>2-3 लोग बिना समझाए चला लें</td></tr>
+<tr><td>5. असली data</td><td>Import, approve, सीमाएँ, monitoring</td><td>High वाले जवाब 90%+ सही हों</td></tr></tbody></table>
+<p><b>पहला demo छोटा रहेगा:</b> सिर्फ़ 15 सबसे आम problems, अपने internal server पर। Vehicle या claim का live status इसमें नहीं है।</p>
+<p>AI को तीसरे नंबर पर रखा है, ताकि उसके बिना भी system सही चले। नकली data से सिर्फ़ यह पता चलेगा कि system चल रहा है, असली accuracy Phase 5 में दिखेगी।</p>
+<h3>तुझे ये बातें पक्की करनी हैं</h3>
+<ol><li><b>लिखित permission:</b> tickets, FAQ, screens और error codes, चारों के लिए।</li><li><b>Dealer को कितना दिखाना है?</b> ऊपर वाली "कौन क्या देखेगा" table manager से पक्की करवा ले। मैंने इसे बातचीत से समझा है।</li><li><b>Help link कौन लगाएगा?</b> यह मौजूदा application की हर screen में जोड़ना पड़ेगा।</li><li><b>FAQ sheet के बाकी columns</b> और tickets में हल लिखा है या नहीं।</li><li><b>15 types की list</b> और सबसे ज़्यादा problem वाली 5 screens: ID, path, आम errors।</li><li><b>जानकार व्यक्ति</b> जो fix approve करेगा।</li><li><b>Server:</b> GPU वाला मिलेगा या नहीं, और एक साथ कितने लोग chat करेंगे।</li><li><b>बातचीत का record</b> कितने दिन रखना है।</li></ol></section>
+</body></html>

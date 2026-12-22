@@ -1,0 +1,135 @@
+package com.incidentassistant;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
+
+class ChatApiTest extends ApiTest {
+    @Test
+    void typoStillFindsProblemAndAsksForScreen() {
+        Reply r = ask("dealer", "irn not genrate");
+        assertThat(r.status()).isEqualTo(200);
+        assertThat(r.last().get("text").asString()).isEqualTo("Which screen are you on?");
+        assertThat(r.last().get("buttons")).hasSize(3);
+    }
+
+    @Test
+    void showsHowSameTypeWasSolvedBeforeMostUsedFirst() {
+        var past = ask("dealer", "IRN not generated").message("PAST").get("past");
+        assertThat(past.get("total").asInt()).isEqualTo(4);
+        assertThat(past.get("notRecorded").asInt()).isEqualTo(1);
+        assertThat(past.get("items").get(0).get("solution").asString()).contains("GSTIN");
+        assertThat(past.get("items").get(0).get("ticketNos")).hasSize(2);
+    }
+
+    @Test
+    void similarIncidentsCarryStatusPercentAndSolution() {
+        var m = ask("dealer", "IRN not generated").body().get("matches").get(0);
+        assertThat(m.get("ticketNo").asString()).isEqualTo("DEMO-101");
+        assertThat(m.get("similarity").asInt()).isEqualTo(100);
+        assertThat(m.get("status").asString()).isEqualTo("Resolved");
+        assertThat(m.get("solution").asString()).contains("GSTIN");
+    }
+
+    @Test
+    void unsolvedStepsEndInTicketDraftWithEverythingTried() {
+        Reply r = press("dealer", ask("dealer", "irn not generated"), "Create invoice");
+        assertThat(r.last().get("step").get("no").asInt()).isEqualTo(1);
+        assertThat(r.last().get("step").get("total").asInt()).isEqualTo(3);
+        r = say("dealer", r, "not processed");
+        r = say("dealer", r, "how to check");
+        assertThat(r.last().get("text").asString()).contains("exactly 15");
+        r = press("dealer", r, "Yes, it is correct");
+        r = say("dealer", r, "no");
+        assertThat(r.last().get("kind").asString()).isEqualTo("DRAFT");
+        assertThat(r.last().get("text").asString()).contains("Problem: irn not generated", "Screen: Create invoice", "Answer: not processed", "3. Go back");
+        assertThat(r.body().get("state").asString()).isEqualTo("ESCALATED");
+    }
+
+    @Test
+    void solvedChatStoresFeedback() {
+        Reply r = press("dealer", ask("dealer", "irn not generated"), "Create invoice");
+        r = press("dealer", r, "Processed");
+        assertThat(r.last().get("step").get("total").asInt()).isEqualTo(2);
+        r = press("dealer", r, "Yes, it worked");
+        assertThat(r.body().get("state").asString()).isEqualTo("RESOLVED");
+        r = press("dealer", r, "Yes, useful");
+        assertThat(jdbc.sql("select is_correct from feedback where conversation_id = ?::uuid").param(r.id()).query(Boolean.class).single()).isTrue();
+    }
+
+    @Test
+    void screenNamedByUserIsNotAskedAgain() {
+        assertThat(ask("dealer", "irn not generated in print invoice").last().get("kind").asString()).isEqualTo("STEP");
+    }
+
+    @Test
+    void problemNameThatContainsAScreenNameStillAsksScreen() {
+        assertThat(ask("dealer", "job card not getting close").last().get("text").asString()).isEqualTo("Which screen are you on?");
+    }
+
+    @Test
+    void helpLinkScreenIsNotAskedAgain() {
+        Reply r = call("dealer", HttpMethod.POST, "/api/conversations", Map.of("screen", "BIL-02"));
+        assertThat(say("dealer", r, "irn not generated").last().get("step").get("instruction").asString()).contains("look for the IRN number");
+    }
+
+    @Test
+    void unclearProblemGivesChoices() {
+        Reply r = ask("dealer", "bill not coming from system");
+        assertThat(r.last().get("buttons")).hasSize(4);
+        assertThat(press("dealer", r, "IRN not generated").last().get("text").asString()).isEqualTo("Which screen are you on?");
+    }
+
+    @Test
+    void textItCannotUnderstandIsAskedOnceThenDrafted() {
+        Reply r = ask("dealer", "asdf qwerty");
+        assertThat(r.last().get("text").asString()).contains("did not understand");
+        assertThat(say("dealer", r, "zzz").last().get("kind").asString()).isEqualTo("DRAFT");
+    }
+
+    @Test
+    void personalDataIsNeverStored() {
+        Reply r = ask("dealer", "irn not generated call 9000000000");
+        assertThat(r.body().toString()).contains("[PHONE]").doesNotContain("9000000000");
+        assertThat(jdbc.sql("select count(*) from messages where payload::text like '%9000000000%' or masked_text like '%9000000000%'").query(Long.class).single()).isZero();
+    }
+
+    @Test
+    void chatOfAnotherUserIsHidden() {
+        Reply mine = ask("dealer-a", "irn not generated");
+        assertThat(call("dealer-b", HttpMethod.GET, "/api/conversations/" + mine.id(), null).status()).isEqualTo(404);
+        assertThat(say("dealer-b", mine, "hello").status()).isEqualTo(404);
+    }
+
+    @Test
+    void oldButtonCannotBePressedAgain() {
+        Reply first = ask("dealer", "irn not generated");
+        press("dealer", first, "Create invoice");
+        assertThat(press("dealer", first, "Create invoice").status()).isEqualTo(409);
+    }
+
+    @Test
+    void emptyMessageIsRejected() {
+        assertThat(say("dealer", open("dealer"), "  ").status()).isEqualTo(400);
+    }
+
+    @Test
+    void recentShowsOnlyOwnQuestionsAndCommonShowsCleanNames() {
+        ask("dealer-r", "irn not genrate");
+        Reply recent = call("dealer-r", HttpMethod.GET, "/api/me/recent", null);
+        assertThat(recent.body()).hasSize(1);
+        assertThat(recent.body().get(0).get("text").asString()).isEqualTo("irn not genrate");
+        Reply common = call("dealer-r", HttpMethod.GET, "/api/common-questions", null);
+        assertThat(common.body()).hasSize(4);
+        assertThat(common.body().toString()).contains("IRN not generated").doesNotContain("genrate");
+    }
+
+    @Test
+    void afterSolvingUserCanTypeANewProblemInOwnWords() {
+        Reply r = press("dealer", press("dealer", ask("dealer", "irn not generated"), "Create invoice"), "Processed");
+        r = say("dealer", press("dealer", r, "Yes, it worked"), "stock showing nil in system");
+        assertThat(r.body().toString()).doesNotContain("Please select one of these").contains("Part stock showing zero");
+    }
+}

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Service incident assistant</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1217);--ink:light-dark(#10131a,#eceff4);--dim:light-dark(#4a5361,#aab3c0);--grey:light-dark(#f0f2f5,#252c37);--line:light-dark(#8b95a5,#5b6675);--soft:light-dark(#dcebf8,#1b3a57);--blue:#0b4f8a;--edge:light-dark(#0b4f8a,#5fa3da);--link:light-dark(#0b4f8a,#8cc4f2);--red:light-dark(#c1121f,#ff8a92);--pink:light-dark(#fde8ea,#4a1a20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:12px 16px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+header{background:var(--blue);color:#fff;border-radius:8px;padding:8px 10px 8px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:21px;line-height:1.2;margin:0}h2{font-size:18px;margin:0 0 10px;color:var(--link);text-align:center}
+button,input{font:inherit;color:inherit}button{min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:8px;background:var(--bg);font-weight:600;cursor:pointer;text-align:left}
+button:hover{border-color:var(--edge)}:focus-visible{outline:3px solid var(--edge);outline-offset:2px}button:disabled{opacity:.55;cursor:default;border-color:var(--line)}
+header button{background:#fff;color:#0b4f8a;border-color:#fff;flex:none}
+.box{border:2px solid var(--line);border-radius:8px;padding:14px}
+#side{border-color:var(--edge)}
+#log{height:min(62vh,520px);overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.u,.b{padding:9px 16px;border-radius:8px;max-width:82%;overflow-wrap:anywhere;white-space:pre-line}
+.u{align-self:flex-end;background:var(--soft);border:2px solid var(--edge)}
+.b{align-self:flex-start;background:var(--grey);border:2px solid var(--line)}
+.step{background:var(--soft);border:2px solid var(--edge);border-radius:8px;padding:14px 18px}.step b{display:block}.step p{margin:4px 0 0}
+.past{border:2px solid var(--edge);border-radius:8px;padding:14px 18px}.past ol{margin:6px 0;padding-left:22px}.past li{margin-bottom:6px}.past small{display:block}
+.draft{background:var(--pink);border:2px solid var(--red);border-radius:8px;padding:14px 18px}.draft pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+#f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+#msg{height:58px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);padding:0 16px}#msg::placeholder{color:var(--dim);opacity:1}
+#f button{background:var(--blue);color:#fff;border-color:var(--blue);padding-inline:36px}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center}.row button{background:var(--grey)}
+details{background:var(--grey);border:2px solid var(--line);border-radius:8px;margin-bottom:10px}summary{padding:10px 14px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary b,summary span{display:block}
+details p{margin:0;padding:0 14px 12px;font-size:15px}.sol{font-size:15px;margin-top:8px}.bar{height:6px;background:var(--bg);border-radius:3px;margin-top:6px}.bar i{display:block;height:100%;background:var(--edge);border-radius:3px}
+small,.note{font-size:14px;color:var(--dim)}.note{margin:0}
+@media(min-width:760px){main{grid-template-columns:minmax(0,1fr) minmax(230px,34%)}header,#f,#admin,.lists,.note{grid-column:1/-1}#side{order:0;overflow-y:auto;max-height:min(calc(62vh + 32px),552px)}}
+@media(max-width:759px){#side{order:5}.note{order:6}.row{grid-template-columns:minmax(0,1fr);gap:4px}#f button[type=submit]{padding-inline:18px}h1{font-size:18px}}
+.lists{display:grid;gap:12px}
+[hidden]{display:none!important}
+header{flex-wrap:wrap}.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select,#admin input,#admin textarea{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px;width:100%}.tools select{width:auto}
+#admin{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){#admin{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+#admin h2{text-align:left}#fx{display:grid;gap:14px;align-content:start}#fx label{display:grid;gap:4px;font-weight:600}#fx small{font-weight:400}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.st{border:2px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:8px}.st>div{display:flex;justify-content:space-between;align-items:center}
+.main{background:var(--blue);color:#fff;border-color:var(--blue)}.fix{background:var(--grey);border:2px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}.fix p{margin:4px 0 8px;font-size:15px}.fix ol{margin:0 0 10px;padding-left:22px;font-size:15px}
+.live{color:var(--link)}.wait{color:var(--red)}#ok{margin:0;font-weight:600}
+.ai{display:block;margin-bottom:.25rem;opacity:.8}
+</style></head><body><main>
+<header><h1>Service Incident Assistant</h1><div class="tools"><span id="who"></span><button id="manage" type="button" hidden>Manage fixes</button><button id="new" type="button">New chat</button><button id="out" type="button">Log out</button></div></header>
+<section class="box chat" aria-label="Chat"><div id="log" role="log" aria-live="polite" tabindex="0"></div></section>
+<aside class="box chat" id="side"><h2>Similar incidents</h2><div id="sim"></div></aside>
+<form id="f" class="chat"><input id="msg" autocomplete="off" maxlength="500" aria-label="Your problem" placeholder="Type your problem, with any error code"><button type="submit">Send</button></form>
+<div class="lists chat"><div class="row"><b>Your recent</b><div class="chips" id="recent"></div></div><div class="row"><b>Common</b><div class="chips" id="common"></div></div></div>
+<section class="box" id="admin" hidden>
+<form id="fx"><h2 id="fxh">Add a new fix</h2>
+<label>Problem<small>Write it the way a user will say it</small><input id="fProblem" required maxlength="120" list="dlP" placeholder="Warranty claim not showing"></label>
+<label>Other ways users may say it<small>One on each line</small><textarea id="fSay" rows="2" maxlength="600" placeholder="claim not visible"></textarea></label>
+<div class="two"><label>Issue type<input id="fType" required maxlength="60" list="dlT" placeholder="Warranty"></label><label>Screen<input id="fScreen" required maxlength="60" placeholder="Claim list"></label><label>Error code, if any<input id="fCode" maxlength="40" placeholder="ERR-200"></label></div>
+<div id="steps" style="display:grid;gap:12px"></div><button id="addStep" type="button">Add one more step</button>
+<label>If not solved, ask the user to give<input id="fNeed" maxlength="160" placeholder="Claim no., screenshot"></label>
+<label>Who can see this fix<select id="fAud"><option value="ALL">Dealers and our team</option><option value="INTERNAL">Only our team</option></select></label>
+<div class="chips"><button class="main" type="submit">Save for approval</button><button id="clear" type="button">Clear</button></div><p id="ok" role="status"></p></form>
+<div><h2>Saved fixes</h2><div id="fixes"></div></div>
+<datalist id="dlP"></datalist><datalist id="dlT"></datalist></section>
+<p class="note" id="note">Demo with sample data. The incidents and steps are made up. Do not use them on a real system.</p>
+</main>
+<script>{
+const $=i=>document.getElementById(i);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const btn=(t,fn)=>{const b=el('button','',t);b.type='button';b.onclick=fn;return b};
+const V=(i,v)=>v===undefined?$(i).value.trim():$(i).value=v;
+
+// ---------- Java API ----------
+async function api(method,url,body){
+ const token=document.cookie.split('; ').find(c=>c.startsWith('XSRF-TOKEN='))?.slice(11);
+ const r=await fetch(url,{method,headers:{...(body&&{'Content-Type':'application/json'}),...(token&&{'X-XSRF-TOKEN':decodeURIComponent(token)})},body:body&&JSON.stringify(body)});
+ if(r.status===401){location.href='/login';throw Error('login')}
+ if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{status:r.status});
+ const t=await r.text();return t?JSON.parse(t):null}
+
+// ---------- Chat ----------
+let chat=null,busy=false,me={role:'DEALER'},view='chat',editing=null,fixes=[];
+const screen=new URLSearchParams(location.search).get('screen'); // Help link: /?screen=BIL-01
+async function run(job){if(busy)return;busy=true;$('log').setAttribute('aria-busy','true');
+ try{chat=await job();draw();lists();setTimeout(simple)}catch(e){if(e.message!=='login'){draw();$('log').append(el('div','b',e.status===409?'This chat has moved ahead. Please use the latest buttons.':'The service is not working right now. Please try again, or raise a ticket.'));$('log').scrollTop=$('log').scrollHeight}}
+ finally{busy=false;$('log').removeAttribute('aria-busy')}}
+// Approved jawab turant dikhta hai; AI ke aasan shabd taiyaar hone par neeche judte hain
+async function simple(){if(chat?.messages.at(-1)?.kind!=='EXPLAIN')return;const id=chat.id,n=chat.messages.length;
+ const v=await api('POST','/api/conversations/'+id+'/simple-words').catch(()=>null);if(v&&!busy&&chat.id===id&&chat.messages.length===n){chat=v;draw()}}
+const open=()=>api('POST','/api/conversations',{screen});
+const send=body=>api('POST','/api/conversations/'+chat.id+'/messages',body);
+const ask=t=>run(async()=>{chat=await open();return send({text:t})});
+function draw(){const log=$('log'),L=chat?.messages||[];log.replaceChildren();
+ L.forEach((m,i)=>{let e;
+  if(m.kind==='STEP'){e=el('div','step');e.append(el('b','',`Step ${m.step.no} of ${m.step.total} (Approved)`),el('p','',m.step.instruction),el('p','',m.step.question))}
+  else if(m.kind==='PAST'){e=el('div','past');const o=el('ol');m.past.items.forEach(x=>{const l=el('li','',x.solution);l.append(el('small','',`Worked in ${x.ticketNos.length} of ${m.past.total} incidents: ${x.ticketNos.join(', ')}`));o.append(l)});
+   e.append(el('b','','How this was solved before'),o);if(m.past.notRecorded)e.append(el('small','',`Solution was not recorded in ${m.past.notRecorded} incident${m.past.notRecorded>1?'s':''}.`))}
+  else if(m.kind==='DRAFT'){e=el('div','draft');const c=btn('Copy ticket text',()=>navigator.clipboard.writeText(m.text).then(()=>c.textContent='Copied',()=>c.textContent='Select the text and copy'));e.append(el('b','','Ticket draft'),el('pre','',m.text),c)}
+  else if(m.kind==='AI'){e=el('div','b',m.text);e.prepend(el('small','ai','In simple words (written by AI)'))}
+  else e=el('div',m.role==='USER'?'u':'b',m.text);
+  log.append(e);
+  if(m.buttons?.length){const c=el('div','chips');for(const b of m.buttons){const x=btn(b.label,()=>run(()=>send({action:b.action})));x.disabled=i<L.length-1;c.append(x)}log.append(c)}});
+ log.scrollTop=log.scrollHeight;
+ $('sim').replaceChildren(...(chat?.matches||[]).map(t=>{const d=el('details'),h=el('summary'),r=el('div','bar'),i=el('i');i.style.width=t.similarity+'%';r.append(i);
+  h.append(el('b','',t.title),el('span','',`${t.similarity}% similar, ${t.status}`),r,el('span','sol',t.solution?'Solution: '+t.solution:'Solution was not recorded.'));d.append(h,el('p','',`${t.ticketNo}, ${t.type}, ${t.date}`));return d}));
+ if(!chat?.matches?.length)$('sim').append(el('p','note','Past incidents like yours will come here.'))}
+async function lists(){const [r,c]=await Promise.all([api('GET','/api/me/recent'),api('GET','/api/common-questions')]);
+ $('recent').replaceChildren(...r.map(x=>btn(x.text,()=>run(()=>api('GET','/api/conversations/'+x.id)))));if(!r.length)$('recent').append(el('span','note','Your questions will come here.'));
+ $('common').replaceChildren(...c.map(t=>btn(t,()=>ask(t))))}
+
+// ---------- Team: fix daalna aur approve karna ----------
+function layout(){const can=me.role!=='DEALER';$('manage').hidden=!can;$('manage').textContent=view==='chat'?'Manage fixes':'Back to chat';$('admin').hidden=view==='chat';document.querySelectorAll('.chat').forEach(e=>e.hidden=view!=='chat')}
+function addStep(t='',more=''){const d=el('div','st'),h=el('div'),a=el('input','t'),b=el('input','m');a.value=t;b.value=more;a.required=true;a.maxLength=300;b.maxLength=400;a.placeholder='What should the user do?';b.placeholder='Extra explanation (optional)';a.setAttribute('aria-label','Step');b.setAttribute('aria-label','Extra explanation');
+ h.append(el('b'),btn('Remove',()=>{if($('steps').children.length>1){d.remove();num()}}));d.append(h,a,b);$('steps').append(d);num()}
+const num=()=>[...$('steps').children].forEach((d,i,L)=>{d.querySelector('b').textContent='Step '+(i+1);d.querySelector('button').hidden=L.length<2});
+const readForm=()=>({problem:V('fProblem'),phrases:V('fSay').split('\n').map(x=>x.trim()).filter(Boolean),type:V('fType'),screen:V('fScreen'),errorCode:V('fCode'),checklist:V('fNeed'),audience:$('fAud').value,steps:[...$('steps').children].map(d=>({instruction:d.querySelector('.t').value.trim(),explanation:d.querySelector('.m').value.trim()}))});
+function fill(x){editing=x?.id??null;V('fProblem',x?.problem||'');V('fSay',(x?.phrases||[]).join('\n'));V('fType',x?.type||'');V('fScreen',x?.screen||'');V('fCode',x?.errorCode||'');V('fNeed',x?.checklist||'');$('fAud').value=x?.audience||'ALL';$('steps').replaceChildren();(x?.steps||[{}]).forEach(t=>addStep(t.instruction,t.explanation||''));$('fxh').textContent=x?'Edit fix':'Add a new fix'}
+async function change(job,text){try{await job();$('ok').textContent=text;await loadFixes();lists()}catch(e){$('ok').textContent=e.status===400?'Please check the form. Something is missing or too long.':e.status===403?'Your role cannot do this.':'Could not save. Please try again.'}}
+async function loadFixes(){fixes=await api('GET','/api/admin/fixes');const box=$('fixes');box.replaceChildren();
+ for(const x of fixes){const d=el('div','fix'),live=x.status==='APPROVED',o=el('ol'),c=el('div','chips'),url='/api/admin/fixes/'+x.id;x.steps.forEach(t=>o.append(el('li','',t.instruction)));
+  d.append(el('b','',x.problem),el('p','',[x.type,x.screen,x.errorCode,x.audience==='INTERNAL'?'only our team':''].filter(Boolean).join(', ')),o,el('p',live?'live':'wait',live?'Approved by '+x.approvedBy+'. The chat is using this fix.':'Added by '+x.createdBy+'. Waiting for approval.'));
+  if(me.role==='APPROVER'&&!live){const a=btn('Approve',()=>change(()=>api('POST',url+'/approve'),'Approved. Ask this problem in the chat to see the answer.'));a.className='main';c.append(a)}
+  // Demo ke fixes mein alag-alag raaste hain jo form nahi bana sakta, isliye unhe yahan edit nahi karte
+  if(x.createdBy!=='demo')c.append(btn('Edit',()=>{fill(x);$('ok').textContent='';$('fProblem').focus()}));
+  const r=btn('Delete',()=>{if(r.textContent==='Delete')return r.textContent='Confirm delete';if(editing===x.id)fill();change(()=>api('DELETE',url),'Deleted.')});c.append(r);d.append(c);box.append(d)}
+ const opt=L=>[...new Set(L)].map(v=>{const o=el('option');o.value=v;return o});$('dlP').replaceChildren(...opt(fixes.map(p=>p.problem)));$('dlT').replaceChildren(...opt(fixes.map(p=>p.type)))}
+$('fx').onsubmit=e=>{e.preventDefault();const id=editing,b=readForm();change(async()=>{await(id?api('PUT','/api/admin/fixes/'+id,b):api('POST','/api/admin/fixes',b));fill()},'Saved. An approver must approve it before the chat uses it.')};
+$('addStep').onclick=()=>{addStep();$('steps').lastChild.querySelector('.t').focus()};$('clear').onclick=()=>{fill();$('ok').textContent=''};
+$('manage').onclick=()=>{view=view==='chat'?'admin':'chat';layout();if(view==='admin')loadFixes()};
+
+$('f').onsubmit=e=>{e.preventDefault();const t=V('msg');if(!t||busy||!chat)return;V('msg','');run(()=>send({text:t}))};
+$('new').onclick=()=>{view='chat';layout();run(open);$('msg').focus()};
+$('out').onclick=async()=>{await api('POST','/logout').catch(()=>{});location.href='/login?logout'};
+(async()=>{me=await api('GET','/api/me');$('who').textContent=me.name+' ('+me.role.toLowerCase()+')';fill();layout();run(open)})();
+}</script></body></html>

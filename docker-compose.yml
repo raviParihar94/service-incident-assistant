@@ -1,0 +1,16 @@
+name: service-incident-assistant
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: incidents
+      POSTGRES_USER: incidents
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?.env file mein DB_PASSWORD likho}
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["db-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U incidents"]
+      interval: 3s
+      retries: 20
+volumes:
+  db-data:
