@@ -1,0 +1,91 @@
+# Checks that a question starts the right fix, and not one that only shares some words.
+# Format: SET | right problem, or NONE if no approved fix is about this | question
+# TUNE was used to choose the rule. CHECK was written before the rule and is only for measuring.
+TUNE | NONE | gate pass not generating
+TUNE | NONE | gate pass not printing
+TUNE | NONE | credit note not generated
+TUNE | NONE | refund not generated
+TUNE | NONE | reminder not generated
+TUNE | NONE | estimate not printing
+TUNE | NONE | job card not opening
+TUNE | NONE | job card not printing
+TUNE | NONE | job card not saving
+TUNE | NONE | receipt not saving
+TUNE | NONE | receipt not generated
+TUNE | NONE | invoice not printing
+TUNE | NONE | invoice not generated
+TUNE | NONE | stock transfer not showing
+TUNE | NONE | stock report not showing
+TUNE | NONE | part price showing zero
+TUNE | NONE | labour showing zero
+TUNE | NONE | discount showing zero
+TUNE | NONE | warranty claim not closing
+TUNE | NONE | appointment not closing
+TUNE | NONE | password not accepted
+TUNE | NONE | password expired
+TUNE | NONE | customer not found
+TUNE | NONE | vehicle not found
+TUNE | NONE | irn cancel nahi ho raha
+TUNE | NONE | irn cancel not working
+TUNE | NONE | wrong irn generated
+TUNE | NONE | receipt printed two times
+CHECK | NONE | insurance claim not generated
+CHECK | NONE | warranty claim not generated
+CHECK | NONE | purchase order not generated
+CHECK | NONE | estimate not generated
+CHECK | NONE | job card not generated
+CHECK | NONE | payment not generated
+CHECK | NONE | receipt not received
+CHECK | NONE | receipt not matching
+CHECK | NONE | receipt not found
+CHECK | NONE | coupon not printing
+CHECK | NONE | label not printing
+CHECK | NONE | invoice print not coming
+CHECK | NONE | job card print not coming
+CHECK | NONE | job card not found
+CHECK | NONE | job order not found
+CHECK | NONE | part not found
+CHECK | NONE | part not received
+CHECK | NONE | part not closing
+CHECK | NONE | stock audit not closing
+CHECK | NONE | stock value showing zero
+CHECK | NONE | part order showing zero
+CHECK | NONE | invoice amount showing zero
+CHECK | NONE | tax showing zero
+CHECK | NONE | login time showing zero
+CHECK | NONE | user not found
+CHECK | NONE | password not received
+CHECK | NONE | otp not received
+CHECK | NONE | irn not cancelled
+CHECK | NONE | irn printed wrong
+CHECK | NONE | day not closing
+CHECK | IRN not generated | irn not generated
+CHECK | IRN not generated | irn not genrate
+CHECK | IRN not generated | e invoice not created
+CHECK | IRN not generated | unable to generate irn
+CHECK | IRN not generated | irn error on invoice
+CHECK | Receipt not printing | receipt not printing
+CHECK | Receipt not printing | payment receipt not printing
+CHECK | Receipt not printing | reciept not printed
+CHECK | Receipt not printing | receipt print not coming today
+CHECK | Receipt not printing | receipt is not printing sir
+CHECK | Job card not closing | job card not closing
+CHECK | Job card not closing | unable to close job card
+CHECK | Job card not closing | jobcard not closing
+CHECK | Job card not closing | job card close error
+CHECK | Job card not closing | cannot close the job card
+CHECK | Part stock showing zero | part stock showing zero
+CHECK | Part stock showing zero | stock showing zero but part is there
+CHECK | Part stock showing zero | part not available in stock
+CHECK | Part stock showing zero | stock mismatch
+CHECK | Part stock showing zero | part stock showing nil
+CHECK | Password reset fails | password reset fails
+CHECK | Password reset fails | password reset not working
+CHECK | Password reset fails | unable to login
+CHECK | Password reset fails | user id locked
+CHECK | Password reset fails | login locked
+CHECK | Record not found | record not found
+CHECK | Record not found | data not found error
+CHECK | Record not found | no record found
+CHECK | Record not found | record not found in system
+CHECK | Record not found | data not found

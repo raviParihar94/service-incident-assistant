@@ -55,7 +55,7 @@ flowchart TD
   B -->|no| E{Known error code?}
   E -->|yes| F[Approved fix]
   E -->|no| W{Words match clearly?}
-  W -->|yes| F
+  W -->|yes, same subject| F
   W -->|no| N{Meaning matches a type<br/>that has no fix?}
   N -->|yes| K[Write a ticket and<br/>show similar incidents]
   N -->|no| C{Partial match?}
@@ -66,7 +66,7 @@ flowchart TD
   S -->|not solved| K
 ```
 
-The order goes from cheap and certain to expensive and uncertain. An error code is exact. Word similarity is a database query. Meaning needs a model, and its result can only lead to a choice or a ticket, never directly to steps.
+The order goes from cheap and certain to expensive and uncertain. An error code is exact. Word similarity is a database query, followed by a check that the question is about the same thing. Meaning needs a model, and its result can only lead to a choice or a ticket, never directly to steps.
 
 ## What happens when something fails
 
@@ -90,7 +90,7 @@ The order goes from cheap and certain to expensive and uncertain. An error code 
 
 I list these because they decide what comes next.
 
-1. **The decision step is too strict.** Search often finds the right type, but the rules then ignore it. See the [evaluation](evaluation.md).
+1. **Problems without a fix are never offered.** Search often finds the right type, but the rules then ignore it. See the [evaluation](evaluation.md).
 2. **Names and addresses inside free text are not hidden.** This blocks the use of real tickets.
 3. **Login is a demo** with three shared accounts and no limit on wrong passwords. It should be replaced by the organisation's single sign-on.
 4. **No filter for unsafe or off-topic messages.** The bot cannot invent an answer, but it can offer an unrelated option.

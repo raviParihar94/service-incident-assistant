@@ -22,7 +22,7 @@ An improvement to the matching gave this result:
 | `TUNE` | 78% | 88% |
 | `CHECK` | 84% | **84%** |
 
-The change helped only the questions I had looked at while making it. Without a separate group, I would have reported a 10-point gain that does not exist. Wrong answers stayed at zero.
+The change helped only the questions I had looked at while making it. Without a separate group, I would have reported a 10-point gain that does not exist. No question in these two groups got steps for another problem. That was not the whole truth, see part 3.
 
 ## 2. Finding the real weakness
 
@@ -57,15 +57,33 @@ The search was not the problem. For the 24 mixed-language questions, the right t
 
 I had expected to need a better model. The cheapest change, a new decision rule, has the largest effect.
 
-## 3. Other findings
+## 3. Questions that only share words with a known problem
+
+The questions above contained no near misses, so the "wrong" column looked better than the bot was. While using the app, "gate pass not generating" started the fix for "IRN not generated". The two texts have a similarity of 0.40, which was enough.
+
+I wrote 28 short questions close to a known problem, then 60 more before writing the rule: 30 near misses and 30 normal questions. They are in [`similar-questions.txt`](../backend/src/test/resources/similar-questions.txt).
+
+| | Before | After |
+|---|---|---|
+| Near misses that started a wrong fix, first 28 | 19 | **0** |
+| Near misses that started a wrong fix, new 30 | 20 | **0** |
+| Normal questions that go straight to the right problem, new 30 | 29 | 29 |
+| Built-in check, `CHECK` | 84% | 84% |
+| Of those 32, answered directly instead of offered as an option | 13 | 9 |
+
+**The rule.** Similar spelling is no longer enough. Every word that names a subject must belong to the problem, and one whole phrase of the problem must be in the question. Otherwise the bot offers options.
+
+**The cost.** More questions need one extra click. The options can still contain an unrelated problem, but the user decides.
+
+## 4. Other findings
 
 - **A language model did not choose better than search.** See [decision 5](decisions/0005-llm-as-a-gate.md).
 - **Off-topic examples made things worse.** Adding sample off-topic sentences to the search caught 9 of 10 such questions, but also blocked 16 of 65 real ones, all in Hinglish. The model seems to group those by language more than by meaning.
 - **Similarity scores do not show what is off-topic.** The middle score was 0.66 for real questions and 0.51 for others, but the ranges overlap.
 
-## 4. Next steps
+## 5. Next steps
 
-1. Build the new decision rule. Release it only if wrong answers stay at zero.
+1. Build the new decision rule from part 2. Release it only if no question starts a wrong fix, including the near misses in part 3.
 2. Add fixed safety rules, tested in English and Hinglish.
 3. Compare multilingual embedding models on the same questions.
 4. Repeat everything with real questions, labelled by two people, after written permission.
