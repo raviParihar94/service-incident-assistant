@@ -1,0 +1,153 @@
+package com.incidentassistant.ai;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.incidentassistant.ApiTest;
+import com.sun.net.httpserver.HttpServer;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpMethod;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Ollama ki jagah ek chhota nakli server hai, taaki test har computer par ek jaisa chale. */
+class LocalAiTest extends ApiTest {
+    static final List<String> SEEN = Collections.synchronizedList(new ArrayList<>());
+    static volatile String reply;
+    static volatile boolean broken;
+    static volatile Runnable duringReply;
+    static final HttpServer OLLAMA = start();
+
+    static HttpServer start() {
+        try {
+            var mapper = JsonMapper.shared();
+            var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            server.createContext("/", x -> {
+                String body = new String(x.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                SEEN.add(body);
+                JsonNode in = mapper.readTree(body);
+                Object out;
+                if (x.getRequestURI().getPath().equals("/api/embed")) {
+                    List<float[]> vectors = new ArrayList<>();
+                    for (JsonNode t : in.get("input")) vectors.add(vector(t.asString().toLowerCase()));
+                    out = java.util.Map.of("model", "fake", "embeddings", vectors);
+                } else {
+                    if (duringReply != null) duringReply.run();
+                    out = java.util.Map.of("model", "fake", "done", true, "message", java.util.Map.of("role", "assistant", "content", reply));
+                }
+                byte[] bytes = mapper.writeValueAsBytes(out);
+                x.getResponseHeaders().add("Content-Type", "application/json");
+                x.sendResponseHeaders(broken ? 500 : 200, bytes.length);
+                x.getResponseBody().write(bytes);
+                x.close();
+            });
+            server.setExecutor(java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor());
+            server.start();
+            return server;
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    /** "money slip" ka matlab receipt jaisa, baaki sab alag disha mein. */
+    static float[] vector(String text) {
+        var v = new float[768];
+        v[text.contains("receipt") || text.contains("cash paper") ? 0 : text.contains("search_query") ? 1 : 2] = 1;
+        return v;
+    }
+
+    @DynamicPropertySource
+    static void ai(DynamicPropertyRegistry r) {
+        r.add("app.ai.enabled", () -> true);
+        r.add("app.ai.url", () -> "http://127.0.0.1:" + OLLAMA.getAddress().getPort());
+        r.add("app.ai.simple-words", () -> true);
+        r.add("app.ai.retry-after", () -> "0s");
+    }
+
+    @BeforeEach
+    void reset() { SEEN.clear(); broken = false; duringReply = null; reply = "Open the bill and read the status."; }
+
+    Reply explain(Reply chat) { return call("dealer", HttpMethod.POST, "/api/conversations/" + chat.id() + "/simple-words", null); }
+
+    Reply explained() { return press("dealer", press("dealer", ask("dealer", "irn not generated"), "Create invoice"), "Explain more"); }
+
+    @Test
+    void differentWordsWithSameMeaningAreOfferedButNotDecided() {
+        Reply r = ask("dealer", "cash paper vanished");
+        assertThat(r.body().get("state").asString()).isEqualTo("CHOOSING");
+        assertThat(r.last().get("buttons").get(0).get("label").asString()).isEqualTo("Receipt not printing");
+    }
+
+    @Test
+    void unrelatedTextIsStillNotUnderstood() {
+        assertThat(ask("dealer", "qwxz vvkk").last().get("text").asString()).contains("did not understand");
+    }
+
+    @Test
+    void chatWorksWhenAiFails() {
+        broken = true;
+        assertThat(ask("dealer", "cash paper vanished xx").status()).isEqualTo(200);
+        assertThat(ask("dealer", "irn not generated").last().get("text").asString()).isEqualTo("Which screen are you on?");
+        assertThat(explain(explained()).status()).isEqualTo(204);
+    }
+
+    @Test
+    void simpleWordsAreAddedAfterApprovedExplanationWithSameButtons() {
+        Reply before = explained(), r = explain(before);
+        assertThat(r.last().get("kind").asString()).isEqualTo("AI");
+        assertThat(r.last().get("text").asString()).isEqualTo(reply);
+        assertThat(r.last().get("buttons")).isEqualTo(before.last().get("buttons"));
+        assertThat(jdbc.sql("select count(*) from messages where conversation_id = ?::uuid and model_version is not null").param(r.id()).query(Long.class).single()).isEqualTo(1);
+    }
+
+    @Test
+    void answerWithNumbersOrLinksNotInTheFixIsThrownAway() {
+        reply = "Wait 45 minutes and restart.";
+        assertThat(explain(explained()).status()).isEqualTo(204);
+        reply = "Go to www.example.com for help.";
+        assertThat(explain(explained()).status()).isEqualTo(204);
+    }
+
+    @Test
+    void aiGetsOnlyMaskedText() {
+        Reply r = say("dealer", press("dealer", ask("dealer", "irn not generated"), "Create invoice"), "how to check, call me 9000000000");
+        explain(r);
+        assertThat(SEEN.toString()).contains("[PHONE]").doesNotContain("9000000000");
+    }
+
+    @Test
+    void aiDoesNotWriteAnythingUnlessItIsSwitchedOn() {
+        String url = "http://127.0.0.1:" + OLLAMA.getAddress().getPort();
+        var settings = new AiSettings(true, false, url, "e", "c", java.time.Duration.ZERO);
+        var ollama = new OllamaClient(settings);
+        assertThat(new OllamaStepRewriter(ollama, settings).rewrite("Open the bill.", "Read it.", null)).isEmpty();
+        assertThat(SEEN).isEmpty();
+        assertThat(new OllamaMeaningEncoder(ollama, settings).encodeQuestion("hello")).isPresent();
+    }
+
+    @Test
+    void lateAnswerIsDroppedIfUserMovedAhead() {
+        Reply r = explained();
+        duringReply = () -> press("dealer", r, "Processed");
+        assertThat(explain(r).status()).isEqualTo(204);
+        assertThat(call("dealer", HttpMethod.GET, "/api/conversations/" + r.id(), null).last().get("kind").asString()).isEqualTo("STEP");
+    }
+
+    @Test
+    void otherUserCannotAskForSimpleWords() {
+        Reply r = explained();
+        assertThat(call("dealer-x", HttpMethod.POST, "/api/conversations/" + r.id() + "/simple-words", null).status()).isEqualTo(404);
+    }
+
+    @Test
+    void nothingIsAddedWhenNoExplanationWasAsked() {
+        assertThat(explain(ask("dealer", "irn not generated")).status()).isEqualTo(204);
+    }
+}

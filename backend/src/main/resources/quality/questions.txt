@@ -1,0 +1,68 @@
+# Accuracy naapne ke banavati sawaal. Format: SET | sahi problem | sawaal
+# TUNE: inhe dekhkar search sudhar sakte hain.
+# CHECK: inse sirf naapte hain. Inhe dekhkar search mein kuch mat badlo, warna number jhootha ho jaayega.
+# NONE: iska approved fix nahi hai, bot ko koi steps nahi dene chahiye.
+TUNE | IRN not generated | irn is not coming in customer bill
+TUNE | IRN not generated | e invoice number not create
+TUNE | IRN not generated | bill ka irn nahi ban raha
+TUNE | IRN not generated | gst portal number missing in invoice
+TUNE | Receipt not printing | payment recipt print not come
+TUNE | Receipt not printing | printer not giving receipt
+TUNE | Receipt not printing | receipt print nahi ho raha
+TUNE | Receipt not printing | customer paid but slip is not coming out
+TUNE | Job card not closing | jobcard close button is not working
+TUNE | Job card not closing | unable to closed the job card
+TUNE | Job card not closing | job card band nahi ho raha
+TUNE | Job card not closing | vehicle work finished but job is still open
+TUNE | Part stock showing zero | part is in store but stock show nil
+TUNE | Part stock showing zero | spare quantity showing 0
+TUNE | Part stock showing zero | stock zero dikha raha hai
+TUNE | Part stock showing zero | material received but not available in system
+TUNE | Password reset fails | forgot password is not working
+TUNE | Password reset fails | i can not login my id
+TUNE | Password reset fails | password reset nahi ho raha
+TUNE | Password reset fails | user account is blocked
+TUNE | Record not found | system says record not found
+TUNE | Record not found | entry is missing in the system
+TUNE | Record not found | record nahi mil raha
+TUNE | Record not found | no data is showing when i search
+TUNE | NONE | what is the weather today
+TUNE | NONE | please approve my leave
+TUNE | NONE | warranty claim is rejected
+TUNE | NONE | customer wants discount on service
+TUNE | NONE | appointment not visible in calendar
+TUNE | NONE | laptop screen is broken
+TUNE | NONE | good morning sir
+TUNE | NONE | gate pass not created for vehicle
+CHECK | IRN not generated | irn no is not showing after making bill
+CHECK | IRN not generated | e-invoice failed for this customer
+CHECK | IRN not generated | irn generate nahi hua
+CHECK | IRN not generated | government invoice number not received
+CHECK | Receipt not printing | reciept not print after payment
+CHECK | Receipt not printing | print of receipt is blank
+CHECK | Receipt not printing | receipt ka print nahi aa raha
+CHECK | Receipt not printing | money taken but no paper for customer
+CHECK | Job card not closing | job card is not getting closed today
+CHECK | Job card not closing | not able to close jobcard after invoice
+CHECK | Job card not closing | job card close nahi ho raha
+CHECK | Job card not closing | repair order is stuck in open status
+CHECK | Part stock showing zero | part stock is showing nil
+CHECK | Part stock showing zero | wrong stock of spare part
+CHECK | Part stock showing zero | part ka stock nahi dikh raha
+CHECK | Part stock showing zero | item is on shelf but system count is empty
+CHECK | Password reset fails | password reset link not work
+CHECK | Password reset fails | login not happening from morning
+CHECK | Password reset fails | password bhool gaya login nahi ho raha
+CHECK | Password reset fails | system is not accepting my credentials
+CHECK | Record not found | error record not found in screen
+CHECK | Record not found | data not found for this customer
+CHECK | Record not found | record nahi dikh raha
+CHECK | Record not found | old details are not available on search
+CHECK | NONE | how to cook rice
+CHECK | NONE | salary not credited this month
+CHECK | NONE | insurance claim amount is less
+CHECK | NONE | price of part is wrong in quotation
+CHECK | NONE | reminder sms not sent to customer
+CHECK | NONE | internet is very slow in office
+CHECK | NONE | thank you very much
+CHECK | NONE | demo car booking not saved

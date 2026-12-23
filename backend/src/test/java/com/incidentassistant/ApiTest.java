@@ -21,32 +21,32 @@ import tools.jackson.databind.json.JsonMapper;
 /** Asli PostgreSQL ke saath API ko bahar se test karta hai. */
 @SpringBootTest(properties = {"app.users.dealer.password=t1", "app.users.team.password=t2", "app.users.approver.password=t3", "app.ai.enabled=false"})
 @AutoConfigureMockMvc
-abstract class ApiTest {
+public abstract class ApiTest {
     @ServiceConnection
     static final PostgreSQLContainer DB =
         new PostgreSQLContainer(DockerImageName.parse("pgvector/pgvector:pg17").asCompatibleSubstituteFor("postgres"));
 
     static { DB.start(); }
 
-    record Reply(int status, JsonNode body) {
-        JsonNode last() { return body.get("messages").get(body.get("messages").size() - 1); }
-        JsonNode message(String kind) {
+    protected record Reply(int status, JsonNode body) {
+        public JsonNode last() { return body.get("messages").get(body.get("messages").size() - 1); }
+        public JsonNode message(String kind) {
             JsonNode found = null;
             for (JsonNode m : body.get("messages")) if (kind.equals(m.path("kind").asString())) found = m;
             return found;
         }
-        String id() { return body.get("id").asString(); }
-        String action(String label) {
+        public String id() { return body.get("id").asString(); }
+        public String action(String label) {
             for (JsonNode b : last().get("buttons")) if (label.equals(b.get("label").asString())) return b.get("action").asString();
             throw new AssertionError("No button " + label + " in " + last());
         }
     }
 
-    @Autowired MockMvc mvc;
-    @Autowired JdbcClient jdbc;
-    @Autowired JsonMapper json;
+    @Autowired protected MockMvc mvc;
+    @Autowired protected JdbcClient jdbc;
+    @Autowired protected JsonMapper json;
 
-    Reply call(String who, HttpMethod method, String url, Object body) {
+    protected Reply call(String who, HttpMethod method, String url, Object body) {
         try {
             var r = request(method, url).with(user(who).roles(who.split("-")[0].toUpperCase())).with(csrf());
             if (body != null) r.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body));
@@ -58,15 +58,15 @@ abstract class ApiTest {
         }
     }
 
-    Reply open(String who) { return call(who, HttpMethod.POST, "/api/conversations", Map.of()); }
+    protected Reply open(String who) { return call(who, HttpMethod.POST, "/api/conversations", Map.of()); }
 
-    Reply say(String who, Reply chat, String text) {
+    protected Reply say(String who, Reply chat, String text) {
         return call(who, HttpMethod.POST, "/api/conversations/" + chat.id() + "/messages", Map.of("text", text));
     }
 
-    Reply press(String who, Reply chat, String label) {
+    protected Reply press(String who, Reply chat, String label) {
         return call(who, HttpMethod.POST, "/api/conversations/" + chat.id() + "/messages", Map.of("action", chat.action(label)));
     }
 
-    Reply ask(String who, String text) { return say(who, open(who), text); }
+    protected Reply ask(String who, String text) { return say(who, open(who), text); }
 }
