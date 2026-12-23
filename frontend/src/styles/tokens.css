@@ -1,0 +1,17 @@
+/* Rang aur naap sirf yahan badalne hain. */
+:root {
+  color-scheme: light;
+  --bg: #fff;
+  --ink: #14202e;
+  --dim: #4b5a6b;
+  --surface: #eaf1f7;
+  --line: #a9bac9;
+  --hero: #45aee3;
+  --chip: #b9dff4;
+  --bar: #1b7fbd;
+  --action: #f0762b;
+  --ok: #17663a;
+  --wait: #a33d00;
+  --radius: 12px;
+  --radius-control: 10px;
+}

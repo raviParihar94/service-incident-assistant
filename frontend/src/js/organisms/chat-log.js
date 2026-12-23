@@ -1,0 +1,37 @@
+import { el } from '../lib/dom.js';
+import { button } from '../atoms/button.js';
+import { chatBubble } from '../molecules/chat-bubble.js';
+
+/** Ye solution panel mein dikhte hain, chat mein nahi. */
+const SHOWN_IN_SOLUTION = ['PAST', 'DRAFT'];
+const WAITS_FOR_REPLY = ['CHOOSING', 'COLLECTING', 'GUIDING'];
+
+export function chatLog({ onReply, onPress }) {
+  const log = el('div', { class: 'chat-log', role: 'log', 'aria-live': 'polite', 'aria-label': 'Chat', tabindex: '0' });
+  const text = el('input', { class: 'input', autocomplete: 'off', maxlength: 500, 'aria-label': 'Your answer', placeholder: 'Or type your answer here' });
+  const form = el('form', {
+    class: 'reply',
+    onSubmit: (event) => {
+      event.preventDefault();
+      const reply = text.value.trim();
+      if (!reply || log.hasAttribute('aria-busy')) return;
+      text.value = '';
+      onReply(reply);
+    },
+  }, text, button({ label: 'Send', type: 'submit' }));
+
+  function render({ chat, busy, error }) {
+    log.toggleAttribute('aria-busy', busy);
+    if (busy) return;
+    const messages = (chat?.messages ?? []).slice(1); // pehla namaste nahi dikhate, upar likha hi hai
+    const buttons = messages.at(-1)?.buttons ?? [];
+    log.replaceChildren(
+      ...messages.filter((m) => !SHOWN_IN_SOLUTION.includes(m.kind)).map(chatBubble),
+      ...(buttons.length ? [el('div', { class: 'chips' }, buttons.map((b) => button({ label: b.label, onClick: () => onPress(b.action) })))] : []),
+      ...(error ? [chatBubble({ role: 'BOT', kind: 'TEXT', text: error })] : []));
+    form.hidden = !WAITS_FOR_REPLY.includes(chat?.state);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  return { elements: [log, form], render };
+}

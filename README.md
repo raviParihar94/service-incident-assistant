@@ -24,25 +24,49 @@ Band karna: app par Ctrl+C, phir `docker compose stop`. Data bacha rehta hai.
 - Ollama band ho to chat shabdon wali search se chalti rehti hai. AI poori tarah band: `.env` mein `AI_ENABLED=false`.
 - `simple-words` (AI se step dobara likhwana) band hai, kyunki jaanch mein `llama3.2` aur `llama3` dono ne kuch steps ka matlab badal diya.
 
-## Code kahan hai (`backend/src/main/java/com/incidentassistant`)
+## Accuracy naapna
 
-| File | Kaam |
+- `team` ya `approver` se login karke **Accuracy** kholo aur "Check accuracy now" dabao. Naap wahi search chalata hai jo chat chalati hai.
+- Sawaal: `backend/src/main/resources/quality/questions.txt`. `TUNE` wale dekhkar search sudhar sakte ho. `CHECK` wale sirf naapne ke liye hain; unhe dekhkar search badloge to number jhootha ho jaayega.
+- Search badalte waqt: `mvn -f backend/pom.xml test -Dtest=MeasureWithOllama` (Ollama chalu ho). Ye `TUNE` sawaal chalata hai.
+- Sawaal abhi banavati hain. Asli accuracy asli sawaalon se hi pata chalegi.
+
+## Backend (`backend/src/main/java/com/incidentassistant`)
+
+Har package ka ek kaam hai:
+
+| Package | Kaam |
 |---|---|
-| `ChatService` | Baatcheet ke niyam: kab poochhna, kaunsa step, kab ticket draft |
-| `KnowledgeRepository` | Search, approved fixes, purane solutions |
-| `LocalAi` | Ollama se baat, aur AI band hone par bina ruke chalna |
-| `ConversationRepository` | Chat ko database mein rakhna |
-| `FixController` | Fix save, edit, approve, delete |
-| `TextCleaner` | GSTIN, phone, email, VIN, gaadi number chhipana |
-| `SecurityConfig` | Login aur roles |
+| `chat` | Baatcheet. `ChatService` message baantta hai, `ProblemFinder` sahi fix tak le jaata hai, `StepGuide` steps chalata hai, `Escalation` ticket likhta hai |
+| `matching` | Bot ka dimaag. `ProblemMatcher` shabdon (`WordSearch`) aur matlab (`MeaningSearch`) se problem pehchanta hai |
+| `quality` | Accuracy ka naap |
+| `fix` | Fix save, edit, approve, delete |
+| `incident` | Purane tickets, Top 15, ginti |
+| `ai` | Ollama. Baaki code sirf `MeaningEncoder` aur `StepRewriter` interface jaanta hai, isliye AI badalna aasan hai |
+| `security`, `text`, `error` | Login aur roles, personal data chhipana, HTTP errors |
 
-Tables: `backend/src/main/resources/db/migration/V1__init.sql`. Banavati data: `db/demo`.
-Screen: `frontend/index.html`. Purana bina-backend wala namoona: `docs/ui-prototype.html`.
+Tables: `backend/src/main/resources/db/migration`. Banavati data: `db/demo`.
+
+## Frontend (`frontend/src`)
+
+Atomic design, bina kisi framework ya build ke (browser ke apne ES modules):
+
+| Folder | Kya hai |
+|---|---|
+| `js/atoms` | Sabse chhote hisse: button, bar, tag |
+| `js/molecules` | Atoms jodkar: incident card, chat bubble, form field |
+| `js/organisms` | Poora hissa: search form, chat, solution panel, Top 15 board, fix form |
+| `js/templates` | Page ka dhaancha: header aur jagah |
+| `js/pages` | Chat, Manage fixes, Accuracy. Data yahin aata hai |
+| `js/services`, `js/lib` | API, chat ki haalat, chhote niyam |
+| `styles` | Rang aur naap `tokens.css` mein |
+
+Tests: `cd frontend`, phir `npm test` (kuch install nahi karna).
 
 ## Asli data se pehle
 
 - Data ke maalik ki likhit permission.
 - `application.yml` se `classpath:db/demo` hatao aur naya khaali database lo.
 - Demo login ki jagah company ka login, aur HTTPS.
-- Search ki seemayein (`ChatService` ke upar, `SAME_MEANING` bhi) asli tickets par test karke badlo.
+- Search ki seemayein (`ProblemMatcher` ke upar) asli tickets par test karke badlo.
 - Naam aur pata abhi nahi chhipte; uske niyam jodne honge.
