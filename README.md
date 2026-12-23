@@ -1,21 +1,122 @@
 # Service Incident Assistant
 
-Incident tickets ke liye chat. Abhi sirf banavati data hai.
+Car service centre ke incident tickets ke liye chat. User problem likhta hai, app approved fix ke steps aur waise hi purane incidents dikhati hai. **Saara data banavati hai.**
 
-Chahiye: Docker Desktop, JDK 25 ya naya, Maven.
+## Download karke kaise chalayein (Windows)
 
-## Chalana
+Commands **PowerShell** mein chalao. Pehli baar mein internet chahiye, kyunki kuch cheezein download hoti hain.
 
-1. `.env.example` ko `.env` naam se copy karke chaaron passwords bharo. `.env` kabhi GitHub par mat daalna.
-2. Database: `docker compose up -d --wait`
-3. App banana: `mvn -f backend/pom.xml package` (saath mein saare tests chalte hain; Docker chalu hona chahiye)
-4. App chalana: `java -jar backend/target/backend-0.1.0.jar`
-5. Browser: http://127.0.0.1:8080
+### 1. Ye programs install karo (sirf ek baar)
 
-Login naam: `dealer` (chat, aur usi type ke 15 purane incidents), `team` (Top 15 incidents par fix ka draft banana), `approver` (draft manzoor karna). Passwords `.env` mein hain.
-Help link: `http://127.0.0.1:8080/?screen=BIL-01` (screen code `screens` table se).
+| Program | Kis liye | Command |
+|---|---|---|
+| Git | Code download karna | `winget install Git.Git` |
+| Java 25 (JDK) | App chalana | `winget install EclipseAdoptium.Temurin.25.JDK` |
+| Docker Desktop | Database chalana | `winget install Docker.DockerDesktop` |
 
-Band karna: app par Ctrl+C, phir `docker compose stop`. Data bacha rehta hai.
+Install ke baad PowerShell band karke dobara kholo (Docker computer restart karne ko bole to kar do). Phir **Docker Desktop kholo** aur uske "running" hone tak ruko. Maven alag se install nahi karna hai.
+
+### 2. Code download karo
+
+```powershell
+git clone https://github.com/raviParihar94/service-incident-assistant.git
+cd service-incident-assistant
+```
+
+Git ke bina: GitHub par **Code → Download ZIP**, ZIP kholo, aur us folder mein PowerShell kholo.
+
+### 3. Passwords banao
+
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
+
+Chaaron line mein `=` ke baad apna password likho aur save karo. Sirf letters aur numbers rakho:
+
+| Naam | Kiska password |
+|---|---|
+| `DB_PASSWORD` | Database |
+| `DEALER_PASSWORD` | `dealer` login |
+| `TEAM_PASSWORD` | `team` login |
+| `APPROVER_PASSWORD` | `approver` login |
+
+`.env` kabhi GitHub par mat daalna.
+
+### 4. Database chalu karo
+
+```powershell
+docker compose up -d --wait
+```
+
+### 5. App banao
+
+```powershell
+.\backend\mvnw.cmd -f backend/pom.xml package -DskipTests
+```
+
+Pehli baar kuch minute lag sakte hain.
+
+### 6. App chalao
+
+```powershell
+java -jar backend/target/backend-0.1.0.jar
+```
+
+`Started App` dikhe to browser mein kholo: **http://127.0.0.1:8080**. Ye PowerShell window khuli rakhna.
+
+### 7. Login karke dekho
+
+| Login | Kya karke dekhein |
+|---|---|
+| `dealer` | "irn not generated" likho, steps follow karo, phir "See steps followed" kholo |
+| `team` | Top 15 mein **Draft fix**, **Upload Excel** mein file jaanchna, **Accuracy** |
+| `approver` | Draft manzoor karna, Excel ke incidents jodna |
+
+### Band karna aur dobara chalana
+
+- Band: app wali window mein **Ctrl + C**, phir `docker compose stop`. Data bacha rehta hai.
+- Dobara: Docker Desktop kholo, phir sirf **kadam 4 aur 6**.
+- Naya code lena: `git pull`, phir **kadam 5 aur 6**.
+
+### AI jodna (zaroori nahi)
+
+AI ke bina bhi app chalti hai, bas alag shabdon mein likhe sawaal kam samajhti hai. AI isi computer par chalta hai, data bahar nahi jaata.
+
+```powershell
+winget install Ollama.Ollama
+```
+
+PowerShell dobara kholo, phir model download karo (kareeb 274 MB):
+
+```powershell
+ollama pull nomic-embed-text
+```
+
+App dobara chalao.
+
+### Atak jao to
+
+| Kya dikh raha hai | Kya karna hai |
+|---|---|
+| `docker` ya `java` "not recognized" | PowerShell band karke dobara kholo. Phir bhi na ho to install dobara dekho |
+| `cannot connect to the Docker daemon` / `dockerDesktopLinuxEngine` | Docker Desktop kholo aur chalu hone do |
+| `.env file mein DB_PASSWORD likho` | Kadam 3 chhoot gaya hai |
+| `Password missing for user` | `.env` mein us login ka password khaali hai. App isi folder se chalao |
+| `password authentication failed for user "incidents"` | `DB_PASSWORD` database banne ke baad badla gaya. Purana password wapas likho |
+| `Port 8080 was already in use` | App pehle se chal rahi hai, ya koi aur program. Use band karo |
+| `release version 25 not supported` / `UnsupportedClassVersionError` | Java purana hai. `java -version` mein 25 ya usse naya hona chahiye |
+
+### Mac ya Linux
+
+Kadam wahi hain. Farak: `cp .env.example .env`, aur kadam 5 mein `./backend/mvnw -f backend/pom.xml package -DskipTests`.
+
+## Developer ke liye
+
+- Backend tests (Docker chalu ho): `.\backend\mvnw.cmd -f backend/pom.xml test`
+- Frontend tests (Node 22 ya naya): `cd frontend`, phir `npm test`
+- IDE se chalana: `App.java` run karo, working directory is project ka main folder rakho.
+- Help link: `http://127.0.0.1:8080/?screen=BIL-01` (screen code `screens` table se).
 
 ## AI (Ollama, isi computer par)
 
