@@ -60,6 +60,7 @@ class AccuracyService {
             case MatchResult.ErrorCode(Fix fix) -> List.of(fix.problem());
             case MatchResult.Clear(String problem) -> List.of(problem);
             case MatchResult.Choices(List<String> problems) -> problems;
+            case MatchResult.NoFix(long _, String type) -> List.of("No fix: " + type);
             case MatchResult.Unknown() -> List.of();
         };
     }

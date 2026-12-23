@@ -59,7 +59,7 @@ class LocalAiTest extends ApiTest {
     /** "money slip" ka matlab receipt jaisa, baaki sab alag disha mein. */
     static float[] vector(String text) {
         var v = new float[768];
-        v[text.contains("receipt") || text.contains("cash paper") ? 0 : text.contains("search_query") ? 1 : 2] = 1;
+        v[text.contains("appointment") ? 3 : text.contains("receipt") && !text.contains("stock") || text.contains("cash paper") ? 0 : text.contains("search_query") ? 1 : 2] = 1;
         return v;
     }
 
@@ -88,6 +88,26 @@ class LocalAiTest extends ApiTest {
     @Test
     void unrelatedTextIsStillNotUnderstood() {
         assertThat(ask("dealer", "qwxz vvkk").last().get("text").asString()).contains("did not understand");
+    }
+
+    @Test
+    void fewCommonLettersAreNotEnoughWhenAiFindsNoMeaning() {
+        assertThat(ask("dealer", "what is the weather today").last().get("text").asString()).contains("did not understand");
+    }
+
+    @Test
+    void knownTypeWithoutFixGetsTicketAndIncidentsOfThatTypeInsteadOfWrongOptions() throws InterruptedException {
+        waitForTicketVectors();
+        Reply r = ask("dealer", "appointment slot vanished");
+        assertThat(r.body().get("state").asString()).isEqualTo("ESCALATED");
+        assertThat(r.body().get("messages").toString()).contains("no approved fix for this yet").contains("Type: Appointment");
+        assertThat(r.body().get("matches")).isNotEmpty().allMatch(m -> m.get("type").asString().equals("Appointment"));
+    }
+
+    void waitForTicketVectors() throws InterruptedException {
+        String missing = "select count(*) from tickets t where not exists (select 1 from phrase_vectors v where v.phrase = t.clean_text)";
+        for (int i = 0; i < 100 && jdbc.sql(missing).query(Integer.class).single() > 0; i++) Thread.sleep(100);
+        assertThat(jdbc.sql(missing).query(Integer.class).single()).isZero();
     }
 
     @Test
@@ -128,7 +148,7 @@ class LocalAiTest extends ApiTest {
         var settings = new AiSettings(true, false, url, "e", "c", java.time.Duration.ZERO);
         var ollama = new OllamaClient(settings);
         assertThat(new OllamaStepRewriter(ollama, settings).rewrite("Open the bill.", "Read it.", null)).isEmpty();
-        assertThat(SEEN).isEmpty();
+        assertThat(SEEN).noneMatch(request -> request.contains("\"messages\""));
         assertThat(new OllamaMeaningEncoder(ollama, settings).encodeQuestion("hello")).isPresent();
     }
 

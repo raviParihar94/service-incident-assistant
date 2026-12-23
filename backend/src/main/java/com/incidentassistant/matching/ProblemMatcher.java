@@ -2,6 +2,7 @@ package com.incidentassistant.matching;
 
 import com.incidentassistant.fix.Fix;
 import com.incidentassistant.fix.FixRepository;
+import com.incidentassistant.matching.Meanings.TypeCandidate;
 import com.incidentassistant.text.TextNormalizer;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -15,9 +16,14 @@ public class ProblemMatcher {
     // Seemayein nakli data par rakhi hain; asli data aane par Accuracy screen dekhkar badalni hain.
     private static final double CLEAR = 0.4;
     private static final double CLEAR_GAP = 0.08;
-    private static final double UNKNOWN = 0.12;
-    /** nomic-embed-text ke liye naapi hui seema. Model badle to dobara naapna. */
-    private static final double SAME_MEANING = 0.49;
+    /** AI band ho to shabdon ka itna milna options dikhane ke liye kaafi hai. */
+    private static final double SOME_WORDS = 0.12;
+    /** AI chalu ho aur use matlab na mile, to shabd isse zyada milne chahiye. */
+    private static final double MANY_WORDS = 0.25;
+    // Neeche ki teen seemayein nomic-embed-text ke liye hain. Model badle to dobara naapna.
+    private static final double SAME_MEANING = 0.55;
+    private static final double SAME_TYPE = 0.7;
+    private static final double TYPE_GAP = 0.08;
     private static final int MAX_CHOICES = 3;
 
     private final FixRepository fixes;
@@ -40,9 +46,15 @@ public class ProblemMatcher {
         List<Candidate> byWords = words.rank(question, internal);
         if (isClear(byWords)) return new MatchResult.Clear(byWords.getFirst().problem());
 
-        List<Candidate> byMeaning = meanings.rank(question, internal).stream().filter(c -> c.score() >= SAME_MEANING).toList();
-        if (best(byWords) < UNKNOWN && byMeaning.isEmpty()) return new MatchResult.Unknown();
-        return new MatchResult.Choices(closest(byMeaning, byWords));
+        Optional<Meanings> meaning = meanings.find(question, internal);
+        Optional<TypeCandidate> noFix = meaning.flatMap(ProblemMatcher::typeWithoutFix);
+        if (noFix.isPresent()) return new MatchResult.NoFix(noFix.get().categoryId(), noFix.get().type());
+
+        List<Candidate> byMeaning = meaning.map(Meanings::problems).orElse(List.of()).stream()
+            .filter(c -> c.score() >= SAME_MEANING).toList();
+        boolean wordsHelp = best(byWords) >= (meaning.isPresent() ? MANY_WORDS : SOME_WORDS);
+        if (!wordsHelp && byMeaning.isEmpty()) return new MatchResult.Unknown();
+        return new MatchResult.Choices(closest(byMeaning, byWords, wordsHelp));
     }
 
     /** Chalti baatcheet ke beech user ne nayi problem likhi hai ya nahi, ye jaanne ke liye. */
@@ -56,18 +68,24 @@ public class ProblemMatcher {
         return best(ranked) >= CLEAR && best(ranked) - second >= CLEAR_GAP;
     }
 
+    /** Purane ticket bahut milte hain, par us type ka fix nahi hai aur koi fix wali problem utni kareeb nahi. */
+    private static Optional<TypeCandidate> typeWithoutFix(Meanings meaning) {
+        return meaning.noFixTypes().stream().findFirst()
+            .filter(t -> t.score() >= SAME_TYPE && t.score() - best(meaning.problems()) >= TYPE_GAP);
+    }
+
     private static double best(List<Candidate> ranked) {
         return ranked.isEmpty() ? 0 : ranked.getFirst().score();
     }
 
     /** Matlab ka pehla, shabdon ka pehla, phir baaki. AI sirf options deta hai, faisla user ka. */
-    private static List<String> closest(List<Candidate> byMeaning, List<Candidate> byWords) {
+    private static List<String> closest(List<Candidate> byMeaning, List<Candidate> byWords, boolean wordsHelp) {
         Set<String> names = new LinkedHashSet<>();
         if (byMeaning.isEmpty()) {
             byWords.forEach(c -> names.add(c.problem()));
         } else {
             names.add(byMeaning.getFirst().problem());
-            if (best(byWords) >= UNKNOWN) names.add(byWords.getFirst().problem());
+            if (wordsHelp) names.add(byWords.getFirst().problem());
             byMeaning.forEach(c -> names.add(c.problem()));
         }
         return names.stream().limit(MAX_CHOICES).toList();

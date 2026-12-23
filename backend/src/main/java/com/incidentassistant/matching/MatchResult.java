@@ -14,5 +14,8 @@ public sealed interface MatchResult {
     /** Pakka nahi: user in mein se chunega, sabse kareeb pehle. */
     record Choices(List<String> problems) implements MatchResult {}
 
+    /** Problem ka type pata hai, par uska approved fix nahi hai. */
+    record NoFix(long categoryId, String type) implements MatchResult {}
+
     record Unknown() implements MatchResult {}
 }

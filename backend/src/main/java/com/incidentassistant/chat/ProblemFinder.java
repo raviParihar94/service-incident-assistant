@@ -57,6 +57,7 @@ class ProblemFinder {
                 c.misses = 0;
                 askProblem(c, problems);
             }
+            case MatchResult.NoFix(long categoryId, String type) -> noFix(c, categoryId, type);
             case MatchResult.Unknown() -> notUnderstood(c);
         }
     }
@@ -99,6 +100,14 @@ class ProblemFinder {
         List<Button> buttons = new ArrayList<>(found.stream().map(f -> new Button(f.screen(), "scr:" + f.id())).toList());
         buttons.add(new Button("Not sure", "scr:" + NOT_SURE));
         say(c, Message.bot("Which screen are you on?", buttons));
+    }
+
+    /** Galat steps dene se achha: saaf batao, ticket likho aur usi type ke purane incidents dikhao. */
+    private void noFix(Conversation c, long categoryId, String type) {
+        c.misses = 0;
+        c.categoryId = categoryId;
+        escalation.escalate(c, "There is no approved fix for this yet. I have written a ticket for the support team."
+            + " You can see how similar incidents were solved before.", type);
     }
 
     private void notUnderstood(Conversation c) {

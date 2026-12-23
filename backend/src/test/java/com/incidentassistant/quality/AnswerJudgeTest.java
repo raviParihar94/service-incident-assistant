@@ -35,6 +35,8 @@ class AnswerJudgeTest {
     @Test
     void unknownIsTheCorrectAnswerWhenThereIsNoFix() {
         assertThat(AnswerJudge.judge(WEATHER, new MatchResult.Unknown())).isEqualTo(Outcome.CORRECT);
+        assertThat(AnswerJudge.judge(WEATHER, new MatchResult.NoFix(1, "Weather"))).isEqualTo(Outcome.CORRECT);
+        assertThat(AnswerJudge.judge(STOCK, new MatchResult.NoFix(1, "Weather"))).isEqualTo(Outcome.MISSED);
         assertThat(AnswerJudge.judge(WEATHER, new MatchResult.Choices(List.of("IRN")))).isEqualTo(Outcome.MISSED);
     }
 }

@@ -14,7 +14,7 @@ final class AnswerJudge {
             case MatchResult.Clear(String problem) -> direct(question, problem);
             case MatchResult.Choices(List<String> problems) ->
                 question.hasFix() && problems.contains(question.expected()) ? Outcome.OFFERED : Outcome.MISSED;
-            case MatchResult.Unknown() -> question.hasFix() ? Outcome.MISSED : Outcome.CORRECT;
+            case MatchResult.NoFix _, MatchResult.Unknown _ -> question.hasFix() ? Outcome.MISSED : Outcome.CORRECT;
         };
     }
 

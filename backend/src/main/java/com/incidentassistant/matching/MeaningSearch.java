@@ -2,57 +2,60 @@ package com.incidentassistant.matching;
 
 import com.incidentassistant.ai.MeaningEncoder;
 import com.incidentassistant.fix.FixRepository;
+import com.incidentassistant.matching.Meanings.TypeCandidate;
 import java.util.Arrays;
 import java.util.List;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
+import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Matlab se search: shabd alag hon tab bhi. AI band ho to khaali list deta hai. */
+/** Matlab se search: shabd alag hon tab bhi. AI band ho to khaali jawab deta hai. */
 @Repository
 class MeaningSearch {
+    /** Har type ka fix, jo is user ko dikh sakta hai. Ek type mein kai problems hon to tickets se tay nahi hota ki kaunsi. */
+    private static final String TYPE_PROBLEMS = """
+        select f.category_id, min(f.problem) as problem, count(distinct lower(f.problem)) as problems from fixes f
+        where""" + FixRepository.VISIBLE + "group by f.category_id";
+    private static final String SCORE = "max(1 - (v.embedding <=> cast(:vector as vector)))";
+
     private final JdbcClient jdbc;
     private final MeaningEncoder encoder;
+    private final PhraseVectors vectors;
 
-    MeaningSearch(JdbcClient jdbc, MeaningEncoder encoder) {
+    MeaningSearch(JdbcClient jdbc, MeaningEncoder encoder, PhraseVectors vectors) {
         this.jdbc = jdbc;
         this.encoder = encoder;
+        this.vectors = vectors;
     }
 
-    /** Pehla sawaal dheema na ho, isliye vaakyon ke numbers start par hi bana lete hain. */
-    @EventListener(ApplicationReadyEvent.class)
-    void warmUp() {
-        if (encoder.enabled()) Thread.startVirtualThread(this::encodeNewPhrases);
+    Optional<Meanings> find(String question, boolean internal) {
+        if (!vectors.ready()) return Optional.empty();
+        return encoder.encodeQuestion(question).map(Arrays::toString)
+            .map(vector -> new Meanings(problems(vector, internal), noFixTypes(vector, internal)));
     }
 
-    List<Candidate> rank(String question, boolean internal) {
-        if (!encoder.enabled() || !encodeNewPhrases()) return List.of();
-        return encoder.encodeQuestion(question).map(vector -> jdbc.sql("""
-                select min(f.problem) as problem, max(1 - (v.embedding <=> cast(:vector as vector))) as score
-                from fixes f cross join lateral unnest(f.search_phrases) p
-                join phrase_vectors v on v.phrase = p and v.model = :model
-                where""" + FixRepository.VISIBLE + "group by lower(f.problem) order by score desc, problem")
-            .param("vector", Arrays.toString(vector)).param("model", encoder.modelName()).param("internal", internal)
-            .query((rs, i) -> new Candidate(rs.getString("problem"), rs.getDouble("score"))).list()).orElse(List.of());
+    /** Fix ke apne vaakya, aur usi type ke purane tickets ke shabd bhi. */
+    private List<Candidate> problems(String vector, boolean internal) {
+        return search("""
+                select min(s.problem) as problem, %s as score from (
+                  select f.problem, p as phrase from fixes f cross join lateral unnest(f.search_phrases) p where %s
+                  union all
+                  select x.problem, t.clean_text from tickets t join (%s) x on x.category_id = t.category_id and x.problems = 1) s
+                join phrase_vectors v on v.phrase = s.phrase and v.model = :model
+                group by lower(s.problem) order by score desc, problem""".formatted(SCORE, FixRepository.VISIBLE, TYPE_PROBLEMS), vector, internal)
+            .query((rs, i) -> new Candidate(rs.getString("problem"), rs.getDouble("score"))).list();
     }
 
-    /** Naye approved vaakyon ke numbers banata hai; pehle se bane hon to kuch nahi karta. */
-    private boolean encodeNewPhrases() {
-        List<String> missing = jdbc.sql("""
-                select distinct p from fixes f cross join lateral unnest(f.search_phrases) p
-                where f.status = 'APPROVED'
-                  and not exists (select 1 from phrase_vectors v where v.phrase = p and v.model = :model) limit 200""")
-            .param("model", encoder.modelName()).query(String.class).list();
-        if (missing.isEmpty()) return true;
-        var vectors = encoder.encodePhrases(missing);
-        if (vectors.isEmpty()) return false;
-        for (int i = 0; i < missing.size(); i++)
-            jdbc.sql("""
-                    insert into phrase_vectors(phrase, model, embedding) values (:phrase, :model, cast(:vector as vector))
-                    on conflict do nothing""")
-                .param("phrase", missing.get(i)).param("model", encoder.modelName())
-                .param("vector", Arrays.toString(vectors.get().get(i))).update();
-        return true;
+    private List<TypeCandidate> noFixTypes(String vector, boolean internal) {
+        return search("""
+                select c.id, c.name, %s as score from tickets t join categories c on c.id = t.category_id
+                join phrase_vectors v on v.phrase = t.clean_text and v.model = :model
+                where c.id not in (select category_id from (%s) x) group by c.id, c.name order by score desc, c.name"""
+                .formatted(SCORE, TYPE_PROBLEMS), vector, internal)
+            .query((rs, i) -> new TypeCandidate(rs.getLong("id"), rs.getString("name"), rs.getDouble("score"))).list();
+    }
+
+    private JdbcClient.StatementSpec search(String sql, String vector, boolean internal) {
+        return jdbc.sql(sql).param("vector", vector).param("model", encoder.modelName()).param("internal", internal);
     }
 }
