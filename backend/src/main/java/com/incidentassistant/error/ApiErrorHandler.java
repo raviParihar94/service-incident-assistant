@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
-/** Kis galti par kaunsa HTTP status jaata hai, ye sirf yahan likha hai. Services ko HTTP ka pata nahi hota. */
+/** The only place that maps an error to an HTTP status. Services know nothing about HTTP. */
 @RestControllerAdvice
 class ApiErrorHandler {
     @ExceptionHandler

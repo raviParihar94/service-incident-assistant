@@ -1,12 +1,12 @@
 package com.incidentassistant.quality;
 
 enum Outcome {
-    /** Seedha sahi problem, ya fix na hone par "samajh nahi aaya". */
+    /** The right problem directly, or "not understood" when there is no fix. */
     CORRECT,
-    /** Pakka nahi tha, par sahi problem options mein thi. */
+    /** Not sure, but the right problem was among the options. */
     OFFERED,
-    /** Sahi problem nahi mili, ya bekaar options dikhaye. Galat steps nahi diye. */
+    /** The right problem was not found, or useless options were shown. No wrong steps were given. */
     MISSED,
-    /** Doosri problem ke steps de diye. Sabse nuksaan wali galti. */
+    /** Steps of another problem were given. The most harmful mistake. */
     WRONG
 }

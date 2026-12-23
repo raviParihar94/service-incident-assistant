@@ -1,4 +1,4 @@
 package com.incidentassistant.matching;
 
-/** Ek jaani hui problem aur wo sawaal se kitni milti hai (0 se 1). */
+/** A known problem and how closely it matches the question (0 to 1). */
 record Candidate(String problem, double score) {}

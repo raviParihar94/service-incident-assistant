@@ -3,8 +3,8 @@ import { button } from '../atoms/button.js';
 import { note } from '../atoms/text.js';
 
 /**
- * Har page ka ek jaisa dhaancha: neela header, buttons, aur neeche page ki jagah.
- * pages: { naam: { label, hero, content } }; label wale pages ka button banta hai.
+ * The common frame of every page: blue header, buttons, and the place for the page below.
+ * pages: { name: { label, hero, content } }; pages with a label get a button.
  */
 export function appTemplate({ viewer, pages, onNavigate, onNewChat, onLogout }) {
   const links = Object.entries(pages).filter(([, page]) => page.label)

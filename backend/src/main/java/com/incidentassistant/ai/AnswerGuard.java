@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/** AI ne koi naya number, code ya link jod diya ho to uska jawab nahi dikhate. */
+/** Rejects an AI answer that contains a number, code or link that was not in the source. */
 final class AnswerGuard {
     private static final int MAX_LENGTH = 500;
     private static final Pattern NUMBER = Pattern.compile("[\\w-]*\\d[\\w-]*");

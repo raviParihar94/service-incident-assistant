@@ -12,7 +12,7 @@ const SOURCES = [
   ['REAL', 'Real incidents: we have written permission, and names and addresses are removed'],
 ];
 
-/** Pehle jaanch, phir jodna. File badle to dobara jaanch zaroori hai. */
+/** Check first, then add. A changed file must be checked again. */
 export function uploadPage({ api, viewer }) {
   const canAdd = viewer.role === 'APPROVER';
   const file = field({ label: 'Excel file', hint: 'Only .xlsx, up to 5 MB and 5000 incidents. The first sheet is read.', type: 'file', accept: '.xlsx', onChange: startAgain });

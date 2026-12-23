@@ -12,7 +12,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Excel file: padho, jaancho, batao kya hoga, aur approver kahe to database mein daalo. File khud kahin save nahi hoti. */
+/** Reads and checks an Excel file, reports what would happen, and saves it when an approver says so. The file is not kept. */
 @Service
 class UploadService {
     private static final int PROBLEMS_SHOWN = 50;
@@ -77,7 +77,7 @@ class UploadService {
             c.ready().stream().limit(SAMPLE).toList());
     }
 
-    /** Preview mein dikhte hain, taaki galat likha type ("Job crad") jodne se pehle pakda jaaye. */
+    /** Shown in the preview, so a misspelled type ("Job crad") is noticed before it is added. */
     private List<String> newTypes(List<NewIncident> ready) {
         Set<String> types = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         ready.forEach(i -> types.add(i.type()));

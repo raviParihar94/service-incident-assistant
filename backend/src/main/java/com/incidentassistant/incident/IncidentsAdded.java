@@ -1,4 +1,4 @@
 package com.incidentassistant.incident;
 
-/** Database mein naye incidents aaye hain. Search ise sunkar unke matlab bana leta hai. */
+/** New incidents are in the database. The search listens to this and encodes their meaning. */
 public record IncidentsAdded() {}

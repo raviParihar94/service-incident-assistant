@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Heading wali line dhoondhkar batata hai ki kaunsa column kahan hai. Report ke upar ke title chhod deta hai. */
+/** Finds the heading row and the place of each column. Skips report titles above it. */
 record IncidentTable(Map<Column, Integer> places, List<String> ignoredColumns, List<SheetRow> rows) {
     private static final int LOOK_IN_FIRST = 10;
 

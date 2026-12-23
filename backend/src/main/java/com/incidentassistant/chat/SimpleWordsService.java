@@ -13,8 +13,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * Approved explanation dikhne ke baad usi ko aur aasan shabdon mein. AI ko kuch second lag sakte hain,
- * isliye us dauraan database lock nahi rakhte; user aage badh gaya ho to jawab phenk dete hain.
+ * Adds a simpler version after the approved explanation is shown. The AI can take a few seconds,
+ * so no database lock is held meanwhile. The answer is dropped if the user has moved on.
  */
 @Service
 class SimpleWordsService {
@@ -51,7 +51,7 @@ class SimpleWordsService {
         return true;
     }
 
-    /** User ne khud kya poochha tha; sirf button dabaya ho to null. */
+    /** What the user asked in their own words, or null if they only pressed the button. */
     private static String lastQuestion(List<Message> messages) {
         return messages.reversed().stream().filter(Message::fromUser).findFirst().map(Message::text)
             .filter(text -> !text.equals(Button.EXPLAIN_MORE.label())).orElse(null);

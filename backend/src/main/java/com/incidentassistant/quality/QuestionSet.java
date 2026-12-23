@@ -1,4 +1,4 @@
 package com.incidentassistant.quality;
 
-/** TUNE se search sudharte hain, CHECK se sirf naapte hain. */
+/** TUNE is used to improve the search, CHECK only to measure it. */
 enum QuestionSet { TUNE, CHECK }

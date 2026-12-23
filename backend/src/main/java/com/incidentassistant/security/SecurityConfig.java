@@ -17,7 +17,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
-/** Demo login. Asli system mein iski jagah company ka SSO aayega. */
+/** Demo login. A real system would use single sign-on here. */
 @Configuration
 class SecurityConfig {
     @ConfigurationProperties("app")

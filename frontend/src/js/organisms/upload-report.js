@@ -9,7 +9,7 @@ const table = (headings, rows) => el('div', { class: 'table-scroll', tabindex: '
     el('thead', {}, el('tr', {}, headings.map((heading) => el('th', { scope: 'col' }, heading)))),
     el('tbody', {}, rows.map((cells) => el('tr', {}, cells.map((cell) => el('td', {}, String(cell))))))));
 
-/** Jaanch ka nateeja: kitne judenge, kya chhoot jaayega, aur pehle kuch incidents kaise dikhenge. */
+/** Result of the check: how many rows can be added, what is left out, and how the first incidents will look. */
 export function uploadReport(report) {
   const lines = checkLines(report);
   return [

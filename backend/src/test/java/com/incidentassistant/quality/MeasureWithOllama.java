@@ -6,8 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 
 /**
- * Asli Ollama ke saath naap, search badalte waqt chalane ke liye. Naam mein "Test" nahi hai, isliye aam build mein nahi chalta:
- * mvn test -Dtest=MeasureWithOllama (akela chalao: LocalAiTest ke nakli numbers usi database mein hote hain)
+ * Measures with a real Ollama while changing the search. The name has no "Test", so a normal build skips it:
+ * mvn test -Dtest=MeasureWithOllama (run it alone: LocalAiTest leaves fake numbers in the same database)
  */
 @TestPropertySource(properties = "app.ai.enabled=true")
 class MeasureWithOllama extends ApiTest {

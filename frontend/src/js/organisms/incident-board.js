@@ -8,7 +8,7 @@ import { stepsLink } from '../molecules/steps-link.js';
 
 const board = (title, about, cards) => [el('h2', {}, title), note(about), el('ol', { class: 'board__cards' }, cards)];
 
-/** User ke liye: jo dhoondha, usi type ke 15 tak purane incidents. */
+/** For users: up to 15 past incidents of the type they searched for. */
 export function similarBoard(chat, onOpen) {
   const incidents = chat?.matches ?? [];
   if (!incidents.length) {
@@ -27,7 +27,7 @@ export function similarBoard(chat, onOpen) {
   })));
 }
 
-/** Team ke liye: poore application ke Top 15, fix likhne ya dekhne ke button ke saath. */
+/** For the team: the Top 15 of the whole application, with a button to write or review a fix. */
 export function topBoard({ incidents, fixes, role, period, onDraft, onReview }) {
   const most = Math.max(1, ...incidents.map((incident) => incident.count));
   const about = `Most frequent incidents in ${period}. Write a fix here. The chat uses it after an approver approves it.`;

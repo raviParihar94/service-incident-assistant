@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Milte-julte shabdon se search. Spelling ki galti sambhal leta hai. */
+/** Search by similar words. Tolerates spelling mistakes. */
 @Repository
 public class WordSearch {
     private final JdbcClient jdbc;

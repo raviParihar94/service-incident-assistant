@@ -4,7 +4,7 @@ import com.incidentassistant.fix.Fix;
 import com.incidentassistant.matching.MatchResult;
 import java.util.List;
 
-/** Bot ke jawab ko sahi jawab se milata hai. */
+/** Compares the bot's answer with the expected one. */
 final class AnswerJudge {
     private AnswerJudge() {}
 

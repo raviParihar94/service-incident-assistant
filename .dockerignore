@@ -1,3 +1,3 @@
-# Image mein sirf jar jaata hai. .env kabhi nahi.
+# Only the jar goes into the image. Never .env.
 *
 !backend/target/backend-*.jar

@@ -13,10 +13,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** User ka message leta hai aur sahi hisse ko deta hai. Asli kaam ProblemFinder aur StepGuide karte hain. */
+/** Receives a message and passes it to the right part. ProblemFinder and StepGuide do the real work. */
 @Service
 class ChatService {
-    /** Sawaal ke beech mein likhi baat itni mile to use nayi problem maante hain. */
+    /** Text typed in the middle of a question counts as a new problem when it matches at least this much. */
     private static final double NEW_PROBLEM = 0.6;
 
     private final ConversationRepository conversations;

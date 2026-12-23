@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Ek baatcheet ki abhi ki haalat. */
+/** The present state of one conversation. */
 final class Conversation {
     private static final String ANSWER = " Answer: ";
 

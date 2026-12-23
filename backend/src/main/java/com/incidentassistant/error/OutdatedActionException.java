@@ -1,6 +1,6 @@
 package com.incidentassistant.error;
 
-/** User ne aisa button dabaya jo ab chalta nahi. */
+/** The user pressed a button that is no longer active. */
 public class OutdatedActionException extends RuntimeException {
     public OutdatedActionException(String message) {
         super(message);

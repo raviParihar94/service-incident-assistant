@@ -9,9 +9,9 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 @ConfigurationPropertiesScan
 public class App {
     public static void main(String[] args) {
-        // Windows "Asia/Calcutta" deta hai, jise PostgreSQL ki image nahi pehchanti.
+        // Windows reports "Asia/Calcutta", which the PostgreSQL image does not know.
         if ("Asia/Calcutta".equals(TimeZone.getDefault().getID())) TimeZone.setDefault(TimeZone.getTimeZone("Asia/Kolkata"));
-        // Kuch Windows setups mein AppData ke temp folder mein Java ka andar ka socket nahi banta aur server start nahi hota.
+        // On some Windows setups Java cannot create its internal socket in the AppData temp folder, and the server does not start.
         if (System.getProperty("os.name").startsWith("Windows") && System.getProperty("jdk.net.unixdomain.tmpdir") == null)
             System.setProperty("jdk.net.unixdomain.tmpdir", System.getProperty("user.home"));
         SpringApplication.run(App.class, args);

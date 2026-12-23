@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
-/** Baatcheet ko screen ke liye taiyaar karta hai: messages, solution aur milte incidents. */
+/** Prepares a conversation for the screen: messages, solution and similar incidents. */
 @Component
 class ChatViewBuilder {
     private final ConversationRepository conversations;

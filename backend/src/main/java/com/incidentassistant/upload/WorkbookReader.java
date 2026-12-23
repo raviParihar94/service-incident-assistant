@@ -15,7 +15,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Component;
 
-/** Excel ki pehli sheet ko saade text mein badalta hai. Date "2026-11-20" ban jaati hai. Excel ka pata sirf isi class ko hai. */
+/** Turns the first Excel sheet into plain text. Dates become "2026-11-20". Only this class knows about Excel. */
 @Component
 class WorkbookReader {
     static final int MAX_ROWS = 5000;
@@ -24,7 +24,7 @@ class WorkbookReader {
     private static final long MAX_UNZIPPED = 50L * 1024 * 1024;
 
     static {
-        ZipSecureFile.setMaxEntrySize(MAX_UNZIPPED); // chhoti file ke andar chhipa bahut bada data memory na bhar de
+        ZipSecureFile.setMaxEntrySize(MAX_UNZIPPED); // stops a small file with huge hidden content from filling the memory
     }
 
     List<SheetRow> read(InputStream file) {
@@ -39,7 +39,7 @@ class WorkbookReader {
             return rows;
         } catch (InvalidRequestException e) {
             throw e;
-        } catch (IOException | RuntimeException e) { // POI kharab file par kai tarah ke exception deta hai
+        } catch (IOException | RuntimeException e) { // POI throws many kinds of exceptions for a damaged file
             throw new InvalidRequestException("This file could not be read. Save it as an Excel .xlsx file without a password and try again.");
         }
     }

@@ -1,4 +1,4 @@
--- Banavati demo data. Koi asli ticket ya company ka data nahi hai.
+-- Made-up demo data. No real tickets and no company data.
 DO $demo$
 DECLARE f BIGINT;
 BEGIN
@@ -82,7 +82,7 @@ UPDATE fixes SET likely_cause = 'Another branch or store is selected, or the par
 UPDATE fixes SET likely_cause = 'The user ID is wrong, or the user is locked after many wrong tries.' WHERE created_by = 'demo' AND likely_cause IS NULL AND problem = 'Password reset fails';
 UPDATE fixes SET likely_cause = 'The number, the branch or the tax code does not match any saved record.' WHERE created_by = 'demo' AND likely_cause IS NULL AND problem = 'Record not found';
 
--- Dashboard ke liye aur banavati types. Inke fix jaanboojhkar nahi hain, taaki dikhe ki kahan fix likhna baaki hai.
+-- More made-up types for the dashboard. They have no fix on purpose, to show where a fix is still needed.
 INSERT INTO categories(name) VALUES ('Estimate') ON CONFLICT DO NOTHING;
 INSERT INTO tickets(ticket_no,category_id,title,clean_text,status,resolution_notes,created_at,source) SELECT 'DEMO-201',id,'Estimate total not matching','estimate total not matching','Resolved','Removed the duplicate labour line, then saved the estimate again.','2026-11-04','SYNTHETIC' FROM categories WHERE lower(name)=lower('Estimate') ON CONFLICT (ticket_no) DO NOTHING;
 INSERT INTO tickets(ticket_no,category_id,title,clean_text,status,resolution_notes,created_at,source) SELECT 'DEMO-202',id,'Estimate total not matching','estimate total not matching','Closed','Removed the duplicate labour line, then saved the estimate again.','2026-11-06','SYNTHETIC' FROM categories WHERE lower(name)=lower('Estimate') ON CONFLICT (ticket_no) DO NOTHING;
@@ -106,7 +106,7 @@ INSERT INTO tickets(ticket_no,category_id,title,clean_text,status,resolution_not
 INSERT INTO categories(name) VALUES ('Customer message') ON CONFLICT DO NOTHING;
 INSERT INTO tickets(ticket_no,category_id,title,clean_text,status,resolution_notes,created_at,source) SELECT 'DEMO-213',id,'SMS not sent to customer','sms not sent to customer','Resolved','Corrected the mobile number of the customer.','2026-11-03','SYNTHETIC' FROM categories WHERE lower(name)=lower('Customer message') ON CONFLICT (ticket_no) DO NOTHING;
 
--- Har bade type ke aur banavati tickets, taaki ek jaise 15 incidents dikh sakein.
+-- More made-up tickets for each large type, so that 15 similar incidents can be shown.
 INSERT INTO tickets(ticket_no,category_id,title,clean_text,status,resolution_notes,created_at,source)
 SELECT v.no, c.id, v.title, lower(v.title), v.status, v.solution, v.day::date, 'SYNTHETIC' FROM (VALUES
 ('DEMO-301','IRN / e-invoice','IRN number not coming on invoice','Resolved','Corrected the customer GSTIN, then generated the IRN again.','2026-11-04'),

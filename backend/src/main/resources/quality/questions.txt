@@ -1,7 +1,8 @@
-# Accuracy naapne ke banavati sawaal. Format: SET | sahi problem | sawaal
-# TUNE: inhe dekhkar search sudhar sakte hain.
-# CHECK: inse sirf naapte hain. Inhe dekhkar search mein kuch mat badlo, warna number jhootha ho jaayega.
-# NONE: iska approved fix nahi hai, bot ko koi steps nahi dene chahiye.
+# Made-up questions that measure accuracy. Format: SET | right problem | question
+# TUNE: may be used to improve the search.
+# CHECK: only for measuring. Changing the search to suit these makes the result worthless.
+# NONE: has no approved fix, so the bot must not give steps.
+# Some questions are in Hinglish on purpose: users write that way and the bot has to understand them.
 TUNE | IRN not generated | irn is not coming in customer bill
 TUNE | IRN not generated | e invoice number not create
 TUNE | IRN not generated | bill ka irn nahi ban raha

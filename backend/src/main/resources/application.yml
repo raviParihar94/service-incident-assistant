@@ -6,17 +6,17 @@ spring:
     username: incidents
     password: ${DB_PASSWORD:}
   servlet.multipart: { max-file-size: 5MB, max-request-size: 6MB }   # Excel upload
-  flyway.locations: classpath:db/migration,classpath:db/demo   # asli data se pehle db/demo hatana hai
+  flyway.locations: classpath:db/migration,classpath:db/demo   # remove db/demo before using real data
 server:
   address: 127.0.0.1
   port: 8080
-  forward-headers-strategy: native   # HTTPS link (proxy) ke peeche bhi redirect aur cookie HTTPS wale banein
-app.ai:   # Ollama isi computer par. enabled: false karne par chat bina AI ke chalti hai
+  forward-headers-strategy: native   # keeps redirects and cookies on HTTPS behind a proxy
+app.ai:   # Ollama on this machine. With enabled: false the chat runs without AI
   enabled: ${AI_ENABLED:true}
   url: ${OLLAMA_URL:http://127.0.0.1:11434}
   embed-model: nomic-embed-text
-  # AI se step dobara likhwana. Band hai: llama3.2 aur llama3 dono ne demo steps ka matlab badal diya tha.
-  # Naya model lagao to pehle saare steps ke jawab khud padhkar hi true karna.
+  # Lets the AI rewrite steps. Off, because llama3.2 and llama3 both changed the meaning of demo steps.
+  # With a new model, read its answers for every step before setting this to true.
   simple-words: false
   chat-model: llama3.2
 app.users:

@@ -11,7 +11,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
 
-/** Fix aur purane tickets ke vaakyon ke "matlab" (numbers) banakar phrase_vectors table mein rakhta hai. */
+/** Encodes the meaning of fix phrases and past tickets and keeps it in the phrase_vectors table. */
 @Component
 class PhraseVectors {
     private static final int BATCH = 50;
@@ -29,7 +29,7 @@ class PhraseVectors {
         this.encoder = encoder;
     }
 
-    /** Pehla sawaal dheema na ho, isliye start par hi bana lete hain. */
+    /** Runs at start, so the first question is not slow. */
     @EventListener(ApplicationReadyEvent.class)
     void warmUp() {
         if (!encoder.enabled()) return;
@@ -37,14 +37,14 @@ class PhraseVectors {
         encodeTicketsInBackground();
     }
 
-    /** Naye incidents bina restart ke search mein aayein. */
+    /** Makes new incidents searchable without a restart. */
     @TransactionalEventListener
     void on(IncidentsAdded added) {
         ticketsReady = false;
         if (encoder.enabled()) encodeTicketsInBackground();
     }
 
-    /** Fix ke vaakya zaroori hain; tickets baad mein taiyaar hon to bhi chat chalti hai. */
+    /** Fix phrases are required. The chat works even if tickets are not ready yet. */
     boolean ready() {
         if (!encoder.enabled()) return false;
         encodeTicketsInBackground();
@@ -55,7 +55,7 @@ class PhraseVectors {
         if (ticketsReady || !encodingTickets.compareAndSet(false, true)) return;
         Thread.startVirtualThread(() -> {
             boolean done = false;
-            ticketsReady = true; // pehle true, taaki isi beech aaye naye incidents ise wapas false kar sakein
+            ticketsReady = true; // set first, so incidents that arrive meanwhile can set it back to false
             try {
                 done = encodeMissing(TICKETS);
             } finally {
@@ -65,7 +65,7 @@ class PhraseVectors {
         });
     }
 
-    /** true: sab bane hue hain. AI beech mein band ho to false. */
+    /** true: all are encoded. false: the AI stopped on the way. */
     private boolean encodeMissing(String source) {
         while (true) {
             List<String> missing = jdbc.sql("select phrase from (" + source + ") s where not exists "

@@ -11,7 +11,7 @@ export function formatPeriod(from, to) {
 
 export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
-/** Lambi ticket list ko chhota karta hai: "A, B, C and 4 more" */
+/** Shortens a long ticket list: "A, B, C and 4 more" */
 export function shortList(items, limit = 3) {
   const shown = items.slice(0, limit).join(', ');
   return items.length > limit ? `${shown} and ${items.length - limit} more` : shown;

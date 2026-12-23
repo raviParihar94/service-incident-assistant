@@ -21,7 +21,7 @@ class IncidentController {
         return incidents.stats();
     }
 
-    /** Ticket number query mein hai, path mein nahi, kyunki usme "/" ho sakta hai. */
+    /** The ticket number is in the query and not in the path, because it can contain "/". */
     @GetMapping("/incidents/detail")
     IncidentDetail detail(@RequestParam String ticketNo) {
         return incidents.closed(ticketNo).orElseThrow(NotFoundException::new);

@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
-/** Test ke liye chhoti Excel file. */
+/** Small Excel files for tests. */
 public final class Workbooks {
     public static final List<Object> HEADINGS = List.of("Ticket Number", "Title", "Type", "Status", "Date created", "Solution");
 

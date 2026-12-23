@@ -4,12 +4,12 @@ import { stepsNote } from '../lib/incident-link.js';
 import { button } from '../atoms/button.js';
 import { note } from '../atoms/text.js';
 
-/** Ek purane incident ki poori baat, chat ke upar khulti hai taaki chalti baatcheet na khoye. */
+/** Details of one past incident. Opens above the chat, so the running conversation is not lost. */
 export function incidentDialog({ api }) {
   const body = el('div', { class: 'incident-dialog__body' });
   const element = el('dialog', {
     class: 'incident-dialog', 'aria-label': 'Past incident',
-    onClick: (event) => { if (event.target === element) element.close(); }, // bahar click karne par band
+    onClick: (event) => { if (event.target === element) element.close(); }, // a click outside closes it
   }, body, button({ label: 'Close', onClick: () => element.close() }));
 
   return {

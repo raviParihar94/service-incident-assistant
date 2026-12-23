@@ -6,7 +6,7 @@ import java.time.ZoneId;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-/** Ek line ko incident banata hai, ya batata hai ki usme kya galat hai. */
+/** Turns a row into an incident, or says what is wrong with it. */
 final class RowChecker {
     private static final Pattern TICKET_NO = Pattern.compile("[A-Za-z0-9][A-Za-z0-9/_.#-]{0,49}");
     private static final Map<Column, Integer> LONGEST =
@@ -44,7 +44,7 @@ final class RowChecker {
         return value;
     }
 
-    /** Lambai pehle dekhte hain, taaki bahut lambe text par masking dheema na ho. */
+    /** Checks the length first, so hiding personal data stays fast on very long text. */
     private static String masked(String value, Column column) throws BadRow {
         int longest = LONGEST.get(column);
         if (value.length() > longest) throw new BadRow(column.label + " is too long. The limit is " + longest + " letters.");

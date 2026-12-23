@@ -18,7 +18,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Ollama ki jagah ek chhota nakli server hai, taaki test har computer par ek jaisa chale. */
+/** A small fake server stands in for Ollama, so the tests run the same on every computer. */
 class LocalAiTest extends ApiTest {
     static final List<String> SEEN = Collections.synchronizedList(new ArrayList<>());
     static volatile String reply;
@@ -57,7 +57,7 @@ class LocalAiTest extends ApiTest {
         }
     }
 
-    /** "money slip" ka matlab receipt jaisa, baaki sab alag disha mein. */
+    /** "cash paper" gets the same meaning as receipt. Everything else points another way. */
     static float[] vector(String text) {
         var v = new float[768];
         v[text.contains("appointment") ? 3 : text.contains("receipt") && !text.contains("stock") || text.contains("cash paper") ? 0 : text.contains("search_query") ? 1 : 2] = 1;

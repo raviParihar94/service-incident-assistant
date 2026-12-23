@@ -3,18 +3,18 @@ package com.incidentassistant.matching;
 import com.incidentassistant.fix.Fix;
 import java.util.List;
 
-/** Sawaal ka matlab kitna pakka samjha gaya. */
+/** How sure we are about what the question means. */
 public sealed interface MatchResult {
-    /** Sawaal mein jaana hua error code tha. */
+    /** The question contained a known error code. */
     record ErrorCode(Fix fix) implements MatchResult {}
 
-    /** Ek problem saaf sabse aage hai. */
+    /** One problem is clearly ahead. */
     record Clear(String problem) implements MatchResult {}
 
-    /** Pakka nahi: user in mein se chunega, sabse kareeb pehle. */
+    /** Not sure: the user chooses from these, closest first. */
     record Choices(List<String> problems) implements MatchResult {}
 
-    /** Problem ka type pata hai, par uska approved fix nahi hai. */
+    /** The type is known, but it has no approved fix. */
     record NoFix(long categoryId, String type) implements MatchResult {}
 
     record Unknown() implements MatchResult {}

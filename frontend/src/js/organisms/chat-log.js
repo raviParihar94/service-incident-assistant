@@ -2,7 +2,7 @@ import { el } from '../lib/dom.js';
 import { button } from '../atoms/button.js';
 import { chatBubble } from '../molecules/chat-bubble.js';
 
-/** Ye solution panel mein dikhte hain, chat mein nahi. */
+/** These appear in the solution panel, not in the chat. */
 const SHOWN_IN_SOLUTION = ['PAST', 'DRAFT'];
 const WAITS_FOR_REPLY = ['CHOOSING', 'COLLECTING', 'GUIDING'];
 
@@ -23,7 +23,7 @@ export function chatLog({ onReply, onPress }) {
   function render({ chat, busy, error }) {
     log.toggleAttribute('aria-busy', busy);
     if (busy) return;
-    const messages = (chat?.messages ?? []).slice(1); // pehla namaste nahi dikhate, upar likha hi hai
+    const messages = (chat?.messages ?? []).slice(1); // skip the greeting, the page above already says it
     const buttons = messages.at(-1)?.buttons ?? [];
     log.replaceChildren(
       ...messages.filter((m) => !SHOWN_IN_SOLUTION.includes(m.kind)).map(chatBubble),

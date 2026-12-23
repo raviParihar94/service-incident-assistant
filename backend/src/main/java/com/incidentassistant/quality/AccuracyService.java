@@ -11,7 +11,7 @@ import com.incidentassistant.text.TextNormalizer;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
-/** Wahi ProblemMatcher chalata hai jo chat chalati hai, taaki naap asli chat ka ho. Dealer ki nazar se naapta hai. */
+/** Runs the same ProblemMatcher as the chat, so the result describes the real chat. Measures as a dealer sees it. */
 @Service
 class AccuracyService {
     private static final int CLOSEST = 5;

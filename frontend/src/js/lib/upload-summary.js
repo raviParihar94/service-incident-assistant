@@ -3,7 +3,7 @@ import { plural } from './format.js';
 const MAX_SIZE = 5 * 1024 * 1024;
 const are = (count) => (count === 1 ? 'is' : 'are');
 
-/** Bhejne se pehle ki jaanch. null: file theek hai. */
+/** Checks a file before it is sent. null: the file is fine. */
 export function fileProblem(file) {
   if (!file) return 'Choose an Excel file first.';
   if (!file.name.toLowerCase().endsWith('.xlsx')) return 'This is not an .xlsx file. Open it in Excel and save it as .xlsx.';
@@ -11,7 +11,7 @@ export function fileProblem(file) {
   return null;
 }
 
-/** Jodne se pehle jo baatein user ko pata honi chahiye. */
+/** What the user should know before adding the file. */
 export function checkLines({ ready, solved, alreadySaved, newTypes, ignoredColumns, problemCount }) {
   const open = ready - solved;
   return [

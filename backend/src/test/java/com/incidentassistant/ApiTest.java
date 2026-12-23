@@ -20,7 +20,7 @@ import org.testcontainers.utility.DockerImageName;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Asli PostgreSQL ke saath API ko bahar se test karta hai. */
+/** Tests the API from the outside with a real PostgreSQL. */
 @SpringBootTest(properties = {"app.users.dealer.password=t1", "app.users.team.password=t2", "app.users.approver.password=t3", "app.ai.enabled=false"})
 @AutoConfigureMockMvc
 public abstract class ApiTest {
@@ -52,7 +52,7 @@ public abstract class ApiTest {
         return call(who, method, url, null, body);
     }
 
-    /** urlValue: url ke {..} mein jaata hai, sahi tarah encode hokar. */
+    /** urlValue: fills the {..} in the url, correctly encoded. */
     protected Reply call(String who, HttpMethod method, String url, String urlValue, Object body) {
         try {
             var r = (urlValue == null ? request(method, url) : request(method, url, urlValue)).with(user(who).roles(who.split("-")[0].toUpperCase())).with(csrf());

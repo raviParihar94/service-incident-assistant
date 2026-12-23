@@ -6,7 +6,7 @@ import java.util.Optional;
 import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.stereotype.Component;
 
-/** nomic model ko batana padta hai ki text sawaal hai ya jawaab wala vaakya. */
+/** The nomic model needs to know whether a text is a question or a stored sentence. */
 @Component
 class OllamaMeaningEncoder implements MeaningEncoder {
     private final OllamaClient ollama;

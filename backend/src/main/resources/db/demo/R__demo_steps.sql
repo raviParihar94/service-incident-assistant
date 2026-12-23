@@ -1,4 +1,4 @@
--- Banavati incidents mein kya-kya kiya gaya. Asli (REAL) tickets ko kabhi nahi chhuta.
+-- What was done in the made-up incidents. Never touches REAL tickets.
 UPDATE tickets t SET steps = v.steps FROM (VALUES
 ('Corrected the customer mobile and sent the approval link again.', 'Opened the job card and checked the approval status
 Found that the customer mobile number was wrong

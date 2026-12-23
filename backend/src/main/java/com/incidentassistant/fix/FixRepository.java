@@ -14,10 +14,10 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Fixes ko database mein rakhna aur nikaalna. */
+/** Stores and reads fixes. */
 @Repository
 public class FixRepository {
-    /** Dealer ko INTERNAL fix kabhi nahi milta. SQL mein f = fixes aur :internal parameter chahiye. */
+    /** Dealers never get INTERNAL fixes. The SQL needs f = fixes and the :internal parameter. */
     public static final String VISIBLE = " f.status = 'APPROVED' and (f.audience = 'ALL' or :internal) ";
 
     private static final String SELECT = """
@@ -82,7 +82,7 @@ public class FixRepository {
         return find(id);
     }
 
-    /** Usi problem aur screen ka purana approved fix hatata hai, taaki chat ke paas ek hi jawab rahe. */
+    /** Retires the older approved fix for the same problem and screen, so the chat has only one answer. */
     void retireOlder(long id) {
         jdbc.sql("""
                 update fixes o set status = 'RETIRED', approved_by = null, approved_at = null from fixes n
@@ -125,7 +125,7 @@ public class FixRepository {
                 .param("screen", screenId).param("fix", fixId).param("code", draft.errorCode().strip()).update();
     }
 
-    /** Naya naam ho to bana deta hai. Table ka naam sirf isi class se aata hai, user se nahi. */
+    /** Creates the name if it is new. The table name comes only from this class, never from a user. */
     private long idOf(String table, String name) {
         jdbc.sql("insert into " + table + "(name) values (:name) on conflict do nothing").param("name", name).update();
         return jdbc.sql("select id from " + table + " where lower(name) = lower(:name)").param("name", name).query(Long.class).single();

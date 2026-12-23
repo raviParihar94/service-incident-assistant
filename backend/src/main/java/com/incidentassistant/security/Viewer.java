@@ -3,7 +3,7 @@ package com.incidentassistant.security;
 import java.util.Arrays;
 import org.springframework.security.core.Authentication;
 
-/** Abhi kaun dekh raha hai. Dealer ko andar wale (INTERNAL) fix nahi dikhte. */
+/** Who is looking. Dealers do not see INTERNAL fixes. */
 public record Viewer(String name, Role role) {
     public static Viewer of(Authentication who) {
         Role role = Arrays.stream(Role.values())

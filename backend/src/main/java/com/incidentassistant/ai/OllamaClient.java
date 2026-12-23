@@ -12,7 +12,7 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
-/** Apne computer ke Ollama se baat. Ek baar fail ho to thodi der dobara nahi poochhta, taaki chat dheemi na ho. */
+/** Talks to the local Ollama. After a failure it waits before trying again, so the chat does not become slow. */
 @Component
 class OllamaClient {
     private static final Logger LOG = LoggerFactory.getLogger(OllamaClient.class);

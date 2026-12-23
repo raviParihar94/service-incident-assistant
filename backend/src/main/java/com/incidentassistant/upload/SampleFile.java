@@ -9,7 +9,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Component;
 
-/** Namoone ki file, jisse dikhe ki columns kaise hone chahiye. Data banavati hai. */
+/** A sample file that shows how the columns should look. The data is made up. */
 @Component
 class SampleFile {
     byte[] create() throws IOException {

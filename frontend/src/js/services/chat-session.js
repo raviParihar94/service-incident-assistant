@@ -1,7 +1,7 @@
 const MOVED_AHEAD = 'This chat has moved ahead. Please use the latest buttons.';
 const NOT_WORKING = 'The service is not working right now. Please try again, or raise a ticket.';
 
-/** Chalti baatcheet ki haalat. Screen ke baare mein kuch nahi jaanta; badlaav par onChange bulata hai. */
+/** State of the running conversation. Knows nothing about the screen and calls onChange after a change. */
 export function createChatSession({ api, screen = null, onChange }) {
   const state = { chat: null, busy: false, error: null };
 
@@ -21,7 +21,7 @@ export function createChatSession({ api, screen = null, onChange }) {
     return true;
   }
 
-  /** Approved jawab turant dikhta hai; AI ke aasan shabd taiyaar hone par neeche judte hain. */
+  /** The approved answer appears at once. Simpler words from the AI are added below when they are ready. */
   async function addSimpleWords() {
     const asked = state.chat;
     if (asked?.messages.at(-1)?.kind !== 'EXPLAIN') return;

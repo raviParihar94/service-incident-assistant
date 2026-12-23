@@ -3,11 +3,11 @@ package com.incidentassistant.ai;
 import java.util.List;
 import java.util.Optional;
 
-/** Text ka matlab numbers mein badalta hai. AI na mile to khaali jawab, taaki chat bina ruke chale. */
+/** Turns the meaning of a text into numbers. Empty when the AI is not available, so the chat can go on. */
 public interface MeaningEncoder {
     boolean enabled();
 
-    /** Alag model ke numbers aapas mein nahi milaye ja sakte, isliye naam saath rakhte hain. */
+    /** Numbers from different models cannot be compared, so the model name is stored with them. */
     String modelName();
 
     Optional<List<float[]>> encodePhrases(List<String> phrases);

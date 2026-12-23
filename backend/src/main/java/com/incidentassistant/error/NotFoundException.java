@@ -1,4 +1,4 @@
 package com.incidentassistant.error;
 
-/** Cheez hai hi nahi, ya is user ki nahi hai. */
+/** The item does not exist, or it belongs to another user. */
 public class NotFoundException extends RuntimeException {}

@@ -6,8 +6,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Ek purane ticket mein kya-kya kiya gaya. Sirf wahi jo ticket mein likha hai, apni taraf se kuch nahi jodta.
- * written: false ho to steps likhe nahi the, solution note ko todkar dikhaye gaye hain.
+ * What was done in a past ticket. Contains only what the ticket says and adds nothing.
+ * written: false when no steps were written and the solution note was split instead.
  */
 record StepsFollowed(List<String> steps, boolean written) {
     private static final Pattern MARK = Pattern.compile("^(?:step\\s*\\d+\\s*[:.)-]?|\\d{1,2}[.)]|[-*•])\\s+", Pattern.CASE_INSENSITIVE);
@@ -22,7 +22,7 @@ record StepsFollowed(List<String> steps, boolean written) {
         return new StepsFollowed(Arrays.stream(NEXT_ACTION.split(solution)).map(StepsFollowed::clean).filter(s -> !s.isEmpty()).toList(), false);
     }
 
-    /** "1. Opened 2. Saved" ek hi line mein likha ho to alag karta hai. */
+    /** Separates steps written on one line, such as "1. Opened 2. Saved". */
     private static Stream<String> numbered(String line) {
         return line.matches("1[.)]\\s.*") ? NEXT_NUMBER.splitAsStream(line) : Stream.of(line);
     }

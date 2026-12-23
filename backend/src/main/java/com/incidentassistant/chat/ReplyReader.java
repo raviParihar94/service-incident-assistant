@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
-/** Type kiya hua jawab kis button ka matlab rakhta hai. */
+/** Finds which button a typed reply means. */
 @Component
 class ReplyReader {
     private static final double SAME_LABEL = 0.45;

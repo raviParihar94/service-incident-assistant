@@ -10,7 +10,7 @@ export function incidentCard({ percent, details, title, body, foot }) {
     el('div', { class: 'incident-card__foot' }, foot));
 }
 
-/** Purane incident ka card, jismein solution "See fix" dabane par khulta hai. */
+/** Card of a past incident. "See fix" opens the solution. */
 export function solvedIncidentCard({ percent, details, title, when, solution, link }) {
   const footNote = el('small', { class: 'note' }, when);
   if (!solution) {

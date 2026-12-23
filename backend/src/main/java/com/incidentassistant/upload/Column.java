@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 
-/** Excel ke columns jo hum padhte hain, aur unke alag-alag naam. Baaki column (jaise customer ka naam) kabhi nahi padhe jaate. */
+/** The Excel columns that are read, with their other names. Other columns, such as a customer name, are never read. */
 enum Column {
     TICKET_NO("Ticket number", true, "ticket no", "ticket id", "ticket", "incident number", "incident no", "incident id", "incident"),
     TITLE("Title", true, "subject", "summary", "short description", "problem", "issue"),

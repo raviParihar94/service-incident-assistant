@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
-/** Chat se theek na ho to support team ke liye ticket likhta hai, taaki user ko dobara type na karna pade. */
+/** Writes a ticket for the support team when the chat cannot solve the problem, so the user does not type it again. */
 @Component
 class Escalation {
     private static final String SORRY =
@@ -29,7 +29,7 @@ class Escalation {
         escalate(c, reason, null);
     }
 
-    /** knownType: fix na mile tab bhi type pata ho to ticket mein likhte hain. */
+    /** knownType: used in the ticket when the type is known but there is no fix. */
     void escalate(Conversation c, String reason, String knownType) {
         conversations.add(c.id, Message.bot(reason));
         conversations.add(c.id, Message.draft(ticket(c, currentFix.of(c), knownType)));

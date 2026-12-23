@@ -1,4 +1,4 @@
 package com.incidentassistant.chat;
 
-/** state: DONE, CURRENT ya TODO */
+/** state: DONE, CURRENT or TODO */
 record SolutionStep(int no, String instruction, String state) {}

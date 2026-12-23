@@ -8,7 +8,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Fix ka safar: naya ho ya badla hua, hamesha DRAFT banta hai; manzoori ke baad hi chat use karti hai. */
+/** A new or changed fix is always a DRAFT. The chat uses it only after approval. */
 @Service
 class FixService {
     private final FixRepository fixes;
@@ -55,7 +55,7 @@ class FixService {
             request.audience(), steps(request.steps()));
     }
 
-    /** Form ke steps ek ke baad ek chalte hain; aakhri se bhi theek na ho to support team. */
+    /** Steps from the form run in order. If the last one does not help, the support team takes over. */
     private static List<Step> steps(List<StepRequest> requests) {
         List<Step> steps = new ArrayList<>();
         for (int no = 1; no <= requests.size(); no++) {

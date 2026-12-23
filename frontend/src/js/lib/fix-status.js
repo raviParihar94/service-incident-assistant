@@ -1,4 +1,4 @@
-/** Ek type ke fixes dekhkar batata hai ki Top 15 card par kya likhna hai aur button kya kare. */
+/** Decides from the fixes of a type what a Top 15 card says and what its button does. */
 export function boardState(incident, fixes, role) {
   const draft = fixes.find((fix) => fix.type === incident.type && fix.status === 'DRAFT');
   if (draft) {
@@ -8,7 +8,7 @@ export function boardState(incident, fixes, role) {
   return { text: incident.hasFix ? 'Approved fix in use' : 'No fix yet', waiting: false, action: 'Draft fix', reviewId: null };
 }
 
-/** Form mein pehle kya bhara ho: chalta draft, warna approved fix ki nakal, warna sirf problem ka naam. */
+/** What the form starts with: the open draft, a copy of the approved fix, or only the problem name. */
 export function draftFor(incident, fixes) {
   const sameType = fixes.filter((fix) => fix.type === incident.type);
   const draft = sameType.find((fix) => fix.status === 'DRAFT');
@@ -24,7 +24,7 @@ export function fixStatusLine(fix) {
   return { text: `Added by ${fix.createdBy}. Waiting for approval.`, tone: 'wait' };
 }
 
-/** Demo ke fixes mein alag-alag raaste hain jo form nahi bana sakta, isliye unhe edit nahi karte. */
+/** Demo fixes have branches that the form cannot create, so they cannot be edited. */
 export const canEdit = (fix) => fix.createdBy !== 'demo' && fix.status !== 'RETIRED';
 
 export const canApprove = (fix, role) => role === 'APPROVER' && fix.status === 'DRAFT';

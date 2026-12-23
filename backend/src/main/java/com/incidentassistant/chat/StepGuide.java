@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import org.springframework.stereotype.Component;
 
-/** Approved fix ke steps ek-ek karke chalata hai. */
+/** Guides the user through the steps of an approved fix, one at a time. */
 @Component
 class StepGuide {
     private final ConversationRepository conversations;
@@ -73,7 +73,7 @@ class StepGuide {
         return buttons;
     }
 
-    /** Is step se aage zyada se zyada kitne steps lag sakte hain. */
+    /** The largest number of steps that can still follow, counting this one. */
     private static int longestPath(Fix fix, int stepNo) {
         return 1 + fix.step(stepNo).options().stream().map(Option::next).filter(next -> next.matches("\\d+")).mapToInt(Integer::parseInt)
             .filter(next -> next > stepNo && next <= fix.steps().size()).map(next -> longestPath(fix, next)).max().orElse(0);

@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 
-# Usi branch par naya push aaye to purana run rok do. main ka run beech mein nahi rokte.
+# A new push to the same branch stops the older run. Runs on main are never stopped halfway.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -48,7 +48,7 @@ jobs:
           path: backend/target/backend-*.jar
           retention-days: 1
 
-  # Har branch par image banti aur jaanchi jaati hai. Registry mein sirf main ki jaati hai, wo bhi saare tests pass hone par.
+  # Every branch builds and checks the image. Only main publishes it, and only after all tests pass.
   image:
     name: Docker image
     needs: [frontend, backend]

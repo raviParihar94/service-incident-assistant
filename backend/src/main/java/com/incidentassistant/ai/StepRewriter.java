@@ -2,7 +2,7 @@ package com.incidentassistant.ai;
 
 import java.util.Optional;
 
-/** Approved step ko aur aasan shabdon mein likhta hai. Band ho ya jawab bharose layak na ho to khaali. */
+/** Rewrites an approved step in simpler words. Empty when switched off or when the answer cannot be trusted. */
 public interface StepRewriter {
     String modelName();
 

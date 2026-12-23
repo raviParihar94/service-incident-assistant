@@ -1,5 +1,5 @@
 export class ApiError extends Error {
-  /** detail: server ka user ke liye likha message, agar ho. */
+  /** detail: message for the user written by the server, if any. */
   constructor(status, detail) {
     super(`HTTP ${status}`);
     this.status = status;
@@ -15,7 +15,7 @@ function csrfToken() {
 async function send(method, url, body) {
   const headers = {};
   const token = csrfToken();
-  const isForm = body instanceof FormData; // iska Content-Type browser khud lagata hai
+  const isForm = body instanceof FormData; // the browser sets the Content-Type for this itself
   if (body && !isForm) headers['Content-Type'] = 'application/json';
   if (token) headers['X-XSRF-TOKEN'] = token;
   const response = await fetch(url, { method, headers, body: body && !isForm ? JSON.stringify(body) : body });
@@ -43,7 +43,7 @@ function form(file) {
   return data;
 }
 
-/** Backend ke saare raaste ek jagah. */
+/** All backend calls in one place. */
 export const api = {
   me: () => request('GET', '/api/me'),
   logout: () => request('POST', '/logout'),

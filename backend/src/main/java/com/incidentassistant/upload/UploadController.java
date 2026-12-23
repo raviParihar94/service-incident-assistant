@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-/** Jaanch team aur approver dono kar sakte hain. Jodna sirf approver (SecurityConfig dekho). */
+/** Team and approver can check a file. Only an approver can add it (see SecurityConfig). */
 @RestController
 @RequestMapping("/api/admin/incidents")
 class UploadController {

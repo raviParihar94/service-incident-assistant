@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
-/** Chalti baatcheet ke beech fix badla ya hataya gaya ho to purane step par nahi chalna. */
+/** Makes sure nobody follows an old step after the fix was changed or deleted during the chat. */
 @Component
 class CurrentFix {
     private final FixRepository fixes;

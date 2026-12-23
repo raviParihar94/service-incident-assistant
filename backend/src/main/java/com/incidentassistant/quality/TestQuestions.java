@@ -7,7 +7,7 @@ import java.util.List;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
-/** Test ke sawaal quality/questions.txt se padhta hai. */
+/** Reads the test questions from quality/questions.txt. */
 @Component
 class TestQuestions {
     private static final String FILE = "quality/questions.txt";

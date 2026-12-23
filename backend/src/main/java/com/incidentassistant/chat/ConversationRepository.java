@@ -35,7 +35,7 @@ class ConversationRepository {
         return query(SELECT, id, viewer);
     }
 
-    /** Do click ek saath aayein to ek ke baad ek chalein. */
+    /** Locks the row, so two clicks at the same time run one after the other. */
     Optional<Conversation> findAndLock(UUID id, Viewer viewer) {
         return query(SELECT + " for update", id, viewer);
     }

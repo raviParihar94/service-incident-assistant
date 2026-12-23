@@ -3,7 +3,7 @@ package com.incidentassistant.quality;
 import java.util.List;
 import java.util.Objects;
 
-/** accuracy: sahi jawab ya sahi option, percent mein. relevance: milte incidents kitne sahi type ke the, percent mein. */
+/** accuracy: right answer or right option, in percent. relevance: similar incidents of the right type, in percent. */
 record AccuracyReport(int accuracy, int relevance, int total, int correct, int offered, int missed, int wrong, boolean aiUsed,
                       List<JudgedAnswer> answers) {
     static AccuracyReport of(List<JudgedAnswer> answers, boolean aiUsed) {

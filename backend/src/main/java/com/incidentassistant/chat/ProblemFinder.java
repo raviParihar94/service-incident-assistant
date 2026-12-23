@@ -13,7 +13,7 @@ import java.util.Objects;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
-/** Problem se sahi fix tak: zaroorat ho to problem ya screen poochhta hai, phir steps shuru karta hai. */
+/** Gets from a problem to the right fix. Asks for the problem or the screen if needed, then starts the steps. */
 @Component
 class ProblemFinder {
     private static final int ENOUGH_AGREEMENT = 3;
@@ -62,7 +62,7 @@ class ProblemFinder {
         }
     }
 
-    /** Problem pata chal gayi; ek se zyada screen par ho sakti ho to screen poochhte hain. */
+    /** The problem is known. If it can happen on more than one screen, asks which one. */
     void choose(Conversation c, String problem) {
         List<Fix> found = fixes.approvedFor(problem, c.internal());
         if (found.isEmpty()) {
@@ -102,7 +102,7 @@ class ProblemFinder {
         say(c, Message.bot("Which screen are you on?", buttons));
     }
 
-    /** Galat steps dene se achha: saaf batao, ticket likho aur usi type ke purane incidents dikhao. */
+    /** Better than wrong steps: say there is no fix, write a ticket and show past incidents of the same type. */
     private void noFix(Conversation c, long categoryId, String type) {
         c.misses = 0;
         c.categoryId = categoryId;
@@ -117,7 +117,7 @@ class ProblemFinder {
         else say(c, Message.bot("Sorry, I did not understand. Please type the screen name and the error message you see."));
     }
 
-    /** User ne screen likhi ho ya help link se aaya ho. Problem ke naam mein hi screen ka naam ho to wo nahi ginte. */
+    /** The user named the screen or came from a help link. A screen name that is part of the problem name does not count. */
     private Optional<Fix> onKnownScreen(Conversation c, String problem, List<Fix> found) {
         String text = normalizer.normalize(c.problemText);
         List<String> ownWords = new ArrayList<>(List.of(normalizer.normalize(problem)));

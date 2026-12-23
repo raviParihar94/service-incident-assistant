@@ -6,7 +6,7 @@ import com.incidentassistant.ApiTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 
-/** Yahan AI band hai, isliye ye sirf shabdon wali search ka naap hai. AI ke saath ka naap Accuracy screen par hai. */
+/** The AI is off here, so this measures word search only. The Accuracy page measures with AI. */
 class AccuracyApiTest extends ApiTest {
     private static final String URL = "/api/admin/accuracy";
 

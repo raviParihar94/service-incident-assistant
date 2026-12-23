@@ -10,17 +10,17 @@ import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
-/** Chatbot ka dimaag: user ke shabdon se pehchanta hai ki problem kaunsi hai aur kitna bharosa hai. */
+/** Decides from the user's words which problem it is and how sure that is. */
 @Component
 public class ProblemMatcher {
-    // Seemayein nakli data par rakhi hain; asli data aane par Accuracy screen dekhkar badalni hain.
+    // These limits were chosen on made-up data. Check the Accuracy page and adjust them with real data.
     private static final double CLEAR = 0.4;
     private static final double CLEAR_GAP = 0.08;
-    /** AI band ho to shabdon ka itna milna options dikhane ke liye kaafi hai. */
+    /** Without AI, this much word similarity is enough to offer options. */
     private static final double SOME_WORDS = 0.12;
-    /** AI chalu ho aur use matlab na mile, to shabd isse zyada milne chahiye. */
+    /** With AI on and no match by meaning, words must be at least this similar. */
     private static final double MANY_WORDS = 0.25;
-    // Neeche ki teen seemayein nomic-embed-text ke liye hain. Model badle to dobara naapna.
+    // The three limits below are for nomic-embed-text. Measure again after changing the model.
     private static final double SAME_MEANING = 0.55;
     private static final double SAME_TYPE = 0.7;
     private static final double TYPE_GAP = 0.08;
@@ -57,7 +57,7 @@ public class ProblemMatcher {
         return new MatchResult.Choices(closest(byMeaning, byWords, wordsHelp));
     }
 
-    /** Chalti baatcheet ke beech user ne nayi problem likhi hai ya nahi, ye jaanne ke liye. */
+    /** Tells whether the user typed a new problem in the middle of a conversation. */
     public boolean looksLikeProblem(String text, boolean internal, double atLeast) {
         return best(words.rank(normalizer.normalize(text), internal)) >= atLeast
             || fixes.approvedByErrorCode(text, internal).isPresent();
@@ -68,7 +68,7 @@ public class ProblemMatcher {
         return best(ranked) >= CLEAR && best(ranked) - second >= CLEAR_GAP;
     }
 
-    /** Purane ticket bahut milte hain, par us type ka fix nahi hai aur koi fix wali problem utni kareeb nahi. */
+    /** Past tickets match well, their type has no fix, and no problem with a fix is nearly as close. */
     private static Optional<TypeCandidate> typeWithoutFix(Meanings meaning) {
         return meaning.noFixTypes().stream().findFirst()
             .filter(t -> t.score() >= SAME_TYPE && t.score() - best(meaning.problems()) >= TYPE_GAP);
@@ -78,7 +78,7 @@ public class ProblemMatcher {
         return ranked.isEmpty() ? 0 : ranked.getFirst().score();
     }
 
-    /** Matlab ka pehla, shabdon ka pehla, phir baaki. AI sirf options deta hai, faisla user ka. */
+    /** Best by meaning, then best by words, then the rest. The AI only offers options and the user decides. */
     private static List<String> closest(List<Candidate> byMeaning, List<Candidate> byWords, boolean wordsHelp) {
         Set<String> names = new LinkedHashSet<>();
         if (byMeaning.isEmpty()) {

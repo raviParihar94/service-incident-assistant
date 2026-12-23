@@ -1,6 +1,6 @@
 /**
- * Ek element banata hai. "on..." wale naam event hain, baaki attribute.
- * Text hamesha textContent ki tarah jaata hai, isliye user ka likha hua HTML kabhi nahi chalta.
+ * Creates an element. Names that start with "on" are events, the rest are attributes.
+ * Text is always added as text, so HTML typed by a user never runs.
  */
 export function el(tag, props = {}, ...children) {
   const element = document.createElement(tag);
@@ -17,7 +17,7 @@ export function el(tag, props = {}, ...children) {
 export function saveFile(blob, name) {
   const url = URL.createObjectURL(blob);
   const link = el('a', { href: url, download: name });
-  document.body.append(link); // kuch browser page ke bahar wale link se download nahi karte
+  document.body.append(link); // some browsers do not download from a link outside the page
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);

@@ -10,7 +10,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/** Text mein likhi date. India ki tarah din pehle: 05/11/2026 yaani 5 November. */
+/** A date written as text. Day first, as in India: 05/11/2026 is 5 November. */
 final class DateReader {
     private static final List<DateTimeFormatter> FORMATS = Stream.of("uuuu-M-d", "d/M/uuuu", "d-M-uuuu", "d.M.uuuu", "d-MMM-uuuu", "d MMM uuuu")
         .map(p -> new DateTimeFormatterBuilder().parseCaseInsensitive().appendPattern(p).toFormatter(Locale.ENGLISH)
@@ -24,7 +24,7 @@ final class DateReader {
             try {
                 return Optional.of(LocalDate.parse(day, format));
             } catch (DateTimeParseException e) {
-                // agla format
+                // try the next format
             }
         }
         return Optional.empty();

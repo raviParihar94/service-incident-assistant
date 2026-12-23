@@ -1,9 +1,9 @@
-/** Har purane incident ka apna link hai, isliye use naye tab mein khol ya kisi ko bhej sakte hain. */
+/** Every past incident has its own link, so it can be opened in a new tab or shared. */
 export const incidentHref = (ticketNo) => `/?${new URLSearchParams({ incident: ticketNo })}`;
 
 export const incidentFromUrl = (search) => new URLSearchParams(search).get('incident');
 
-/** Ctrl+click aur beech wala button browser ka kaam hai: naya tab. */
+/** Ctrl+click and the middle button belong to the browser: they open a new tab. */
 export const opensHere = ({ button, ctrlKey, metaKey, shiftKey, altKey }) => button === 0 && !ctrlKey && !metaKey && !shiftKey && !altKey;
 
 export function stepsNote({ steps, stepsWritten }) {

@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Team fix daalti hai, approver manzoor karta hai. Kaun kya kar sakta hai: SecurityConfig. */
+/** The team adds fixes and an approver publishes them. SecurityConfig decides who may do what. */
 @RestController
 @RequestMapping("/api/admin/fixes")
 class FixController {

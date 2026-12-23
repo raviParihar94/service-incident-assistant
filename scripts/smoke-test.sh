@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Image ko khaali database ke saath chalakar dekhta hai ki app sach mein chalu hota hai aur login maangta hai.
-# Chalana: scripts/smoke-test.sh <image>
+# Starts the image with an empty database and checks that the app runs and asks for a login.
+# Usage: scripts/smoke-test.sh <image>
 set -euo pipefail
 
 image="$1"
@@ -33,6 +33,6 @@ docker run -d --name "$name-app" --network "$name" -p 127.0.0.1::8080 \
 url="http://$(docker port "$name-app" 8080)"
 
 for _ in $(seq 60); do [ "$(status /login)" = 200 ] && break; sleep 1; done
-[ "$(status /login)" = 200 ] || fail "login page nahi khula"
-[ "$(status /api/stats)" = 401 ] || fail "bina login ke API khul gayi"
-echo "OK: app chalu hua, login page khula, bina login API band hai"
+[ "$(status /login)" = 200 ] || fail "the login page did not open"
+[ "$(status /api/stats)" = 401 ] || fail "the API answered without a login"
+echo "OK: the app started, the login page opened, and the API refuses calls without a login"

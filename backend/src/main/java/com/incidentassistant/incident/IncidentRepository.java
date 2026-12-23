@@ -9,7 +9,7 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Purane tickets mein search aur ginti. */
+/** Searches and counts past tickets. */
 @Repository
 public class IncidentRepository {
     private static final String CLOSED = " status in ('Resolved','Closed') ";
@@ -39,7 +39,7 @@ public class IncidentRepository {
         return new Past(rows.size(), rows.size() - recorded, items);
     }
 
-    /** Type pata ho to usi type ke tickets, warna sirf wo jo sach mein milte hain. */
+    /** Tickets of the same type when the type is known, otherwise only those that really match. */
     public List<SimilarIncident> similar(String question, Long categoryId) {
         boolean sameType = categoryId != null && past(categoryId).total() > 0;
         return jdbc.sql("""
@@ -54,7 +54,7 @@ public class IncidentRepository {
                 rs.getString("resolution_notes"))).list();
     }
 
-    /** Ek purana ticket poora. Jo band nahi hua wo chat ki tarah yahan bhi nahi dikhta. */
+    /** One past ticket in full. Open tickets are not shown, the same as in the chat. */
     Optional<IncidentDetail> closed(String ticketNo) {
         return jdbc.sql("select t.*, c.name as type from tickets t join categories c on c.id = t.category_id where t.ticket_no = :no and t." + CLOSED.strip())
             .param("no", ticketNo).query((rs, i) -> {
@@ -64,14 +64,14 @@ public class IncidentRepository {
             }).optional();
     }
 
-    /** Sabse milte 5 tickets mein se kitne isi type ke hain. */
+    /** How many of the 5 closest tickets are of this type. */
     public int agreement(String question, long categoryId) {
         return jdbc.sql("select count(*) from (select category_id from tickets where" + CLOSED
                 + "order by similarity(clean_text, :question) desc limit 5) closest where category_id = :category")
             .param("question", question).param("category", categoryId).query(Integer.class).single();
     }
 
-    /** Sabse naye mahine ke 15 sabse zyada aane wale incident. Ek type ek hi baar aata hai. */
+    /** The 15 most frequent incidents of the latest month. Each type appears once. */
     List<TopIncident> top() {
         return jdbc.sql("""
                 with recent as (select * from tickets where created_at >= (select date_trunc('month', max(created_at)) from tickets))
@@ -93,7 +93,7 @@ public class IncidentRepository {
             .query((rs, i) -> new Stats(rs.getInt(1), rs.getInt(2), rs.getString(3), rs.getString(4))).single();
     }
 
-    /** Pichhle 30 din mein sabse zyada poochhi gayi problems, saaf naam ke saath. */
+    /** The most asked problems of the last 30 days, by their clean names. */
     List<String> commonQuestions() {
         return jdbc.sql("""
                 select min(f.problem) from fixes f

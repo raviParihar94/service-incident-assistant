@@ -9,10 +9,10 @@ import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Matlab se search: shabd alag hon tab bhi. AI band ho to khaali jawab deta hai. */
+/** Search by meaning, for when the words differ. Empty when the AI is off. */
 @Repository
 class MeaningSearch {
-    /** Har type ka fix, jo is user ko dikh sakta hai. Ek type mein kai problems hon to tickets se tay nahi hota ki kaunsi. */
+    /** The fix of each type that this user may see. If a type has several problems, tickets cannot tell which one is meant. */
     private static final String TYPE_PROBLEMS = """
         select f.category_id, min(f.problem) as problem, count(distinct lower(f.problem)) as problems from fixes f
         where""" + FixRepository.VISIBLE + "group by f.category_id";
@@ -34,7 +34,7 @@ class MeaningSearch {
             .map(vector -> new Meanings(problems(vector, internal), noFixTypes(vector, internal)));
     }
 
-    /** Fix ke apne vaakya, aur usi type ke purane tickets ke shabd bhi. */
+    /** The phrases of the fix itself, and the words of past tickets of the same type. */
     private List<Candidate> problems(String vector, boolean internal) {
         return search("""
                 select min(s.problem) as problem, %s as score from (
