@@ -28,10 +28,10 @@ export function chatPage({ api, viewer, screen, onDraft, onReview }) {
   let period = 'this month';
 
   function render(state) {
+    const { chat, error, busy } = state;
+    if (!busy) result.hidden = !chat && !error; // first, because a hidden box cannot get the focus
     log.render(state);
-    if (state.busy) return;
-    const { chat, error } = state;
-    result.hidden = !chat && !error;
+    if (busy) return;
     head.replaceChildren(...solutionHead(chat));
     body.replaceChildren(...solutionBody(chat));
     closest.replaceChildren(...closestIncidents(chat, past.open));

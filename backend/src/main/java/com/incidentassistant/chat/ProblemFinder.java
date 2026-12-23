@@ -39,6 +39,7 @@ class ProblemFinder {
     }
 
     void find(Conversation c, String text) {
+        String earlier = c.misses > 0 ? c.problemText : null;
         c.startProblem(text);
         switch (matcher.match(text, c.internal())) {
             case MatchResult.ErrorCode(Fix fix) -> {
@@ -58,7 +59,7 @@ class ProblemFinder {
                 askProblem(c, problems);
             }
             case MatchResult.NoFix(long categoryId, String type) -> noFix(c, categoryId, type);
-            case MatchResult.Unknown() -> notUnderstood(c);
+            case MatchResult.Unknown() -> notUnderstood(c, earlier);
         }
     }
 
@@ -110,7 +111,9 @@ class ProblemFinder {
             + " You can see how similar incidents were solved before.", type);
     }
 
-    private void notUnderstood(Conversation c) {
+    /** earlier: the message before this one, if it was not understood either. The support team needs both. */
+    private void notUnderstood(Conversation c, String earlier) {
+        if (earlier != null) c.problemText = earlier + ". " + c.problemText;
         c.state = State.NEW;
         c.misses++;
         if (c.misses > 1) escalation.escalate(c, "Sorry, I still could not understand. I have written a ticket for the support team.");

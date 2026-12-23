@@ -91,6 +91,19 @@ class ChatApiTest extends ApiTest {
     }
 
     @Test
+    void ticketKeepsBothMessagesThatWereNotUnderstood() {
+        Reply r = say("dealer", ask("dealer", "asdf qwerty"), "zzz vvkk");
+        assertThat(r.last().get("text").asString()).contains("Problem: asdf qwerty. zzz vvkk");
+    }
+
+    @Test
+    void aSecondMessageThatIsUnderstoodReplacesTheFirst() {
+        Reply r = say("dealer", ask("dealer", "asdf qwerty"), "irn not generated");
+        assertThat(r.last().get("text").asString()).isEqualTo("Which screen are you on?");
+        assertThat(r.body().get("matches").get(0).get("similarity").asInt()).isEqualTo(100);
+    }
+
+    @Test
     void personalDataIsNeverStored() {
         Reply r = ask("dealer", "irn not generated call 9000000000");
         assertThat(r.body().toString()).contains("[PHONE]").doesNotContain("9000000000");

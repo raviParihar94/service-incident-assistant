@@ -1,14 +1,14 @@
 import { el } from '../lib/dom.js';
+import { replyBox } from '../lib/reply-box.js';
 import { button } from '../atoms/button.js';
 import { chatBubble } from '../molecules/chat-bubble.js';
 
 /** These appear in the solution panel, not in the chat. */
 const SHOWN_IN_SOLUTION = ['PAST', 'DRAFT'];
-const WAITS_FOR_REPLY = ['CHOOSING', 'COLLECTING', 'GUIDING'];
 
 export function chatLog({ onReply, onPress }) {
   const log = el('div', { class: 'chat-log', role: 'log', 'aria-live': 'polite', 'aria-label': 'Chat', tabindex: '0' });
-  const text = el('input', { class: 'input', autocomplete: 'off', maxlength: 500, 'aria-label': 'Your answer', placeholder: 'Or type your answer here' });
+  const text = el('input', { class: 'input', autocomplete: 'off', maxlength: 500, 'aria-label': 'Your answer' });
   const form = el('form', {
     class: 'reply',
     onSubmit: (event) => {
@@ -29,7 +29,10 @@ export function chatLog({ onReply, onPress }) {
       ...messages.filter((m) => !SHOWN_IN_SOLUTION.includes(m.kind)).map(chatBubble),
       ...(buttons.length ? [el('div', { class: 'chips' }, buttons.map((b) => button({ label: b.label, onClick: () => onPress(b.action) })))] : []),
       ...(error ? [chatBubble({ role: 'BOT', kind: 'TEXT', text: error })] : []));
-    form.hidden = !WAITS_FOR_REPLY.includes(chat?.state);
+    const { visible, hint } = replyBox(chat);
+    form.hidden = !visible;
+    text.placeholder = hint;
+    if (visible && chat.state === 'NEW') text.focus({ preventScroll: true }); // typing again is the only way on
     log.scrollTop = log.scrollHeight;
   }
 
