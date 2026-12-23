@@ -1,0 +1,81 @@
+# Questions used in evaluation.md. Format: expected type | question. NONE: not about the service software.
+# Some are in Hinglish on purpose: users write that way and the bot has to understand them.
+
+# Set 1: used to choose the limits
+Appointment|customer has booked service but advisor cannot find it in calender
+Vehicle check-in|km reading error while taking the car inside
+Job card|work finished but job card is not getting closed
+Technician work|mechanic name not coming when i give him work
+Parts issue|store is not giving part in system for this job
+Additional work approval|customer said yes for extra repair but system still says pending
+Quality check|after test drive final check is not getting saved
+IRN / e-invoice|government invoice number missing in bill
+Gate pass|payment done but car is not allowed to go out, pass not made
+Service reminder|customers are not getting message for next service
+Free service|first service should be free but coupon fails
+Body and paint|car is in painting but stage is not changing
+Express service|quick service bay shows occupied always
+Repeat complaint|same fault came back and system is charging the customer
+Outside work|vendor bill for lathe work is not coming in job
+Breakdown and towing|car stopped on highway and tow truck is not getting assigned
+Warranty|claim for failed part is not going, it asks photo
+Insurance claim|surveyor passed the claim but status is same
+Recall campaign|company called back vehicle for free fix but campaign not found
+AMC and package|yearly maintenance plan bought but not getting used in job
+Parts order|material came from supplier but quantity not increased
+Stock transfer|other branch sent part but we did not get it
+Parts return|want to send back wrong part to supplier
+Stock count|counted parts are less than what computer shows
+Advance and refund|customer paid money before but it is not cutting from bill
+Credit note|bill made on wrong name how to reverse it
+Credit customer|fleet company limit is over, cannot bill
+Day closing|evening cash is not tallying with system
+User role|new joinee cannot see any screen after login
+Customer complaint|angry customer issue is not getting registered
+Gate pass|paisa de diya par gate pass nahi ban raha
+Stock transfer|dusri branch se part aaya nahi
+Day closing|din band nahi ho raha
+Warranty|warranty ka claim nahi ja raha
+Advance and refund|advance ka paisa bill me kam nahi hua
+
+# Set 2: used only to measure
+Appointment|slot book kiya tha par calendar me dikh nahi raha
+Vehicle check-in|gaadi andar lete time kilometer save nahi ho raha
+Job card|sab kaam ho gaya phir bhi job card khula hai
+Technician work|mistri ka naam list me nahi aa raha
+Parts issue|store wala part de nahi pa raha system me
+Additional work approval|customer ne extra kaam ke liye haan bola but system me pending hai
+Quality check|final checking ka page submit nahi hota
+IRN / e-invoice|gst wala number bill par nahi aaya
+Gate pass|customer standing outside, exit slip not coming after full payment
+Service reminder|sms for upcoming service is not reaching customers
+Free service|new car coupon is rejected at first service
+Body and paint|denting done but system not allowing next stage
+Express service|fast service bay cannot be booked
+Repeat complaint|customer came back with same noise, should not be charged
+Outside work|sublet vendor invoice missing in job
+Breakdown and towing|gaadi raste me band hai towing wala assign nahi ho raha
+Warranty|warranty wala claim reject ho gaya photo ke liye
+Insurance claim|bima company ka approval aa gaya par status wahi hai
+Recall campaign|company ka free campaign is gaadi pe nahi dikh raha
+AMC and package|amc liya hai fir bhi bill me paisa lag raha
+Parts order|supplier ko order nahi ja raha
+Stock transfer|parts sent from other location still in transit
+Parts return|supplier ko maal wapas karna hai entry nahi ho rahi
+Stock count|physical counting and system quantity are different
+Advance and refund|customer wants money back for cancelled booking
+Credit note|galat bill ban gaya cancel kaise kare
+Credit customer|company account ki udhaar limit khatam
+Day closing|card machine total and system total not same at night
+User role|naye ladke ko menu nahi dikh raha
+Customer complaint|complaint band kar di bina customer se puche
+NONE|who will win the cricket match
+NONE|mera salary kab aayega
+NONE|write java code for login page
+NONE|office wifi password kya hai
+NONE|tell me a joke
+NONE|ac is not cooling in the office
+NONE|need leave for two days
+NONE|which phone should i buy
+NONE|coffee machine is broken
+NONE|aaj mausam kaisa hai

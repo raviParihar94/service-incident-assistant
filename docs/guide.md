@@ -1,0 +1,128 @@
+# Guide
+
+How to run, use and change the app. For the reasons behind it, see [Architecture](architecture.md).
+
+## Install (Windows, once)
+
+| Program | Used for | Command |
+|---|---|---|
+| Git | Downloading the code | `winget install Git.Git` |
+| Java 25 (JDK) | Running the app | `winget install EclipseAdoptium.Temurin.25.JDK` |
+| Docker Desktop | Running the database | `winget install Docker.DockerDesktop` |
+
+Close PowerShell and open it again. Start Docker Desktop and wait until it is running. Maven is not needed, because the project includes a wrapper.
+
+## Start
+
+1. Download the code:
+
+   ```powershell
+   git clone https://github.com/raviParihar94/service-incident-assistant.git
+   cd service-incident-assistant
+   ```
+
+2. Create the settings file and write a password after each `=`. Use letters and numbers.
+
+   ```powershell
+   Copy-Item .env.example .env
+   notepad .env
+   ```
+
+3. Start the database:
+
+   ```powershell
+   docker compose up -d --wait
+   ```
+
+4. Build the app. The first time takes a few minutes.
+
+   ```powershell
+   .\backend\mvnw.cmd -f backend/pom.xml package -DskipTests
+   ```
+
+5. Run it and keep the window open:
+
+   ```powershell
+   java -jar backend/target/backend-0.1.0.jar
+   ```
+
+6. Open http://127.0.0.1:8080.
+
+**Next time:** start Docker Desktop, then steps 3 and 5. **After `git pull`:** steps 3 to 5.
+**Stop:** press Ctrl+C in the app window, then run `docker compose stop`. The data is kept.
+
+On macOS or Linux use `cp .env.example .env` and `./backend/mvnw`.
+
+## Use
+
+| Login | What it can do |
+|---|---|
+| `dealer` | Describe a problem, follow the steps, see similar incidents |
+| `team` | Also: see the most frequent problems, draft fixes, check Excel files, measure accuracy |
+| `approver` | Also: publish fixes and add incidents from Excel |
+
+A link such as `http://127.0.0.1:8080/?screen=BIL-01` opens the chat for one screen, so it does not ask which screen the user is on. The codes are in the `screens` table.
+
+### Import past incidents from Excel
+
+1. Sign in as `team` or `approver` and open **Upload Excel**.
+2. Select **Check file**. It shows what can be added and which rows have a problem. Nothing is saved.
+3. As `approver`, choose what kind of data it is and select **Add**.
+
+| Column | Required | Notes |
+|---|---|---|
+| Ticket number, Title, Type, Status, Date created | Yes | Dates are read day first |
+| Solution | No | One line about what helped |
+| Steps followed | No | One step per line (Alt+Enter in Excel). Shown under "See steps followed" |
+
+- Other names for these headings are accepted. They are listed in `upload/Column.java`.
+- Limits: `.xlsx`, 5 MB, 5000 incidents.
+- Phone numbers, emails, tax IDs, VINs and vehicle numbers are hidden. **Names and addresses inside the text are not.** Remove them first.
+- To remove a wrong upload: `delete from tickets where upload_id = <number>`. The number is in the `uploads` table.
+
+### Turn on the AI
+
+The app works without it, but understands fewer ways of describing a problem.
+
+```powershell
+winget install Ollama.Ollama
+ollama pull nomic-embed-text
+```
+
+Open a new PowerShell window between the two commands, and restart the app after them. To switch the AI off, add `AI_ENABLED=false` to `.env`.
+
+## Troubleshooting
+
+| Message | What to do |
+|---|---|
+| `docker` or `java` is not recognized | Open a new PowerShell window, or check the installation |
+| Cannot connect to the Docker daemon | Start Docker Desktop and wait |
+| `set DB_PASSWORD in the .env file` | Step 2 was missed |
+| `Password missing for user` | A login password in `.env` is empty, or the app was started from another folder |
+| `password authentication failed for user "incidents"` | `DB_PASSWORD` was changed after the database was created. Put the old one back |
+| `Port 8080 was already in use` | The app or another program is using it. Stop that first |
+| `release version 25 not supported` or `UnsupportedClassVersionError` | `java -version` must show 25 or newer |
+| `Migration checksum mismatch` | The comments in old migrations were translated on 23 December 2026. On a demo database, run `docker compose down -v` and start again. This deletes its data |
+
+## Develop
+
+- Backend tests, with Docker running: `.\backend\mvnw.cmd -f backend/pom.xml test`
+- Frontend tests, with Node 22 or newer: `npm test` in `frontend`. There is nothing to install.
+- From an IDE: run `App.java` with the project folder as the working directory.
+
+| Folder in `frontend/src` | Contents |
+|---|---|
+| `js/atoms`, `js/molecules`, `js/organisms` | Interface parts, from small to large |
+| `js/templates`, `js/pages` | The page frame, and the pages that load the data |
+| `js/services`, `js/lib` | API calls, conversation state, small rules |
+| `styles` | Colours and sizes are in `tokens.css` |
+
+**Changing the search.** Measure with `.\backend\mvnw.cmd -f backend/pom.xml test -Dtest=MeasureWithOllama` while Ollama is running. It uses only the `TUNE` questions. Do not use the `CHECK` questions to make changes.
+
+**Docker image.** After building the jar, run `docker build -t app .` and then `bash scripts/smoke-test.sh app`. The image needs `DB_URL`, `DB_PASSWORD`, the three login passwords, and either `OLLAMA_URL` or `AI_ENABLED=false`.
+
+**GitHub Actions.** The workflow tests the code, checks the image and publishes it from `main`. It is switched off at present.
+
+## Language
+
+Code, comments and documents are in English. Example messages in the test questions are partly in Hinglish, because users write that way.
