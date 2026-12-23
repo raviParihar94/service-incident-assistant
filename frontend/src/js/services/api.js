@@ -12,7 +12,7 @@ function csrfToken() {
   return cookie && decodeURIComponent(cookie.slice('XSRF-TOKEN='.length));
 }
 
-async function request(method, url, body) {
+async function send(method, url, body) {
   const headers = {};
   const token = csrfToken();
   const isForm = body instanceof FormData; // iska Content-Type browser khud lagata hai
@@ -20,8 +20,12 @@ async function request(method, url, body) {
   if (token) headers['X-XSRF-TOKEN'] = token;
   const response = await fetch(url, { method, headers, body: body && !isForm ? JSON.stringify(body) : body });
   if (response.status === 401) location.href = '/login';
-  const text = await response.text();
-  if (!response.ok) throw new ApiError(response.status, detailOf(text));
+  if (!response.ok) throw new ApiError(response.status, detailOf(await response.text()));
+  return response;
+}
+
+async function request(method, url, body) {
+  const text = await (await send(method, url, body)).text();
   return text ? JSON.parse(text) : null;
 }
 
@@ -59,6 +63,7 @@ export const api = {
   approveFix: (id) => request('POST', `/api/admin/fixes/${id}/approve`),
   deleteFix: (id) => request('DELETE', `/api/admin/fixes/${id}`),
 
+  sampleFile: async () => (await send('GET', '/api/admin/incidents/sample')).blob(),
   checkUpload: (file) => request('POST', '/api/admin/incidents/check', form(file)),
   addUpload: (file, source) => request('POST', `/api/admin/incidents?source=${source}`, form(file)),
 

@@ -14,6 +14,15 @@ export function el(tag, props = {}, ...children) {
   return element;
 }
 
+export function saveFile(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const link = el('a', { href: url, download: name });
+  document.body.append(link); // kuch browser page ke bahar wale link se download nahi karte
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 export function scrollToElement(element) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   element.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
