@@ -10,6 +10,7 @@
 .result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 36px; padding-block: 24px; }
 .two-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 24px; }
 .accuracy { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 24px; }
+.upload { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 24px; }
 .accuracy .stats, .accuracy .chips { margin-top: 12px; }
 
 @media (min-width: 820px) { .result { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }

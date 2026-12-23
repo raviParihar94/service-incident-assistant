@@ -2,6 +2,7 @@ import { api } from './services/api.js';
 import { accuracyPage } from './pages/accuracy-page.js';
 import { chatPage } from './pages/chat-page.js';
 import { fixesPage } from './pages/fixes-page.js';
+import { uploadPage } from './pages/upload-page.js';
 import { appTemplate } from './templates/app-template.js';
 
 const viewer = await api.me();
@@ -20,7 +21,9 @@ const pages = {
     },
   }),
 };
-if (viewer.role !== 'DEALER') Object.assign(pages, { fixes: fixesPage({ api, viewer }), accuracy: accuracyPage({ api }) });
+if (viewer.role !== 'DEALER') {
+  Object.assign(pages, { fixes: fixesPage({ api, viewer }), upload: uploadPage({ api, viewer }), accuracy: accuracyPage({ api }) });
+}
 
 let current = 'chat';
 const template = appTemplate({

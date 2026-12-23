@@ -3,6 +3,7 @@ package com.incidentassistant.ai;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.incidentassistant.ApiTest;
+import com.incidentassistant.upload.Workbooks;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -102,6 +103,18 @@ class LocalAiTest extends ApiTest {
         assertThat(r.body().get("state").asString()).isEqualTo("ESCALATED");
         assertThat(r.body().get("messages").toString()).contains("no approved fix for this yet").contains("Type: Appointment");
         assertThat(r.body().get("matches")).isNotEmpty().allMatch(m -> m.get("type").asString().equals("Appointment"));
+    }
+
+    @Test
+    void uploadedIncidentsReachMeaningSearchWithoutRestart() throws InterruptedException {
+        waitForTicketVectors();
+        byte[] file = Workbooks.of(Workbooks.HEADINGS, List.of("UP-AI", "Calendar slot missing", "Appointment", "Closed", "2026-12-01", "Refreshed it."));
+        try {
+            assertThat(upload("approver", "/api/admin/incidents?source=SYNTHETIC", file).status()).isEqualTo(200);
+            waitForTicketVectors();
+        } finally {
+            jdbc.sql("delete from tickets where ticket_no = 'UP-AI'").update();
+        }
     }
 
     void waitForTicketVectors() throws InterruptedException {

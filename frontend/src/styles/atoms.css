@@ -1,11 +1,15 @@
 .button {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
   padding: 8px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
   background: var(--bg);
   font-weight: 600;
+  color: var(--ink);
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
 }
 .button:hover:not(:disabled) { border-color: var(--ink); }

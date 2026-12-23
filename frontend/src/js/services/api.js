@@ -1,7 +1,9 @@
 export class ApiError extends Error {
-  constructor(status) {
+  /** detail: server ka user ke liye likha message, agar ho. */
+  constructor(status, detail) {
     super(`HTTP ${status}`);
     this.status = status;
+    this.detail = detail;
   }
 }
 
@@ -13,13 +15,28 @@ function csrfToken() {
 async function request(method, url, body) {
   const headers = {};
   const token = csrfToken();
-  if (body) headers['Content-Type'] = 'application/json';
+  const isForm = body instanceof FormData; // iska Content-Type browser khud lagata hai
+  if (body && !isForm) headers['Content-Type'] = 'application/json';
   if (token) headers['X-XSRF-TOKEN'] = token;
-  const response = await fetch(url, { method, headers, body: body && JSON.stringify(body) });
+  const response = await fetch(url, { method, headers, body: body && !isForm ? JSON.stringify(body) : body });
   if (response.status === 401) location.href = '/login';
-  if (!response.ok) throw new ApiError(response.status);
   const text = await response.text();
+  if (!response.ok) throw new ApiError(response.status, detailOf(text));
   return text ? JSON.parse(text) : null;
+}
+
+function detailOf(text) {
+  try {
+    return JSON.parse(text).detail;
+  } catch {
+    return undefined;
+  }
+}
+
+function form(file) {
+  const data = new FormData();
+  data.append('file', file);
+  return data;
 }
 
 /** Backend ke saare raaste ek jagah. */
@@ -41,6 +58,9 @@ export const api = {
   saveFix: (id, fix) => (id ? request('PUT', `/api/admin/fixes/${id}`, fix) : request('POST', '/api/admin/fixes', fix)),
   approveFix: (id) => request('POST', `/api/admin/fixes/${id}/approve`),
   deleteFix: (id) => request('DELETE', `/api/admin/fixes/${id}`),
+
+  checkUpload: (file) => request('POST', '/api/admin/incidents/check', form(file)),
+  addUpload: (file, source) => request('POST', `/api/admin/incidents?source=${source}`, form(file)),
 
   accuracy: () => request('GET', '/api/admin/accuracy'),
   runAccuracy: () => request('POST', '/api/admin/accuracy'),

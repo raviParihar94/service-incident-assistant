@@ -5,6 +5,7 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5433/incidents}
     username: incidents
     password: ${DB_PASSWORD:}
+  servlet.multipart: { max-file-size: 5MB, max-request-size: 6MB }   # Excel upload
   flyway.locations: classpath:db/migration,classpath:db/demo   # asli data se pehle db/demo hatana hai
 server:
   address: 127.0.0.1

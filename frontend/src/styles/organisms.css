@@ -35,6 +35,12 @@
 .fix-form__steps { display: grid; gap: 12px; }
 .fix-form__status { font-weight: 600; }
 
+.upload__form, .upload__add { display: grid; gap: 14px; max-width: 720px; }
+.upload__report { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.upload__report:empty { display: none; }
+.upload__lines { margin: 0; padding-left: 22px; }
+.table-scroll { overflow-x: auto; }
+
 .answers { width: 100%; margin-top: 12px; border-collapse: collapse; }
 .answers th, .answers td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 

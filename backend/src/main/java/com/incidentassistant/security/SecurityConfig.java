@@ -4,6 +4,7 @@ import java.util.Map;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -29,6 +30,7 @@ class SecurityConfig {
         return http
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/api/admin/fixes/*/approve").hasRole("APPROVER")
+                .requestMatchers(HttpMethod.POST, "/api/admin/incidents").hasRole("APPROVER")
                 .requestMatchers("/api/admin/**").hasAnyRole("TEAM", "APPROVER")
                 .anyRequest().authenticated())
             .csrf(c -> c.spa())

@@ -1,6 +1,7 @@
 package com.incidentassistant.matching;
 
 import com.incidentassistant.ai.MeaningEncoder;
+import com.incidentassistant.incident.IncidentsAdded;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -8,6 +9,7 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 /** Fix aur purane tickets ke vaakyon ke "matlab" (numbers) banakar phrase_vectors table mein rakhta hai. */
 @Component
@@ -35,6 +37,13 @@ class PhraseVectors {
         encodeTicketsInBackground();
     }
 
+    /** Naye incidents bina restart ke search mein aayein. */
+    @TransactionalEventListener
+    void on(IncidentsAdded added) {
+        ticketsReady = false;
+        if (encoder.enabled()) encodeTicketsInBackground();
+    }
+
     /** Fix ke vaakya zaroori hain; tickets baad mein taiyaar hon to bhi chat chalti hai. */
     boolean ready() {
         if (!encoder.enabled()) return false;
@@ -45,9 +54,12 @@ class PhraseVectors {
     private void encodeTicketsInBackground() {
         if (ticketsReady || !encodingTickets.compareAndSet(false, true)) return;
         Thread.startVirtualThread(() -> {
+            boolean done = false;
+            ticketsReady = true; // pehle true, taaki isi beech aaye naye incidents ise wapas false kar sakein
             try {
-                ticketsReady = encodeMissing(TICKETS);
+                done = encodeMissing(TICKETS);
             } finally {
+                if (!done) ticketsReady = false;
                 encodingTickets.set(false);
             }
         });

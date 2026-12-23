@@ -2,6 +2,7 @@ package com.incidentassistant;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 import java.util.Map;
@@ -12,6 +13,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
@@ -53,6 +55,18 @@ public abstract class ApiTest {
             var res = mvc.perform(r).andReturn().getResponse();
             String text = res.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
             return new Reply(res.getStatus(), text.startsWith("{") || text.startsWith("[") ? json.readTree(text) : null);
+        } catch (Exception e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    protected Reply upload(String who, String url, byte[] file) {
+        try {
+            var r = multipart(url).file(new MockMultipartFile("file", "incidents.xlsx", null, file))
+                .with(user(who).roles(who.toUpperCase())).with(csrf());
+            var res = mvc.perform(r).andReturn().getResponse();
+            String text = res.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+            return new Reply(res.getStatus(), text.startsWith("{") ? json.readTree(text) : null);
         } catch (Exception e) {
             throw new AssertionError(e);
         }
