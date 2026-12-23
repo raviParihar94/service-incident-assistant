@@ -11,12 +11,12 @@ export function incidentCard({ percent, details, title, body, foot }) {
 }
 
 /** Purane incident ka card, jismein solution "See fix" dabane par khulta hai. */
-export function solvedIncidentCard({ percent, details, title, when, solution }) {
+export function solvedIncidentCard({ percent, details, title, when, solution, link }) {
   const footNote = el('small', { class: 'note' }, when);
   if (!solution) {
     return incidentCard({ percent, details, title, foot: [footNote, el('small', { class: 'note' }, 'Solution was not recorded')] });
   }
-  const answer = el('p', { hidden: true }, `Solution: ${solution}`);
+  const answer = el('div', { hidden: true }, el('p', {}, `Solution: ${solution}`), link);
   const toggle = button({
     label: 'See fix',
     'aria-expanded': 'false',

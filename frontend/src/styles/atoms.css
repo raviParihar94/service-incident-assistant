@@ -17,6 +17,9 @@
 .button--main { background: var(--action); border-color: var(--action); }
 .button--chip { background: var(--chip); border-color: transparent; font-weight: 400; }
 
+.link { display: inline-block; padding-block: 6px; color: var(--link); font-weight: 600; text-underline-offset: 3px; }
+.link:hover { text-decoration-thickness: 2px; }
+
 .bar { width: 66px; height: 6px; border-radius: 3px; background: var(--line); }
 .bar__fill { display: block; height: 100%; border-radius: 3px; background: var(--bar); }
 

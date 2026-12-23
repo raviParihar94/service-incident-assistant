@@ -27,7 +27,7 @@ Band karna: app par Ctrl+C, phir `docker compose stop`. Data bacha rehta hai.
 ## Excel se purane incidents daalna
 
 - `team` ya `approver` se login karke **Upload Excel** kholo. "Check file" batata hai ki kya judega aur kis line mein galti hai; kuch save nahi hota. Jodna sirf `approver` kar sakta hai.
-- Zaroori columns: Ticket number, Title, Type, Status, Date created. Solution ho to achha. Heading ke doosre naam `upload/Column.java` mein hain. Namoona: "Download sample file".
+- Zaroori columns: Ticket number, Title, Type, Status, Date created. Solution ho to achha. **Steps followed** mein har kadam nayi line par (Alt+Enter) likho; wahi "See steps followed" link par dikhte hain. Na ho to solution note dikhta hai, saaf likhkar ki steps likhe nahi gaye the. Heading ke doosre naam `upload/Column.java` mein hain. Namoona: "Download sample file".
 - Baaki columns (jaise customer ka naam) padhe hi nahi jaate. Phone, email, GSTIN, VIN aur gaadi number chhip jaate hain. **Title ya Solution ke andar likha naam aur pata nahi chhipta.**
 - Seema: `.xlsx`, 5 MB, 5000 incidents. File khud kahin save nahi hoti.
 - Galat file jud gayi to: `delete from tickets where upload_id = <number>` (number `uploads` table mein).

@@ -50,6 +50,7 @@ export const api = {
 
   stats: () => request('GET', '/api/stats'),
   commonQuestions: () => request('GET', '/api/common-questions'),
+  incident: (ticketNo) => request('GET', `/api/incidents/detail?${new URLSearchParams({ ticketNo })}`),
   topIncidents: () => request('GET', '/api/admin/top-incidents'),
 
   recentChats: () => request('GET', '/api/me/recent'),

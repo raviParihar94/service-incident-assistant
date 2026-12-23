@@ -89,6 +89,16 @@ class UploadApiTest extends ApiTest {
     }
 
     @Test
+    void stepsColumnIsSavedWithPersonalDataHidden() {
+        var headings = new ArrayList<>(HEADINGS);
+        headings.add("Steps followed");
+        var row = new ArrayList<>(row("UP-1", "Job card stuck"));
+        row.add("1. Called 9000000000\n2. Closed the line");
+        assertThat(upload("approver", ADD, Workbooks.of(headings, row)).status()).isEqualTo(200);
+        assertThat(saved("UP-1")).containsEntry("steps", "1. Called [PHONE]\n2. Closed the line");
+    }
+
+    @Test
     void unknownColumnsAreNamedButNeverRead() {
         var headings = new ArrayList<>(HEADINGS);
         headings.add("Customer Name");

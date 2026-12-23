@@ -12,7 +12,8 @@ enum Column {
     TYPE("Type", true, "issue type", "incident type", "category"),
     STATUS("Status", true, "state"),
     CREATED("Date created", true, "created", "created on", "created at", "created date", "date", "opened", "opened on", "open date"),
-    SOLUTION("Solution", false, "resolution", "resolution notes", "resolution note", "fix");
+    SOLUTION("Solution", false, "resolution", "resolution notes", "resolution note", "fix"),
+    STEPS("Steps followed", false, "steps", "steps taken", "actions taken");
 
     final String label;
     final boolean required;

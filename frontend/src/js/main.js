@@ -1,4 +1,5 @@
 import { api } from './services/api.js';
+import { incidentFromUrl } from './lib/incident-link.js';
 import { accuracyPage } from './pages/accuracy-page.js';
 import { chatPage } from './pages/chat-page.js';
 import { fixesPage } from './pages/fixes-page.js';
@@ -50,3 +51,6 @@ async function show(name) {
 document.body.append(...template.elements);
 pages.chat.start();
 await show('chat');
+
+const linked = incidentFromUrl(location.search);
+if (linked) pages.chat.openIncident(linked);

@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -51,6 +52,16 @@ public class IncidentRepository {
             .query((rs, i) -> new SimilarIncident(rs.getString("ticket_no"), rs.getString("title"), rs.getString("type"),
                 rs.getString("status"), rs.getString("created_at"), (int) Math.round(rs.getDouble("score") * 100),
                 rs.getString("resolution_notes"))).list();
+    }
+
+    /** Ek purana ticket poora. Jo band nahi hua wo chat ki tarah yahan bhi nahi dikhta. */
+    Optional<IncidentDetail> closed(String ticketNo) {
+        return jdbc.sql("select t.*, c.name as type from tickets t join categories c on c.id = t.category_id where t.ticket_no = :no and t." + CLOSED.strip())
+            .param("no", ticketNo).query((rs, i) -> {
+                StepsFollowed followed = StepsFollowed.of(rs.getString("steps"), rs.getString("resolution_notes"));
+                return new IncidentDetail(rs.getString("ticket_no"), rs.getString("title"), rs.getString("type"), rs.getString("status"),
+                    rs.getString("created_at"), rs.getString("resolution_notes"), followed.steps(), followed.written());
+            }).optional();
     }
 
     /** Sabse milte 5 tickets mein se kitne isi type ke hain. */

@@ -49,8 +49,13 @@ public abstract class ApiTest {
     @Autowired protected JsonMapper json;
 
     protected Reply call(String who, HttpMethod method, String url, Object body) {
+        return call(who, method, url, null, body);
+    }
+
+    /** urlValue: url ke {..} mein jaata hai, sahi tarah encode hokar. */
+    protected Reply call(String who, HttpMethod method, String url, String urlValue, Object body) {
         try {
-            var r = request(method, url).with(user(who).roles(who.split("-")[0].toUpperCase())).with(csrf());
+            var r = (urlValue == null ? request(method, url) : request(method, url, urlValue)).with(user(who).roles(who.split("-")[0].toUpperCase())).with(csrf());
             if (body != null) r.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body));
             var res = mvc.perform(r).andReturn().getResponse();
             String text = res.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);

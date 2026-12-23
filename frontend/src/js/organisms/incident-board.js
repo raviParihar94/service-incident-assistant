@@ -4,11 +4,12 @@ import { formatDay, plural } from '../lib/format.js';
 import { button } from '../atoms/button.js';
 import { note } from '../atoms/text.js';
 import { incidentCard, solvedIncidentCard } from '../molecules/incident-card.js';
+import { stepsLink } from '../molecules/steps-link.js';
 
 const board = (title, about, cards) => [el('h2', {}, title), note(about), el('ol', { class: 'board__cards' }, cards)];
 
 /** User ke liye: jo dhoondha, usi type ke 15 tak purane incidents. */
-export function similarBoard(chat) {
+export function similarBoard(chat, onOpen) {
   const incidents = chat?.matches ?? [];
   if (!incidents.length) {
     return board('Similar incidents', chat ? 'No similar past incident found.'
@@ -22,6 +23,7 @@ export function similarBoard(chat) {
     title: incident.title,
     when: `${formatDay(incident.date)} · ${incident.status}`,
     solution: incident.solution,
+    link: stepsLink({ ticketNo: incident.ticketNo, title: incident.title, onOpen }),
   })));
 }
 

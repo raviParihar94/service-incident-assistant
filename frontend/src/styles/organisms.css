@@ -41,6 +41,20 @@
 .upload__lines { margin: 0; padding-left: 22px; }
 .table-scroll { overflow-x: auto; }
 
+.incident-dialog {
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.incident-dialog::backdrop { background: rgb(20 32 46 / .55); }
+.incident-dialog__body { display: grid; gap: 12px; margin-bottom: 18px; }
+.incident-dialog__steps { display: grid; gap: 6px; margin: 0; padding-left: 26px; }
+
 .answers { width: 100%; margin-top: 12px; border-collapse: collapse; }
 .answers th, .answers td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 

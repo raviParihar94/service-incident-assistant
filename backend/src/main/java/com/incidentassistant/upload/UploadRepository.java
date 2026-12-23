@@ -35,12 +35,12 @@ class UploadRepository {
     /** false: isi beech kisi aur ne yahi ticket jod diya. */
     boolean add(NewIncident incident, String searchText, Source source, long uploadId) {
         return jdbc.sql("""
-                insert into tickets(ticket_no, category_id, title, clean_text, status, resolution_notes, created_at, source, upload_id)
-                select :ticketNo, id, :title, :searchText, :status, :solution, :date, :source, :uploadId
+                insert into tickets(ticket_no, category_id, title, clean_text, status, resolution_notes, steps, created_at, source, upload_id)
+                select :ticketNo, id, :title, :searchText, :status, :solution, :steps, :date, :source, :uploadId
                 from categories where lower(name) = lower(:type)
                 on conflict (ticket_no) do nothing""")
             .param("ticketNo", incident.ticketNo()).param("title", incident.title()).param("searchText", searchText)
-            .param("status", incident.status()).param("solution", incident.solution()).param("date", incident.date())
+            .param("status", incident.status()).param("solution", incident.solution()).param("steps", incident.steps()).param("date", incident.date())
             .param("source", source.name()).param("uploadId", uploadId).param("type", incident.type()).update() == 1;
     }
 }

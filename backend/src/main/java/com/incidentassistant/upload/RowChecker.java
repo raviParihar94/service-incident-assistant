@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 final class RowChecker {
     private static final Pattern TICKET_NO = Pattern.compile("[A-Za-z0-9][A-Za-z0-9/_.#-]{0,49}");
     private static final Map<Column, Integer> LONGEST =
-        Map.of(Column.TITLE, 300, Column.TYPE, 80, Column.STATUS, 40, Column.SOLUTION, 2000);
+        Map.of(Column.TITLE, 300, Column.TYPE, 80, Column.STATUS, 40, Column.SOLUTION, 2000, Column.STEPS, 4000);
     private static final LocalDate OLDEST = LocalDate.of(2000, 1, 1);
 
     private final IncidentTable table;
@@ -34,7 +34,8 @@ final class RowChecker {
         String status = status(masked(required(row, Column.STATUS), Column.STATUS));
         LocalDate date = date(required(row, Column.CREATED));
         String solution = masked(table.value(row, Column.SOLUTION), Column.SOLUTION);
-        return new NewIncident(ticketNo, title, type, status, date, solution.isEmpty() ? null : solution);
+        String steps = masked(table.value(row, Column.STEPS), Column.STEPS);
+        return new NewIncident(ticketNo, title, type, status, date, solution.isEmpty() ? null : solution, steps.isEmpty() ? null : steps);
     }
 
     private String required(SheetRow row, Column column) throws BadRow {

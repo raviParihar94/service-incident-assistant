@@ -5,6 +5,7 @@ import { chipRow } from '../molecules/chip-row.js';
 import { statRow } from '../molecules/stat.js';
 import { chatLog } from '../organisms/chat-log.js';
 import { closestIncidents } from '../organisms/closest-incidents.js';
+import { incidentDialog } from '../organisms/incident-dialog.js';
 import { similarBoard, topBoard } from '../organisms/incident-board.js';
 import { searchForm } from '../organisms/search-form.js';
 import { solutionBody, solutionHead } from '../organisms/solution-panel.js';
@@ -14,6 +15,7 @@ export function chatPage({ api, viewer, screen, onDraft, onReview }) {
   const session = createChatSession({ api, screen, onChange: render });
   const search = searchForm({ onSearch: (text) => thenShowResult(session.ask(text)) });
   const log = chatLog({ onReply: (text) => thenRefresh(session.reply(text)), onPress: (action) => thenRefresh(session.press(action)) });
+  const past = incidentDialog({ api });
   const suggestions = el('div', { class: 'suggestions' });
   const stats = el('div');
   const head = el('div');
@@ -32,8 +34,8 @@ export function chatPage({ api, viewer, screen, onDraft, onReview }) {
     result.hidden = !chat && !error;
     head.replaceChildren(...solutionHead(chat));
     body.replaceChildren(...solutionBody(chat));
-    closest.replaceChildren(...closestIncidents(chat));
-    if (isDealer) board.replaceChildren(...similarBoard(chat));
+    closest.replaceChildren(...closestIncidents(chat, past.open));
+    if (isDealer) board.replaceChildren(...similarBoard(chat, past.open));
   }
 
   async function thenRefresh(done) {
@@ -75,7 +77,7 @@ export function chatPage({ api, viewer, screen, onDraft, onReview }) {
 
   return {
     hero: el('div', { class: 'hero__page' }, search.element, suggestions, stats),
-    content: el('div', {}, result, board),
+    content: el('div', {}, result, board, past.element),
     async open() {
       loadSuggestions();
       await loadStats();
@@ -86,5 +88,6 @@ export function chatPage({ api, viewer, screen, onDraft, onReview }) {
       search.clear();
     },
     start: () => session.reset(),
+    openIncident: past.open,
   };
 }
