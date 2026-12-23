@@ -47,7 +47,7 @@ class UploadService {
             .filter(i -> uploads.add(i, normalizer.normalize(i.title()), source, uploadId)).toList();
         events.publishEvent(new IncidentsAdded());
         int takenMeanwhile = checked.ready().size() - added.size();
-        return new UploadReport(report.rows(), added.size(), solved(added), report.alreadySaved() + takenMeanwhile, report.newTypes(),
+        return new UploadReport(report.rows(), added.size(), solved(added), withSolution(added), report.alreadySaved() + takenMeanwhile, report.newTypes(),
             report.ignoredColumns(), report.problemCount(), report.problems(), report.sample());
     }
 
@@ -72,7 +72,7 @@ class UploadService {
     }
 
     private UploadReport report(Checked c) {
-        return new UploadReport(c.table().rows().size(), c.ready().size(), solved(c.ready()), c.alreadySaved(), newTypes(c.ready()),
+        return new UploadReport(c.table().rows().size(), c.ready().size(), solved(c.ready()), withSolution(c.ready()), c.alreadySaved(), newTypes(c.ready()),
             c.table().ignoredColumns(), c.problems().size(), c.problems().stream().limit(PROBLEMS_SHOWN).toList(),
             c.ready().stream().limit(SAMPLE).toList());
     }
@@ -83,6 +83,10 @@ class UploadService {
         ready.forEach(i -> types.add(i.type()));
         uploads.types().forEach(types::remove);
         return List.copyOf(types);
+    }
+
+    private static int withSolution(List<NewIncident> incidents) {
+        return (int) incidents.stream().filter(i -> i.solved() && i.saysHow()).count();
     }
 
     private static int solved(List<NewIncident> incidents) {
