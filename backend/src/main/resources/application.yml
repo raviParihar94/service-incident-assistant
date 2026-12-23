@@ -9,6 +9,7 @@ spring:
 server:
   address: 127.0.0.1
   port: 8080
+  forward-headers-strategy: native   # HTTPS link (proxy) ke peeche bhi redirect aur cookie HTTPS wale banein
 app.ai:   # Ollama isi computer par. enabled: false karne par chat bina AI ke chalti hai
   enabled: ${AI_ENABLED:true}
   url: ${OLLAMA_URL:http://127.0.0.1:11434}
