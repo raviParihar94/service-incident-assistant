@@ -8,6 +8,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 
 /** Decides from the user's words which problem it is and how sure that is. */
@@ -44,7 +45,8 @@ public class ProblemMatcher {
 
         String question = normalizer.normalize(text);
         List<Candidate> byWords = words.rank(question, internal);
-        if (isClear(byWords)) return new MatchResult.Clear(byWords.getFirst().problem());
+        if (isClear(byWords) && sameSubject(question, byWords.getFirst().problem(), internal))
+            return new MatchResult.Clear(byWords.getFirst().problem());
 
         Optional<Meanings> meaning = meanings.find(question, internal);
         Optional<TypeCandidate> noFix = meaning.flatMap(ProblemMatcher::typeWithoutFix);
@@ -61,6 +63,14 @@ public class ProblemMatcher {
     public boolean looksLikeProblem(String text, boolean internal, double atLeast) {
         return best(words.rank(normalizer.normalize(text), internal)) >= atLeast
             || fixes.approvedByErrorCode(text, internal).isPresent();
+    }
+
+    /** Similar spelling alone would start the IRN fix for "gate pass not generated". */
+    private boolean sameSubject(String question, String problem, boolean internal) {
+        List<Fix> found = fixes.approvedFor(problem, internal);
+        List<String> phrases = Stream.concat(Stream.of(problem), found.stream().flatMap(f -> f.phrases().stream()))
+            .map(normalizer::normalize).distinct().toList();
+        return QuestionSubject.fits(question, phrases, found.stream().map(f -> normalizer.normalize(f.screen())).toList());
     }
 
     private static boolean isClear(List<Candidate> ranked) {
