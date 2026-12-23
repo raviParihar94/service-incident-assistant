@@ -106,7 +106,8 @@ Open a new PowerShell window between the two commands, and restart the app after
 
 ## Develop
 
-- Backend tests, with Docker running: `.\backend\mvnw.cmd -f backend/pom.xml test`
+- All checks, with Docker running: `powershell -ExecutionPolicy Bypass -File scripts\check.ps1`. See [CONTRIBUTING](../CONTRIBUTING.md) for the way of working.
+- Backend tests only: `.\backend\mvnw.cmd -f backend/pom.xml test`
 - Frontend tests, with Node 22 or newer: `npm test` in `frontend`. There is nothing to install.
 - From an IDE: run `App.java` with the project folder as the working directory.
 
@@ -121,7 +122,7 @@ Open a new PowerShell window between the two commands, and restart the app after
 
 **Docker image.** After building the jar, run `docker build -t app .` and then `bash scripts/smoke-test.sh app`. The image needs `DB_URL`, `DB_PASSWORD`, the three login passwords, and either `OLLAMA_URL` or `AI_ENABLED=false`.
 
-**GitHub Actions.** The workflow tests the code, checks the image and publishes it from `main`. It is switched off at present.
+**GitHub Actions.** A workflow file exists, but it is switched off. Checks run locally with `scripts/check.ps1`.
 
 ## Language
 
