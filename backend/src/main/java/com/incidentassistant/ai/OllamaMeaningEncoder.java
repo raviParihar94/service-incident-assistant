@@ -1,5 +1,7 @@
 package com.incidentassistant.ai;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -9,8 +11,17 @@ import org.springframework.stereotype.Component;
 /** The nomic model needs to know whether a text is a question or a stored sentence. */
 @Component
 class OllamaMeaningEncoder implements MeaningEncoder {
+    private static final int REMEMBERED = 200;
+
     private final OllamaClient ollama;
     private final AiSettings settings;
+    /** The chat needs the same question again for every step, so recent ones are kept. */
+    private final Map<String, float[]> recent = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, float[]> eldest) {
+            return size() > REMEMBERED;
+        }
+    });
 
     OllamaMeaningEncoder(OllamaClient ollama, AiSettings settings) {
         this.ollama = ollama;
@@ -34,7 +45,11 @@ class OllamaMeaningEncoder implements MeaningEncoder {
 
     @Override
     public Optional<float[]> encodeQuestion(String question) {
-        return encode(List.of("search_query: " + question)).map(List::getFirst);
+        float[] known = recent.get(question);
+        if (known != null) return Optional.of(known);
+        Optional<float[]> encoded = encode(List.of("search_query: " + question)).map(List::getFirst);
+        encoded.ifPresent(vector -> recent.put(question, vector));
+        return encoded;
     }
 
     private Optional<List<float[]>> encode(List<String> input) {

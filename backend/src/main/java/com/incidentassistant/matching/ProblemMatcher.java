@@ -8,6 +8,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 
@@ -25,6 +26,8 @@ public class ProblemMatcher {
     private static final double SAME_MEANING = 0.55;
     private static final double SAME_TYPE = 0.7;
     private static final double TYPE_GAP = 0.08;
+    /** An option this much further away in meaning than the best one is noise. The right one was never lost on the TUNE questions. */
+    private static final double OPTION_GAP = 0.08;
     private static final int MAX_CHOICES = 3;
 
     private final FixRepository fixes;
@@ -56,7 +59,8 @@ public class ProblemMatcher {
             .filter(c -> c.score() >= SAME_MEANING).toList();
         boolean wordsHelp = best(byWords) >= (meaning.isPresent() ? MANY_WORDS : SOME_WORDS);
         if (!wordsHelp && byMeaning.isEmpty()) return new MatchResult.Unknown();
-        return new MatchResult.Choices(closest(byMeaning, byWords, wordsHelp));
+        List<String> options = closest(byMeaning, byWords, wordsHelp);
+        return new MatchResult.Choices(meaning.map(m -> withoutNoise(options, m.problems())).orElse(options));
     }
 
     /** Tells whether the user typed a new problem in the middle of a conversation. */
@@ -86,6 +90,13 @@ public class ProblemMatcher {
 
     private static double best(List<Candidate> ranked) {
         return ranked.isEmpty() ? 0 : ranked.getFirst().score();
+    }
+
+    /** Unrelated options make a user doubt the right one, so only those close to the best meaning stay. */
+    static List<String> withoutNoise(List<String> options, List<Candidate> byMeaning) {
+        Set<String> near = byMeaning.stream().filter(c -> c.score() >= best(byMeaning) - OPTION_GAP).map(Candidate::problem).collect(Collectors.toSet());
+        List<String> kept = options.stream().filter(near::contains).toList();
+        return kept.isEmpty() ? options : kept;
     }
 
     /** Best by meaning, then best by words, then the rest. The AI only offers options and the user decides. */

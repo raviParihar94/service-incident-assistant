@@ -3,7 +3,7 @@ package com.incidentassistant.chat;
 import com.incidentassistant.fix.Fix;
 import com.incidentassistant.incident.IncidentRepository;
 import com.incidentassistant.incident.SimilarIncident;
-import com.incidentassistant.text.TextNormalizer;
+import com.incidentassistant.matching.SimilarIncidents;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
@@ -13,19 +13,19 @@ import org.springframework.stereotype.Component;
 class ChatViewBuilder {
     private final ConversationRepository conversations;
     private final IncidentRepository incidents;
-    private final TextNormalizer normalizer;
+    private final SimilarIncidents closest;
     private final CurrentFix currentFix;
 
-    ChatViewBuilder(ConversationRepository conversations, IncidentRepository incidents, TextNormalizer normalizer, CurrentFix currentFix) {
+    ChatViewBuilder(ConversationRepository conversations, IncidentRepository incidents, SimilarIncidents closest, CurrentFix currentFix) {
         this.conversations = conversations;
         this.incidents = incidents;
-        this.normalizer = normalizer;
+        this.closest = closest;
         this.currentFix = currentFix;
     }
 
     ChatView build(Conversation c) {
         List<SimilarIncident> similar = c.problemText == null ? List.of()
-            : incidents.similar(normalizer.normalize(c.problemText), c.categoryId);
+            : closest.find(c.problemText, c.categoryId);
         return new ChatView(c.id, c.state, conversations.messages(c.id), similar, solution(c));
     }
 
