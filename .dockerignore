@@ -1,0 +1,3 @@
+# Image mein sirf jar jaata hai. .env kabhi nahi.
+*
+!backend/target/backend-*.jar

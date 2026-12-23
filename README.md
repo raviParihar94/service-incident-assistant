@@ -63,6 +63,14 @@ Atomic design, bina kisi framework ya build ke (browser ke apne ES modules):
 
 Tests: `cd frontend`, phir `npm test` (kuch install nahi karna).
 
+## CI/CD (GitHub Actions, `.github/workflows/ci-cd.yml`)
+
+- Har push aur pull request par: frontend tests, backend tests, phir Docker image banakar khaali database ke saath chalayi jaati hai.
+- `main` par sab pass ho to image `ghcr.io/raviparihar94/service-incident-assistant` mein jaati hai (`latest` aur commit ka number).
+- Server par apne aap daalna abhi nahi hai, kyunki server tay nahi hua.
+- Image ko `DB_URL`, `DB_PASSWORD`, teeno login ke password, aur AI ke liye `OLLAMA_URL` (ya `AI_ENABLED=false`) dene hote hain.
+- Image khud jaanchna: `docker build -t app .` phir `bash scripts/smoke-test.sh app` (pehle jar bana ho).
+
 ## Asli data se pehle
 
 - Data ke maalik ki likhit permission.
