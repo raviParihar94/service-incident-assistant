@@ -107,6 +107,15 @@ class LocalAiTest extends ApiTest {
     }
 
     @Test
+    void similarIncidentsAreOrderedByMeaningWhenTheWordsDiffer() throws InterruptedException {
+        waitForTicketVectors();
+        var closest = ask("dealer", "cash paper vanished").body().get("matches");
+        assertThat(closest.size()).isPositive();
+        assertThat(closest.get(0).get("type").asString()).isEqualTo("Payment / receipt");
+        assertThat(closest.get(0).get("similarity").asInt()).isEqualTo(100);
+    }
+
+    @Test
     void uploadedIncidentsReachMeaningSearchWithoutRestart() throws InterruptedException {
         waitForTicketVectors();
         byte[] file = Workbooks.of(Workbooks.HEADINGS, List.of("UP-AI", "Calendar slot missing", "Appointment", "Closed", "2026-12-01", "Refreshed it."));

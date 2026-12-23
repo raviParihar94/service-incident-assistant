@@ -75,13 +75,35 @@ I wrote 28 short questions close to a known problem, then 60 more before writing
 
 **The cost.** More questions need one extra click. The options can still contain an unrelated problem, but the user decides.
 
-## 4. Other findings
+## 4. The RAG triad
+
+One accuracy number does not say what to work on. The RAG triad splits it into three questions. Tools for it usually ask a language model to judge generated text. This bot shows approved text and the test questions have known answers, so the parts are counted instead.
+
+| Measure | Question | Before | After |
+|---|---|---|---|
+| Context relevance | Do the 5 closest incidents have the right type? | 78% | **93%** |
+| Groundedness | Is every step word for word in the approved fix? | not measured | counted in real chats, 100% expected |
+| Answer relevance | How much of what the bot shows is about the question? | 60% | **81%** |
+| Accuracy | Right problem found or offered | 84% | 84% |
+
+Measured on the 32 `CHECK` questions with the local AI on. Context relevance covers the 24 that have a fix. No near miss from part 3 starts a wrong fix.
+
+**What changed**
+
+- *Context:* similar incidents are ordered by meaning. Before, only spelling counted. On the wider sets from part 2 this moved from 41% to 57% (Set 1) and from 40% to 48% (Set 2).
+- *Answer:* options that are much further away in meaning than the best one are left out. The distance was chosen on `TUNE`. The right option was never lost, in either group.
+
+**What did not change.** Accuracy counts a question as right if the right option is among those shown, so removing noise does not raise it. The five missed questions need something else: four ask about things without a fix, and one is in Hinglish.
+
+The triad measures. It does not improve an answer by itself.
+
+## 5. Other findings
 
 - **A language model did not choose better than search.** See [decision 5](decisions/0005-llm-as-a-gate.md).
 - **Off-topic examples made things worse.** Adding sample off-topic sentences to the search caught 9 of 10 such questions, but also blocked 16 of 65 real ones, all in Hinglish. The model seems to group those by language more than by meaning.
 - **Similarity scores do not show what is off-topic.** The middle score was 0.66 for real questions and 0.51 for others, but the ranges overlap.
 
-## 5. Next steps
+## 6. Next steps
 
 1. Build the new decision rule from part 2. Release it only if no question starts a wrong fix, including the near misses in part 3.
 2. Add fixed safety rules, tested in English and Hinglish.

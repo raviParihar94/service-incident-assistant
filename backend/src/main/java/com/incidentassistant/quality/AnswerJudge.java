@@ -18,6 +18,15 @@ final class AnswerJudge {
         };
     }
 
+    /** How much of the answer is about the question, in percent. One right option among three unrelated ones counts as a third. */
+    static int relevance(TestQuestion question, MatchResult result) {
+        return switch (judge(question, result)) {
+            case CORRECT -> 100;
+            case OFFERED -> result instanceof MatchResult.Choices(List<String> problems) ? Math.round(100f / problems.size()) : 0;
+            case MISSED, WRONG -> 0;
+        };
+    }
+
     private static Outcome direct(TestQuestion question, String problem) {
         return problem.equals(question.expected()) ? Outcome.CORRECT : Outcome.WRONG;
     }

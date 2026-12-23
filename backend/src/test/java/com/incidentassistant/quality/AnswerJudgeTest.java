@@ -33,6 +33,16 @@ class AnswerJudgeTest {
     }
 
     @Test
+    void answerRelevanceFallsWithEveryUnrelatedOption() {
+        assertThat(AnswerJudge.relevance(STOCK, new MatchResult.Clear("Stock zero"))).isEqualTo(100);
+        assertThat(AnswerJudge.relevance(STOCK, new MatchResult.Choices(List.of("Stock zero")))).isEqualTo(100);
+        assertThat(AnswerJudge.relevance(STOCK, new MatchResult.Choices(List.of("IRN", "Stock zero")))).isEqualTo(50);
+        assertThat(AnswerJudge.relevance(STOCK, new MatchResult.Choices(List.of("IRN")))).isZero();
+        assertThat(AnswerJudge.relevance(WEATHER, new MatchResult.Unknown())).isEqualTo(100);
+        assertThat(AnswerJudge.relevance(WEATHER, new MatchResult.Choices(List.of("IRN")))).isZero();
+    }
+
+    @Test
     void unknownIsTheCorrectAnswerWhenThereIsNoFix() {
         assertThat(AnswerJudge.judge(WEATHER, new MatchResult.Unknown())).isEqualTo(Outcome.CORRECT);
         assertThat(AnswerJudge.judge(WEATHER, new MatchResult.NoFix(1, "Weather"))).isEqualTo(Outcome.CORRECT);

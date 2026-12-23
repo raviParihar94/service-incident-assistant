@@ -40,15 +40,25 @@ public class IncidentRepository {
     }
 
     /** Tickets of the same type when the type is known, otherwise only those that really match. */
-    public List<SimilarIncident> similar(String question, Long categoryId) {
+    public List<SimilarIncident> similarByWords(String question, Long categoryId) {
+        return similar("similarity(t.clean_text, :question)", "", 0.2, categoryId, Map.of("question", question));
+    }
+
+    /** Needs the meaning of the tickets in phrase_vectors. Tickets that are not encoded yet are missing. */
+    public List<SimilarIncident> similarByMeaning(String vector, String model, Long categoryId) {
+        return similar("1 - (v.embedding <=> cast(:vector as vector))", "join phrase_vectors v on v.phrase = t.clean_text and v.model = :model",
+            0.5, categoryId, Map.of("vector", vector, "model", model));
+    }
+
+    private List<SimilarIncident> similar(String score, String join, double atLeast, Long categoryId, Map<String, ?> params) {
         boolean sameType = categoryId != null && past(categoryId).total() > 0;
         return jdbc.sql("""
-                select t.*, c.name as type, similarity(t.clean_text, :question) as score
-                from tickets t join categories c on c.id = t.category_id
-                where t.status in ('Resolved','Closed')
-                  and (case when :sameType then t.category_id = :category else similarity(t.clean_text, :question) >= 0.2 end)
-                order by score desc, t.ticket_no limit 15""")
-            .param("question", question).param("sameType", sameType).param("category", categoryId == null ? -1L : categoryId)
+                select * from (
+                  select t.*, c.name as type, %s as score from tickets t join categories c on c.id = t.category_id %s
+                  where t.status in ('Resolved','Closed') and (not :sameType or t.category_id = :category)) s
+                where :sameType or score >= :atLeast
+                order by score desc, ticket_no limit 15""".formatted(score, join))
+            .params(params).param("atLeast", atLeast).param("sameType", sameType).param("category", categoryId == null ? -1L : categoryId)
             .query((rs, i) -> new SimilarIncident(rs.getString("ticket_no"), rs.getString("title"), rs.getString("type"),
                 rs.getString("status"), rs.getString("created_at"), (int) Math.round(rs.getDouble("score") * 100),
                 rs.getString("resolution_notes"))).list();

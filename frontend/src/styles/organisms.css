@@ -55,8 +55,17 @@
 .incident-dialog__body { display: grid; gap: 12px; margin-bottom: 18px; }
 .incident-dialog__steps { display: grid; gap: 6px; margin: 0; padding-left: 26px; }
 
+.triad { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; margin: 12px 0; }
+.triad__part { display: grid; gap: 6px; align-content: start; padding: 16px 18px; border-radius: var(--radius); background: var(--surface); }
+.triad dt { font-weight: 700; }
+.triad dd { margin: 0; }
+.triad .bar { display: block; width: 100%; }
+.triad__value { font-size: 28px; line-height: 1.2; font-weight: 700; }
+
 .answers { width: 100%; margin-top: 12px; border-collapse: collapse; }
 .answers th, .answers td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+
+.answers th { white-space: nowrap; }
 
 @media (min-width: 600px) { .board__cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 600px) and (max-width: 899px) { .board__cards { gap: 10px; } }
@@ -66,4 +75,5 @@
   .answers thead { display: none; }
   .answers tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); }
   .answers td { display: block; padding: 0; border: 0; }
+  .answers td[data-label]::before { content: attr(data-label) ": "; color: var(--dim); }
 }

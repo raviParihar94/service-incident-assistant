@@ -41,7 +41,7 @@ It is one deployable application. The load is small and the parts share one data
 | `fix` | Draft, approve and retire fixes |
 | `incident` | Past incidents: search, totals, steps followed |
 | `upload` | Reads and checks Excel files |
-| `quality` | Measures accuracy with fixed questions |
+| `quality` | Measures accuracy with fixed questions, split into context relevance, groundedness and answer relevance |
 | `ai` | The only package that knows about Ollama, behind two interfaces |
 | `security`, `text`, `error` | Roles, hiding personal data, HTTP errors |
 
