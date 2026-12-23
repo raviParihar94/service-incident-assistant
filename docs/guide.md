@@ -72,7 +72,7 @@ A link such as `http://127.0.0.1:8080/?screen=BIL-01` opens the chat for one scr
 | Column | Required | Notes |
 |---|---|---|
 | Ticket number, Title, Type, Status, Date created | Yes | Dates are read day first |
-| Solution | No | One line about what helped |
+| Solution | No | One line about what was done. A note such as "issue resolved" is stored but not shown, because it helps nobody |
 | Steps followed | No | One step per line (Alt+Enter in Excel). Shown under "See steps followed" |
 
 - Other names for these headings are accepted. They are listed in `upload/Column.java`.

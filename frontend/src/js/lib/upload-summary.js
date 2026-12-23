@@ -12,12 +12,13 @@ export function fileProblem(file) {
 }
 
 /** What the user should know before adding the file. */
-export function checkLines({ ready, solved, alreadySaved, newTypes, ignoredColumns, problemCount }) {
+export function checkLines({ ready, solved, withSolution, alreadySaved, newTypes, ignoredColumns, problemCount }) {
   const open = ready - solved;
   return [
     problemCount > 0 && `${plural(problemCount, 'row')} ${problemCount === 1 ? 'has' : 'have'} a problem and will not be added.`,
     alreadySaved > 0 && `${plural(alreadySaved, 'incident')} ${are(alreadySaved)} already saved and will be skipped.`,
     open > 0 && `${plural(open, 'incident')} ${are(open)} not resolved or closed yet, so the chat will not show ${open === 1 ? 'it' : 'them'}.`,
+    withSolution < solved && `Only ${withSolution} of ${solved} solved incidents ${withSolution === 1 ? 'says' : 'say'} how it was solved. Notes such as "issue resolved" are not shown as a solution.`,
     newTypes.length > 0 && `New types will be made: ${newTypes.join(', ')}. Check the spelling.`,
     ignoredColumns.length > 0 && `These columns are not read or saved: ${ignoredColumns.join(', ')}.`,
   ].filter(Boolean);

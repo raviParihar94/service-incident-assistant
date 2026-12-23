@@ -1,6 +1,8 @@
 package com.incidentassistant.incident;
 
+import com.incidentassistant.text.SolutionNote;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -29,10 +31,10 @@ public class IncidentRepository {
     public Past past(long categoryId) {
         record Row(String ticketNo, String solution) {}
         List<Row> rows = jdbc.sql("select ticket_no, resolution_notes from tickets where category_id = :id and" + CLOSED + "order by ticket_no")
-            .param("id", categoryId).query((rs, i) -> new Row(rs.getString("ticket_no"), rs.getString("resolution_notes"))).list();
+            .param("id", categoryId).query((rs, i) -> new Row(rs.getString("ticket_no"), SolutionNote.usefulOrNull(rs.getString("resolution_notes")))).list();
         Map<String, List<String>> solutions = new LinkedHashMap<>();
-        rows.stream().filter(r -> r.solution() != null && !r.solution().isBlank())
-            .forEach(r -> solutions.computeIfAbsent(r.solution().strip(), k -> new ArrayList<>()).add(r.ticketNo()));
+        rows.stream().filter(r -> r.solution() != null)
+            .forEach(r -> solutions.computeIfAbsent(r.solution(), k -> new ArrayList<>()).add(r.ticketNo()));
         int recorded = solutions.values().stream().mapToInt(List::size).sum();
         List<PastItem> items = solutions.entrySet().stream().map(e -> new PastItem(e.getKey(), e.getValue()))
             .sorted(MOST_USED_FIRST).limit(5).toList();
@@ -61,16 +63,17 @@ public class IncidentRepository {
             .params(params).param("atLeast", atLeast).param("sameType", sameType).param("category", categoryId == null ? -1L : categoryId)
             .query((rs, i) -> new SimilarIncident(rs.getString("ticket_no"), rs.getString("title"), rs.getString("type"),
                 rs.getString("status"), rs.getString("created_at"), (int) Math.round(rs.getDouble("score") * 100),
-                rs.getString("resolution_notes"))).list();
+                SolutionNote.usefulOrNull(rs.getString("resolution_notes")))).list();
     }
 
     /** One past ticket in full. Open tickets are not shown, the same as in the chat. */
     Optional<IncidentDetail> closed(String ticketNo) {
         return jdbc.sql("select t.*, c.name as type from tickets t join categories c on c.id = t.category_id where t.ticket_no = :no and t." + CLOSED.strip())
             .param("no", ticketNo).query((rs, i) -> {
-                StepsFollowed followed = StepsFollowed.of(rs.getString("steps"), rs.getString("resolution_notes"));
+                String solution = SolutionNote.usefulOrNull(rs.getString("resolution_notes"));
+                StepsFollowed followed = StepsFollowed.of(rs.getString("steps"), solution);
                 return new IncidentDetail(rs.getString("ticket_no"), rs.getString("title"), rs.getString("type"), rs.getString("status"),
-                    rs.getString("created_at"), rs.getString("resolution_notes"), followed.steps(), followed.written());
+                    rs.getString("created_at"), solution, followed.steps(), followed.written());
             }).optional();
     }
 
@@ -86,15 +89,17 @@ public class IncidentRepository {
         return jdbc.sql("""
                 with recent as (select * from tickets where created_at >= (select date_trunc('month', max(created_at)) from tickets))
                 select c.name as type, count(*) as n, max(r.created_at)::text as last_seen,
-                  mode() within group (order by nullif(trim(r.resolution_notes), '')) as solution,
+                  array(select trim(x.resolution_notes) from recent x where x.category_id = c.id and x.resolution_notes is not null
+                    group by 1 order by count(*) desc, 1) as solutions,
                   mode() within group (order by r.title) as title,
                   (select min(f.problem) from fixes f where f.category_id = c.id and f.status = 'APPROVED') as problem
                 from recent r join categories c on c.id = r.category_id
                 group by c.id, c.name order by n desc, last_seen desc, type limit 15""")
             .query((rs, i) -> {
                 String problem = rs.getString("problem");
+                String solution = Arrays.stream((String[]) rs.getArray("solutions").getArray()).filter(SolutionNote::saysHow).findFirst().orElse(null);
                 return new TopIncident(problem == null ? rs.getString("title") : problem, rs.getString("type"), rs.getInt("n"),
-                    rs.getString("last_seen"), rs.getString("solution"), problem != null);
+                    rs.getString("last_seen"), solution, problem != null);
             }).list();
     }
 

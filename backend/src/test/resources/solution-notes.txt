@@ -1,0 +1,78 @@
+# Made-up closing notes, a few in Hinglish because people write them that way. Format: SET | SAYS_HOW or SAYS_NOTHING | note
+# TUNE was used to write the rule. CHECK was written before the rule and is only for measuring.
+TUNE | SAYS_NOTHING | Issue is resolved hence closing ticket
+TUNE | SAYS_NOTHING | Issue resolved.
+TUNE | SAYS_NOTHING | done
+TUNE | SAYS_NOTHING | OK
+TUNE | SAYS_NOTHING | Closed as per user confirmation
+TUNE | SAYS_NOTHING | User confirmed working fine, closing the call
+TUNE | SAYS_NOTHING | Problem solved, no further action required
+TUNE | SAYS_NOTHING | N/A
+TUNE | SAYS_NOTHING | ho gaya
+TUNE | SAYS_NOTHING | Closed by Ramesh
+TUNE | SAYS_HOW | Issue resolved after clearing the pending stock transfer
+TUNE | SAYS_HOW | Resolved. Corrected GSTIN and generated IRN again
+TUNE | SAYS_HOW | Selected the correct printer
+TUNE | SAYS_HOW | restarted
+TUNE | SAYS_HOW | User confirmed working fine after password reset
+TUNE | SAYS_HOW | Closed the open labour line
+CHECK | SAYS_NOTHING | Resolved
+CHECK | SAYS_NOTHING | Ticket closed
+CHECK | SAYS_NOTHING | Issue has been resolved, hence closing this ticket.
+CHECK | SAYS_NOTHING | As confirmed by user issue is resolved so closing the incident
+CHECK | SAYS_NOTHING | Fixed and closed
+CHECK | SAYS_NOTHING | Working fine now
+CHECK | SAYS_NOTHING | It is working properly now, thanks
+CHECK | SAYS_NOTHING | Resolved over call
+CHECK | SAYS_NOTHING | Called the customer and informed
+CHECK | SAYS_NOTHING | No issue found
+CHECK | SAYS_NOTHING | Checked and found ok
+CHECK | SAYS_NOTHING | Resolved from our side
+CHECK | SAYS_NOTHING | Support team resolved the issue
+CHECK | SAYS_NOTHING | Closing as no response from user
+CHECK | SAYS_NOTHING | Duplicate ticket
+CHECK | SAYS_NOTHING | Please close
+CHECK | SAYS_NOTHING | Issue is sorted
+CHECK | SAYS_NOTHING | Completed successfully
+CHECK | SAYS_NOTHING | Request completed as discussed
+CHECK | SAYS_NOTHING | kar diya hai
+CHECK | SAYS_NOTHING | theek ho gaya hai
+CHECK | SAYS_NOTHING | user ne bola theek hai
+CHECK | SAYS_NOTHING | -
+CHECK | SAYS_NOTHING | .
+CHECK | SAYS_NOTHING | nil
+CHECK | SAYS_NOTHING | Resolved on 12/11/2026
+CHECK | SAYS_NOTHING | Closed ref INC1468974
+CHECK | SAYS_NOTHING | Hi team, issue resolved. Regards
+CHECK | SAYS_NOTHING | Verified with user, all good
+CHECK | SAYS_NOTHING | Same as above
+CHECK | SAYS_HOW | Cleared browser cache
+CHECK | SAYS_HOW | Reinstalled the printer driver
+CHECK | SAYS_HOW | Updated HSN code in item master
+CHECK | SAYS_HOW | Role mapping corrected for the user
+CHECK | SAYS_HOW | Password reset done
+CHECK | SAYS_HOW | Issue resolved by changing the branch
+CHECK | SAYS_HOW | Rebooted
+CHECK | SAYS_HOW | Cancelled the duplicate invoice, issue resolved
+CHECK | SAYS_HOW | Customer address was blank, filled it
+CHECK | SAYS_HOW | Posted pending receipt and closed
+CHECK | SAYS_HOW | Unlocked user ID
+CHECK | SAYS_HOW | Date format changed to dd/mm/yyyy
+CHECK | SAYS_HOW | Transfer accepted at receiving branch
+CHECK | SAYS_HOW | Server was down, restarted service
+CHECK | SAYS_HOW | Enabled the user
+CHECK | SAYS_HOW | Tax code mapped
+CHECK | SAYS_HOW | Logged out and logged in again
+CHECK | SAYS_HOW | Permission given by admin
+CHECK | SAYS_HOW | Caps lock was on
+CHECK | SAYS_HOW | Stock adjusted after physical count
+CHECK | SAYS_HOW | GSTIN galat tha, sahi kiya
+CHECK | SAYS_HOW | printer change karke print nikala
+CHECK | SAYS_HOW | Used Chrome instead of the old browser
+CHECK | SAYS_HOW | Paper jam removed
+CHECK | SAYS_HOW | Merged duplicate customer
+CHECK | SAYS_HOW | Added missing part number
+CHECK | SAYS_HOW | Resolved, internet cable was loose
+CHECK | SAYS_HOW | Invoice cancelled and made again
+CHECK | SAYS_HOW | Mobile number corrected
+CHECK | SAYS_HOW | Labour line deleted

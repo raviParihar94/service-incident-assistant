@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addedText, checkLines, fileProblem } from '../src/js/lib/upload-summary.js';
 
-const report = { rows: 10, ready: 6, solved: 4, alreadySaved: 1, newTypes: [], ignoredColumns: [], problemCount: 3 };
+const report = { rows: 10, ready: 6, solved: 4, withSolution: 4, alreadySaved: 1, newTypes: [], ignoredColumns: [], problemCount: 3 };
 
 test('only .xlsx files up to 5 MB are sent', () => {
   assert.equal(fileProblem({ name: 'Report.XLSX', size: 1000 }), null);
@@ -20,11 +20,15 @@ test('check result names new types and columns that are not read', () => {
 });
 
 test('nothing extra is said when the file is clean', () => {
-  assert.deepEqual(checkLines({ ...report, solved: 6, alreadySaved: 0, problemCount: 0 }), []);
+  assert.deepEqual(checkLines({ ...report, solved: 6, withSolution: 6, alreadySaved: 0, problemCount: 0 }), []);
 });
 
 test('open incidents are saved but not shown in the chat', () => {
   assert.match(checkLines(report).join(' '), /2 incidents are not resolved/);
+});
+
+test('says how many solved incidents have a solution that helps', () => {
+  assert.match(checkLines({ ...report, withSolution: 1 }).join(' '), /1 of 4 solved incidents says how it was solved/);
 });
 
 test('added text uses the right word', () => {

@@ -36,6 +36,26 @@ class IncidentApiTest extends ApiTest {
     }
 
     @Test
+    void notesThatSayNothingDoNotPushOutRealSolutions() {
+        for (int i = 0; i < 30; i++) add("IN/J" + i, "Closed", null, "Issue is resolved hence closing ticket");
+        var body = ask("dealer", "job card not closing").body();
+        var past = ask("dealer", "job card not closing").message("PAST").get("past");
+        assertThat(past.get("items").get(0).get("solution").asString()).contains("labour line");
+        assertThat(past.get("notRecorded").asInt()).isGreaterThanOrEqualTo(30);
+        assertThat(body.toString()).doesNotContain("hence closing ticket");
+        for (var top : call("team", HttpMethod.GET, "/api/admin/top-incidents", null).body())
+            if (top.get("type").asString().equals("Job card")) assertThat(top.get("solution").asString()).contains("labour line");
+        assertThat(incident("IN/J1").body().get("steps")).isEmpty();
+        assertThat(jdbc.sql("select resolution_notes from tickets where ticket_no = 'IN/J1'").query(String.class).single()).contains("hence closing");
+    }
+
+    @Test
+    void everyDemoSolutionSaysHow() {
+        assertThat(jdbc.sql("select distinct resolution_notes from tickets where ticket_no like 'DEMO-%' and resolution_notes is not null")
+            .query(String.class).list()).allMatch(com.incidentassistant.text.SolutionNote::saysHow);
+    }
+
+    @Test
     void openAndUnknownIncidentsAreNotShown() {
         add("IN/8", "Open", null, null);
         assertThat(incident("IN/8").status()).isEqualTo(404);

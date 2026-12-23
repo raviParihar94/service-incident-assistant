@@ -102,7 +102,6 @@ I list these because they decide what comes next.
 | Part | Now | Change |
 |---|---|---|
 | Similarity search | Scans all rows | Trigram and vector indexes, then measure recall again, because a vector index is approximate |
-| "How it was solved before" | Loads all tickets of a type | Group in SQL and keep a summary |
+| "How it was solved before" | Loads all tickets of a type and leaves out notes that say nothing | Decide once at import and keep a summary |
 | Embeddings after an upload | Made in the background, one batch at a time | A job table, so work survives a restart |
 | Sessions | In memory | Single sign-on or a shared session store, needed before a second app server |
-| Solution notes | Shown as written | Detect notes such as "resolved, closing ticket" that say nothing |

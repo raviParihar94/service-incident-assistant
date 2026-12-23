@@ -68,6 +68,14 @@ class UploadApiTest extends ApiTest {
     }
 
     @Test
+    void checkCountsSolutionsThatSayNothing() {
+        var empty = List.<Object>of("UP-2", "Job card open", "Job card", "Closed", DAY, "Issue resolved");
+        var body = upload("team", CHECK, Workbooks.of(HEADINGS, row("UP-1", "Job card stuck"), empty)).body();
+        assertThat(body.get("ready").asInt()).isEqualTo(2);
+        assertThat(body.get("withSolution").asInt()).isEqualTo(1);
+    }
+
+    @Test
     void addedIncidentIsSavedAndShownToDealer() {
         var added = upload("approver", ADD, Workbooks.of(HEADINGS, row("UP-1", "Job card wheel nut torque pending")));
         assertThat(added.status()).isEqualTo(200);
