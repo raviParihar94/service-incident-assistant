@@ -2,28 +2,28 @@
 <html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Service incident assistant</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#10151c);--ink:light-dark(#14202e,#ecf1f6);--dim:light-dark(#4b5a6b,#a9b6c4);--grey:light-dark(#eaf1f7,#1b2530);--line:light-dark(#a9bac9,#4a5a6b);--sky:light-dark(#5db7e8,#123f5c);--chip:light-dark(#c9e6f7,#1f5678);--bar:light-dark(#1b7fbd,#5fb4e6);--go:#c2500f;--ok:light-dark(#17663a,#7fd6a2);--wait:light-dark(#a33d00,#ffb185)}
+:root{color-scheme:light;--bg:light-dark(#fff,#10151c);--ink:light-dark(#14202e,#ecf1f6);--dim:light-dark(#4b5a6b,#a9b6c4);--grey:light-dark(#eaf1f7,#1b2530);--line:light-dark(#a9bac9,#4a5a6b);--sky:light-dark(#45aee3,#123f5c);--chip:light-dark(#b9dff4,#1f5678);--bar:light-dark(#1b7fbd,#5fb4e6);--go:light-dark(#f0762b,#f08a4a);--draft:light-dark(#a8480a,#ffb185);--ok:light-dark(#17663a,#7fd6a2);--wait:light-dark(#a33d00,#ffb185)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
 .in{max-width:1240px;margin:auto;padding-inline:clamp(16px,3vw,32px)}
-h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:0}h2{font-size:24px;line-height:1.25;margin:0}h3{font-size:16px;margin:18px 0 4px}p{margin:0}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.15;margin:0;letter-spacing:-.01em}.top p{font-size:18px;max-width:640px;margin-top:6px}h2{font-size:24px;line-height:1.25;margin:0}h3{font-size:16px;margin:18px 0 4px}p{margin:0}
 button,input,textarea,select{font:inherit;color:inherit}
 button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600;cursor:pointer;text-align:left}
 button:hover:not(:disabled){border-color:var(--ink)}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}button:disabled{opacity:.6;cursor:default}
-.main{background:var(--go);color:#fff;border-color:var(--go)}
+.main{background:var(--go);color:#14202e;border-color:var(--go)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 small,.note{font-size:14px;color:var(--dim)}
-#hero{background:var(--sky);padding-block:14px 22px}#hero .in{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#hero{background:var(--sky);padding-block:18px 28px}#hero .in{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
 .top{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-start}.top>div:first-child{flex:1 1 380px}
 #log{max-height:340px;margin-top:14px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
 .u,.b{padding:8px 14px;border-radius:10px;max-width:min(82%,720px);overflow-wrap:anywhere;white-space:pre-line}
 .u{align-self:flex-end;background:var(--chip)}.b{align-self:flex-start;background:var(--grey)}.b b{display:block}
 #f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
-#msg{width:100%;height:84px;resize:vertical;border:2px solid var(--go);border-radius:12px;background:var(--bg);padding:12px 16px}#msg::placeholder{color:var(--dim);opacity:1}
-#lists{display:grid;gap:8px}.row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center}
+#msg{width:100%;height:112px;font-size:18px;resize:vertical;border:2px solid var(--go);border-radius:12px;background:var(--bg);padding:12px 16px}#msg::placeholder{color:var(--dim);opacity:1}
+#lists{display:grid;gap:8px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row button{background:var(--chip);border-color:transparent;font-weight:400}.row .note{color:inherit}
-#stats{display:flex;flex-wrap:wrap;gap:8px 36px}#stats b{display:block;font-size:24px;line-height:1.2}
+#stats{display:flex;flex-wrap:wrap;gap:8px 36px}#stats b{display:block;font-size:28px;line-height:1.2}
 #result{display:grid;gap:28px 36px;padding-block:24px;grid-template-columns:minmax(0,1fr)}
 .head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .tag{font-size:14px;font-weight:600;border-radius:99px;padding:3px 12px;background:var(--grey)}.tag.ok{border:1px solid var(--ok);color:var(--ok);background:none}
@@ -34,11 +34,11 @@ small,.note{font-size:14px;color:var(--dim)}
 .meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px;color:var(--dim)}.bar{width:66px;height:6px;border-radius:3px;background:var(--line)}.bar i{display:block;height:100%;border-radius:3px;background:var(--bar)}
 #sim p{font-weight:600}#sim .sol{font-weight:400;font-size:15px}
 #rf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}#reply{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 14px}
-#top{padding-block:24px;border-top:1px solid var(--line)}.scroll{overflow-x:auto;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}th{background:var(--grey);font-size:14px}td small{display:block}td button{white-space:nowrap}
-.cnt{display:flex;align-items:center;gap:10px;min-width:120px}.cnt .bar{width:80px}.nw{white-space:nowrap}
-@media(max-width:700px){thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}table,tbody,tr,td{display:block}tr{border-bottom:1px solid var(--line);padding:10px 0;position:relative}td{border:0;padding:3px 0}td:first-child{display:none}}
+#top{padding-block:24px;border-top:1px solid var(--line)}#topB{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+#topB li{background:var(--grey);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}#topB h3{margin:0;font-size:18px;line-height:1.3}#topB .foot{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+@media(min-width:600px){#topB{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:600px) and (max-width:899px){#topB{gap:10px}#topB li{padding:12px}#topB h3{font-size:16px}}
 @media(min-width:820px){#result{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
-@media(max-width:560px){#f{grid-template-columns:minmax(0,1fr)}#f button{text-align:center}.row{grid-template-columns:minmax(0,1fr);gap:4px}.tools{justify-content:flex-start}.u,.b{max-width:94%}}
+@media(max-width:560px){#f{grid-template-columns:minmax(0,1fr)}#f button{text-align:center}.tools{justify-content:flex-start}.u,.b{max-width:94%}}
 [hidden]{display:none!important}
 #admin{display:grid;gap:28px;padding-block:24px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){#admin{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
 #admin input,#admin textarea,#admin select{background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%}
@@ -46,14 +46,14 @@ small,.note{font-size:14px;color:var(--dim)}
 .two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .st{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}.st>div{display:flex;justify-content:space-between;align-items:center}
 .fix{background:var(--grey);border-radius:12px;padding:12px 16px;margin-top:10px}.fix p{margin:4px 0 8px;font-size:15px}.fix ol{margin:0 0 10px;padding-left:22px;font-size:15px}
-.live{color:var(--ok)}.wait{color:var(--wait)}#ok{font-weight:600}.ai{display:block}
+.fix:focus{outline:3px solid var(--go)}.live{color:var(--ok)}.wait{color:var(--wait)}#ok{font-weight:600}.ai{display:block}
 </style></head><body>
 <header id="hero"><div class="in">
 <div class="top"><div><h1>Service Incident Assistant</h1><p>Tell your problem in simple words, with any error code. You get the steps to fix it and the closest past incidents.</p></div>
 <div class="tools"><span id="who"></span><button id="manage" type="button" hidden>Manage fixes</button><button id="new" type="button">New chat</button><button id="out" type="button">Log out</button></div>
 </div>
 <form id="f" class="chat"><textarea id="msg" maxlength="500" aria-label="Your problem" placeholder="Example: IRN not generated"></textarea><button class="main" type="submit">Find fix</button></form>
-<div id="lists" class="chat"><div class="row"><b>Common</b><div class="chips" id="common"></div></div><div class="row" id="recentRow"><b>Your recent</b><div class="chips" id="recent"></div></div></div>
+<div id="lists" class="chat"><div class="chips row" id="common" role="group" aria-label="Common questions"></div><div class="row" id="recentRow"><b>Your recent</b><div class="chips" id="recent"></div></div></div>
 <div id="stats" class="chat"></div>
 </div></header>
 <main class="in">
@@ -61,10 +61,10 @@ small,.note{font-size:14px;color:var(--dim)}
 <div id="log" role="log" aria-live="polite" aria-label="Chat" tabindex="0"></div>
 <form id="rf"><input id="reply" autocomplete="off" maxlength="500" aria-label="Your answer" placeholder="Or type your answer here"><button type="submit">Send</button></form>
 <div id="solBody"></div></section><aside><h2>Closest past incidents</h2><div id="sim"></div></aside></div>
-<section id="top" class="chat" aria-labelledby="topH"><h2 id="topH">Top 15 incidents</h2><p class="note" id="topNote"></p>
-<div class="scroll"><table><thead><tr><th scope="col">No.</th><th scope="col">Incident</th><th scope="col">How many</th><th scope="col">What worked most often</th><th scope="col">Last seen</th><th scope="col">Fix</th></tr></thead><tbody id="topB"></tbody></table></div></section>
+<section id="top" class="chat" aria-labelledby="topH"><h2 id="topH"></h2><p class="note" id="topNote"></p>
+<ol id="topB"></ol></section>
 <section id="admin" hidden>
-<form id="fx"><h2 id="fxh">Add a new fix</h2>
+<form id="fx"><h2 id="fxh">Add a new fix</h2><p class="note" id="fxn"></p>
 <label>Problem<small>Write it the way a user will say it</small><input id="fProblem" required maxlength="120" list="dlP" placeholder="Warranty claim not showing"></label>
 <label>Other ways users may say it<small>One on each line</small><textarea id="fSay" rows="2" maxlength="600" placeholder="claim not visible"></textarea></label>
 <div class="two"><label>Issue type<input id="fType" required maxlength="60" list="dlT" placeholder="Warranty"></label><label>Screen<input id="fScreen" required maxlength="60" placeholder="Claim list"></label><label>Error code, if any<input id="fCode" maxlength="40" placeholder="ERR-200"></label></div>
@@ -119,16 +119,33 @@ function draw(){const log=$('log'),L=chat?.messages||[];log.replaceChildren();
  $('rf').hidden=!['CHOOSING','COLLECTING','GUIDING'].includes(chat?.state);
  showResult();
  solution(L);log.scrollTop=log.scrollHeight;
- $('sim').replaceChildren(...(chat?.matches||[]).map(t=>{const d=el('div'),h=el('div','meta'),r=el('span','bar'),i=el('i');i.style.width=t.similarity+'%';r.append(i);
-  h.append(r,el('span','',`${t.similarity}% similar · ${t.ticketNo} · ${t.date} · ${t.status} · ${t.type}`));d.append(h,el('p','',t.title),el('p','sol',t.solution?'Solution: '+t.solution:'Solution was not recorded.'));return d}));
- if(!chat?.matches?.length)$('sim').append(el('p','note',L.length>1?'No similar past incident found.':'Past incidents like yours will come here.'))}
-// ---------- Dashboard: top 15 incidents ----------
-async function dashboard(){const L=await api('GET','/api/top-incidents').catch(()=>[]),max=Math.max(1,...L.map(x=>x.count));
- $('top').hidden=view!=='chat'||!L.length;$('topH').textContent='Top '+L.length+' incidents';
- $('topB').replaceChildren(...L.map((x,i)=>{const tr=el('tr'),td=(...c)=>{const d=el('td');d.append(...c);tr.append(d);return d};
-  const cnt=el('div','cnt'),bar=el('span','bar'),fill_=el('i');fill_.style.width=x.count/max*100+'%';bar.append(fill_);cnt.append(bar,x.count+(x.count===1?' time':' times'));
-  td(i+1);td(el('b','',x.title),el('small','',x.type));td(cnt);td(x.solution||'Not recorded');td(new Date(x.lastSeen+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})).className='nw';
-  td(x.hasFix?btn('See fix',()=>{V('msg',x.title);ask(x.title)}):me.role==='DEALER'?'No fix yet':btn('Add fix',()=>{$('manage').click();fill();V('fProblem',x.title);V('fType',x.type);$('fProblem').focus()}));return tr}))}
+ $('sim').replaceChildren(...(chat?.matches||[]).slice(0,5).map(t=>{const d=el('div'),h=el('div','meta'),r=el('span','bar'),i=el('i');i.style.width=t.similarity+'%';r.append(i);
+  h.append(r,el('span','',`${t.similarity}% · #${t.ticketNo} · ${t.date} · ${t.status} · ${t.type}`));d.append(h,el('p','',t.title),el('p','sol',t.solution?'Solution: '+t.solution:'Solution was not recorded.'));return d}));
+ if(!chat?.matches?.length)$('sim').append(el('p','note',L.length>1?'No similar past incident found.':'Past incidents like yours will come here.'));
+ if(me.role==='DEALER')similar()}
+// ---------- Neeche ke cards ----------
+// Team: poore application ke Top 15, "Draft fix" ke saath. User: jo dhoondha usi type ke 15, "See fix" ke saath.
+const day=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+function card(width,meta,title,parts,foot){const c=el('li'),m=el('div','meta'),r=el('span','bar'),i=el('i'),ft=el('div','foot');i.style.width=width+'%';r.append(i);m.append(r,el('span','',meta));ft.append(...foot);c.append(m,el('h3','',title),...parts,ft);return c}
+function cards(title,note,list){$('topH').textContent=title;$('topNote').textContent=note;$('topB').replaceChildren(...list)}
+let period='this month';
+async function dashboard(){if(me.role==='DEALER')return similar();
+ const [L,F]=await Promise.all([api('GET','/api/admin/top-incidents'),api('GET','/api/admin/fixes')]).catch(()=>[[],[]]),max=Math.max(1,...L.map(x=>x.count));
+ cards('Top '+L.length+' incidents','Most frequent incidents in '+period+'. Write a fix here. The chat uses it after an approver approves it.',L.map((x,i)=>{
+  const waiting=F.find(y=>y.type===x.type&&y.status==='DRAFT'),state=waiting?'Draft waiting for approval':x.hasFix?'Approved fix in use':'No fix yet';
+  const b=waiting&&me.role==='APPROVER'?btn('Review draft',()=>review(waiting.id)):btn(waiting?'Edit draft':'Draft fix',()=>draftFix(x));b.classList.add('main');
+  return card(x.count/max*100,`${x.count} ${x.count===1?'time':'times'} · ${x.type}`,`${i+1}. ${x.title}`,[el('p','',x.solution?'Worked before: '+x.solution:'Solution was not recorded.')],[el('small',waiting?'wait':'',state),b])}))}
+function similar(){const L=chat?.matches||[],type=chat?.solution?.type;
+ if(!L.length)return cards('Similar incidents',chat?.messages.length>1?'No similar past incident found.':'Search your problem above. Similar past incidents and their solutions will come here.',[]);
+ cards(L.length+' similar incident'+(L.length>1?'s':''),type?'Past incidents of the same type: '+type+'. Select "See fix" to see how it was solved.':'Select "See fix" to see how it was solved.',L.map(t=>{
+  const p=el('p','','Solution: '+t.solution);p.hidden=true;
+  const b=btn('See fix',()=>{p.hidden=!p.hidden;b.textContent=p.hidden?'See fix':'Hide fix';b.setAttribute('aria-expanded',!p.hidden)});b.setAttribute('aria-expanded',false);
+  return card(t.similarity,`${t.similarity}% · #${t.ticketNo}`,t.title,t.solution?[p]:[],[el('small','',day(t.date)+' · '+t.status),t.solution?b:el('small','','Solution was not recorded')])}))}
+async function openAdmin(){view='admin';layout();$('ok').textContent='';await loadFixes();scrollTo(0,0)}
+async function draftFix(x){await openAdmin();const same=fixes.filter(y=>y.type===x.type),old=same.find(y=>y.status==='DRAFT'),live=same.find(y=>y.status==='APPROVED');
+ fill(old||(live?{...live,id:null}:{problem:x.title,type:x.type,steps:[{}]}));
+ $('fxn').textContent=(x.solution?'Worked before: '+x.solution+' ':'')+(live&&!old?'The chat keeps using the present fix until this draft is approved.':'');$(live||old?'fCause':'fScreen').focus()}
+async function review(id){await openAdmin();const c=$('fix-'+id);c?.scrollIntoView({block:'center'});c?.focus()}
 function solution(L){const s=chat?.solution,box=$('solHead'),draft=chat?.state==='ESCALATED'&&L.findLast(m=>m.kind==='DRAFT'),past=s&&L.findLast(m=>m.kind==='PAST')?.past;box.replaceChildren();$('solBody').replaceChildren();
  const head=el('div','head');box.append(head);
  if(!s){head.append(el('h2','',draft?'Ticket for the support team':'Solution'));if(!draft){box.append(el('p','note',chat?.state==='CHOOSING'?'Select your problem below.':'The steps to fix your problem will come here.'));return}}
@@ -139,7 +156,7 @@ function solution(L){const s=chat?.solution,box=$('solHead'),draft=chat?.state==
   c.append(el('h3','','Steps to fix'));
   if(s.steps.length){c.append(list(s.steps.map(x=>{const l=el('li',x.state,x.instruction);if(x.state==='DONE')l.append(' (done)');if(x.state==='CURRENT')l.setAttribute('aria-current','step');return l})));if(chat.state==='GUIDING')c.append(el('small','','Follow the chat above. It takes you only to the steps you need.'))}
   else c.append(el('p','',chat.state==='COLLECTING'?'Select your screen above to see the steps.':'No approved steps right now.'));
-  if(past?.items.length){c.append(el('h3','','How this was solved before'),list(past.items.map(x=>{const l=el('li','',x.solution);l.append(el('small','',`Worked in ${x.ticketNos.length} of ${past.total} incidents: ${x.ticketNos.join(', ')}`));return l})))}
+  if(past?.items.length){c.append(el('h3','','How this was solved before'),list(past.items.map(x=>{const l=el('li','',x.solution);l.append(el('small','',`Worked in ${x.ticketNos.length} of ${past.total} incidents: ${x.ticketNos.slice(0,3).join(', ')}${x.ticketNos.length>3?' and '+(x.ticketNos.length-3)+' more':''}`));return l})))}
   if(past?.notRecorded)c.append(el('small','',`Solution was not recorded in ${past.notRecorded} incident${past.notRecorded>1?'s':''}.`));
   if(s.checklist&&!draft)c.append(el('h3','','If you raise a ticket, include'),el('p','',s.checklist))}
  if(draft){const b=btn('Copy ticket text',()=>navigator.clipboard.writeText(draft.text).then(()=>b.textContent='Copied',()=>b.textContent='Select the text and copy'));c.append(el('h3','','Ticket draft'),el('pre','',draft.text),b)}}
@@ -153,14 +170,14 @@ function addStep(t='',more=''){const d=el('div','st'),h=el('div'),a=el('input','
  h.append(el('b'),btn('Remove',()=>{if($('steps').children.length>1){d.remove();num()}}));d.append(h,a,b);$('steps').append(d);num()}
 const num=()=>[...$('steps').children].forEach((d,i,L)=>{d.querySelector('b').textContent='Step '+(i+1);d.querySelector('button').hidden=L.length<2});
 const readForm=()=>({problem:V('fProblem'),phrases:V('fSay').split('\n').map(x=>x.trim()).filter(Boolean),type:V('fType'),screen:V('fScreen'),errorCode:V('fCode'),likelyCause:V('fCause'),checklist:V('fNeed'),audience:$('fAud').value,steps:[...$('steps').children].map(d=>({instruction:d.querySelector('.t').value.trim(),explanation:d.querySelector('.m').value.trim()}))});
-function fill(x){editing=x?.id??null;V('fProblem',x?.problem||'');V('fSay',(x?.phrases||[]).join('\n'));V('fType',x?.type||'');V('fScreen',x?.screen||'');V('fCode',x?.errorCode||'');V('fNeed',x?.checklist||'');V('fCause',x?.likelyCause||'');$('fAud').value=x?.audience||'ALL';$('steps').replaceChildren();(x?.steps||[{}]).forEach(t=>addStep(t.instruction,t.explanation||''));$('fxh').textContent=x?'Edit fix':'Add a new fix'}
+function fill(x){editing=x?.id??null;V('fProblem',x?.problem||'');V('fSay',(x?.phrases||[]).join('\n'));V('fType',x?.type||'');V('fScreen',x?.screen||'');V('fCode',x?.errorCode||'');V('fNeed',x?.checklist||'');V('fCause',x?.likelyCause||'');$('fAud').value=x?.audience||'ALL';$('steps').replaceChildren();(x?.steps||[{}]).forEach(t=>addStep(t.instruction,t.explanation||''));$('fxh').textContent=editing?'Edit fix':x?'Draft a fix':'Add a new fix';$('fxn').textContent=''}
 async function change(job,text){try{await job();$('ok').textContent=text;await loadFixes();lists()}catch(e){$('ok').textContent=e.status===400?'Please check the form. Something is missing or too long.':e.status===403?'Your role cannot do this.':'Could not save. Please try again.'}}
 async function loadFixes(){fixes=await api('GET','/api/admin/fixes');const box=$('fixes');box.replaceChildren();
- for(const x of fixes){const d=el('div','fix'),live=x.status==='APPROVED',o=el('ol'),c=el('div','chips'),url='/api/admin/fixes/'+x.id;x.steps.forEach(t=>o.append(el('li','',t.instruction)));
-  d.append(el('b','',x.problem),el('p','',[x.type,x.screen,x.errorCode,x.audience==='INTERNAL'?'only our team':''].filter(Boolean).join(', ')),o,el('p',live?'live':'wait',live?'Approved by '+x.approvedBy+'. The chat is using this fix.':'Added by '+x.createdBy+'. Waiting for approval.'));
-  if(me.role==='APPROVER'&&!live){const a=btn('Approve',()=>change(()=>api('POST',url+'/approve'),'Approved. Ask this problem in the chat to see the answer.'));a.className='main';c.append(a)}
+ for(const x of fixes){const d=el('div','fix'),live=x.status==='APPROVED',old=x.status==='RETIRED',o=el('ol'),c=el('div','chips'),url='/api/admin/fixes/'+x.id;d.id='fix-'+x.id;d.tabIndex=-1;x.steps.forEach(t=>o.append(el('li','',t.instruction)));
+  d.append(el('b','',x.problem),el('p','',[x.type,x.screen,x.errorCode,x.audience==='INTERNAL'?'only our team':''].filter(Boolean).join(', ')),o,el('p',live?'live':old?'note':'wait',old?'Old fix. A newer approved fix is in use.':live?'Approved by '+x.approvedBy+'. The chat is using this fix.':'Added by '+x.createdBy+'. Waiting for approval.'));
+  if(me.role==='APPROVER'&&!live&&!old){const a=btn('Approve',()=>change(()=>api('POST',url+'/approve'),'Approved. Ask this problem in the chat to see the answer.'));a.className='main';c.append(a)}
   // Demo ke fixes mein alag-alag raaste hain jo form nahi bana sakta, isliye unhe yahan edit nahi karte
-  if(x.createdBy!=='demo')c.append(btn('Edit',()=>{fill(x);$('ok').textContent='';$('fProblem').focus()}));
+  if(x.createdBy!=='demo'&&!old)c.append(btn('Edit',()=>{fill(x);$('ok').textContent='';$('fProblem').focus()}));
   const r=btn('Delete',()=>{if(r.textContent==='Delete')return r.textContent='Confirm delete';if(editing===x.id)fill();change(()=>api('DELETE',url),'Deleted.')});c.append(r);d.append(c);box.append(d)}
  const opt=L=>[...new Set(L)].map(v=>{const o=el('option');o.value=v;return o});$('dlP').replaceChildren(...opt(fixes.map(p=>p.problem)));$('dlT').replaceChildren(...opt(fixes.map(p=>p.type)))}
 $('fx').onsubmit=e=>{e.preventDefault();const id=editing,b=readForm();change(async()=>{await(id?api('PUT','/api/admin/fixes/'+id,b):api('POST','/api/admin/fixes',b));fill()},'Saved. An approver must approve it before the chat uses it.')};
@@ -170,9 +187,10 @@ $('manage').onclick=()=>{view=view==='chat'?'admin':'chat';layout();if(view==='a
 $('f').onsubmit=e=>{e.preventDefault();const t=V('msg');if(!t||busy)return;ask(t)};
 $('rf').onsubmit=e=>{e.preventDefault();const t=V('reply');if(!t||busy)return;V('reply','');run(()=>send({text:t}))};
 $('msg').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('f').requestSubmit()}};
-$('new').onclick=()=>{view='chat';layout();V('msg','');start();scrollTo(0,0);$('msg').focus()};
+$('new').onclick=()=>{view='chat';layout();V('msg','');start();dashboard();scrollTo(0,0);$('msg').focus()};
 $('out').onclick=async()=>{await api('POST','/logout').catch(()=>{});location.href='/login?logout'};
-(async()=>{me=await api('GET','/api/me');$('who').textContent=me.name+' ('+me.role.toLowerCase()+')';fill();layout();start();dashboard();
+(async()=>{me=await api('GET','/api/me');$('who').textContent=me.name+' ('+me.role.toLowerCase()+')';fill();layout();start();
  const t=await api('GET','/api/stats'),m=d=>new Date(d+'T00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'});
- if(t.incidents){$('topNote').textContent='Most frequent incidents in '+m(t.to)+', with the solution that worked most often.';$('stats').replaceChildren(...[[t.incidents,'past incidents'],[m(t.from)===m(t.to)?m(t.to):m(t.from)+' to '+m(t.to),'report period'],[t.types,'issue types']].map(([a,b])=>{const d=el('div');d.append(el('b','',a),b);return d}))}})();
+ if(t.incidents){period=m(t.to);$('stats').replaceChildren(...[[t.incidents,'past incidents'],[m(t.from)===m(t.to)?m(t.to):m(t.from)+' to '+m(t.to),'report period'],[t.types,'issue types']].map(([a,b])=>{const d=el('div');d.append(el('b','',a),b);return d}))}
+ dashboard()})();
 }</script></body></html>

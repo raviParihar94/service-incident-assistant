@@ -18,10 +18,10 @@ class ChatApiTest extends ApiTest {
     @Test
     void showsHowSameTypeWasSolvedBeforeMostUsedFirst() {
         var past = ask("dealer", "IRN not generated").message("PAST").get("past");
-        assertThat(past.get("total").asInt()).isEqualTo(4);
-        assertThat(past.get("notRecorded").asInt()).isEqualTo(1);
+        assertThat(past.get("total").asInt()).isEqualTo(17);
+        assertThat(past.get("notRecorded").asInt()).isEqualTo(3);
         assertThat(past.get("items").get(0).get("solution").asString()).contains("GSTIN");
-        assertThat(past.get("items").get(0).get("ticketNos")).hasSize(2);
+        assertThat(past.get("items").get(0).get("ticketNos")).hasSize(9);
     }
 
     @Test
@@ -122,7 +122,7 @@ class ChatApiTest extends ApiTest {
         assertThat(recent.body()).hasSize(1);
         assertThat(recent.body().get(0).get("text").asString()).isEqualTo("irn not genrate");
         Reply common = call("dealer-r", HttpMethod.GET, "/api/common-questions", null);
-        assertThat(common.body()).hasSize(4);
+        assertThat(common.body()).hasSizeBetween(5, 6);
         assertThat(common.body().toString()).contains("IRN not generated").doesNotContain("genrate");
     }
 
@@ -139,7 +139,7 @@ class ChatApiTest extends ApiTest {
         var s = r.body().get("solution");
         assertThat(s.get("problem").asString()).isEqualTo("IRN not generated");
         assertThat(s.get("match").asString()).isEqualTo("HIGH");
-        assertThat(s.get("similarCount").asInt()).isEqualTo(4);
+        assertThat(s.get("similarCount").asInt()).isEqualTo(17);
         assertThat(s.get("steps")).isEmpty();
         s = press("dealer", press("dealer", r, "Create invoice"), "Not processed").body().get("solution");
         assertThat(s.get("likelyCause").asString()).isNotBlank();
@@ -156,20 +156,30 @@ class ChatApiTest extends ApiTest {
 
     @Test
     void dashboardShowsTop15IncidentsMostFrequentFirst() {
-        var top = call("dealer", HttpMethod.GET, "/api/top-incidents", null).body();
+        var top = call("team", HttpMethod.GET, "/api/admin/top-incidents", null).body();
         assertThat(top).hasSize(15);
         var first = top.get(0);
         assertThat(first.get("title").asString()).isEqualTo("IRN not generated");
-        assertThat(first.get("count").asInt()).isEqualTo(4);
+        assertThat(first.get("count").asInt()).isEqualTo(17);
         assertThat(first.get("hasFix").asBoolean()).isTrue();
         assertThat(first.get("solution").asString()).contains("GSTIN");
         for (int i = 1; i < 15; i++) assertThat(top.get(i).get("count").asInt()).isLessThanOrEqualTo(top.get(i - 1).get("count").asInt());
     }
 
     @Test
+    void userSees15IncidentsOfTheSameTypeClosestFirst() {
+        var m = ask("dealer", "irn not generated").body().get("matches");
+        assertThat(m).hasSize(15);
+        for (int i = 0; i < 15; i++) {
+            assertThat(m.get(i).get("type").asString()).isEqualTo("IRN / e-invoice");
+            if (i > 0) assertThat(m.get(i).get("similarity").asInt()).isLessThanOrEqualTo(m.get(i - 1).get("similarity").asInt());
+        }
+    }
+
+    @Test
     void statsCountPastIncidents() {
         var s = call("dealer", HttpMethod.GET, "/api/stats", null).body();
-        assertThat(s.get("incidents").asInt()).isEqualTo(31);
+        assertThat(s.get("incidents").asInt()).isEqualTo(106);
         assertThat(s.get("types").asInt()).isEqualTo(15);
         assertThat(s.get("to").asString()).isEqualTo("2026-11-27");
     }

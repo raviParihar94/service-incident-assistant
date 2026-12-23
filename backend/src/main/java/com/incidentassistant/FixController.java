@@ -79,7 +79,7 @@ class FixService {
     @Transactional
     Fix approve(long id, String user) {
         jdbc.sql("""
-                update fixes o set status = 'DRAFT', approved_by = null, approved_at = null from fixes n
+                update fixes o set status = 'RETIRED', approved_by = null, approved_at = null from fixes n
                 where n.id = :id and o.id <> n.id and o.status = 'APPROVED' and lower(o.problem) = lower(n.problem) and o.screen_id = n.screen_id""")
             .param("id", id).update();
         if (jdbc.sql("update fixes set status = 'APPROVED', approved_by = :u, approved_at = now() where id = :id").param("u", user).param("id", id).update() == 0) throw missing();

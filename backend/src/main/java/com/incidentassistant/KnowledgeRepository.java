@@ -120,7 +120,7 @@ class KnowledgeRepository {
         return jdbc.sql("""
                 select t.*, c.name as type, similarity(t.clean_text, :q) as score from tickets t join categories c on c.id = t.category_id
                 where t.status in ('Resolved','Closed') and (case when :same then t.category_id = :c else similarity(t.clean_text, :q) >= 0.2 end)
-                order by score desc, t.ticket_no limit 4""")
+                order by score desc, t.ticket_no limit 15""")
             .param("q", query).param("same", sameType).param("c", categoryId == null ? -1L : categoryId)
             .query((rs, i) -> new Match(rs.getString("ticket_no"), rs.getString("title"), rs.getString("type"), rs.getString("status"),
                 rs.getString("created_at"), (int) Math.round(rs.getDouble("score") * 100), rs.getString("resolution_notes"))).list();
@@ -133,16 +133,15 @@ class KnowledgeRepository {
     }
 
     /** Sabse naye mahine ke 15 sabse zyada aane wale incident. Ek type ek hi baar aata hai. */
-    List<TopIncident> top(boolean internal) {
+    List<TopIncident> top() {
         return jdbc.sql("""
                 with recent as (select * from tickets where created_at >= (select date_trunc('month', max(created_at)) from tickets))
                 select c.name as type, count(*) as n, max(r.created_at)::text as last_seen,
                   mode() within group (order by nullif(trim(r.resolution_notes), '')) as solution,
                   mode() within group (order by r.title) as title,
-                  (select min(f.problem) from fixes f where f.category_id = c.id and""" + VISIBLE + """
-                  ) as problem
+                  (select min(f.problem) from fixes f where f.category_id = c.id and f.status = 'APPROVED') as problem
                 from recent r join categories c on c.id = r.category_id group by c.id, c.name order by n desc, last_seen desc, type limit 15""")
-            .param("internal", internal).query((rs, i) -> new TopIncident(rs.getString("problem") == null ? rs.getString("title") : rs.getString("problem"),
+            .query((rs, i) -> new TopIncident(rs.getString("problem") == null ? rs.getString("title") : rs.getString("problem"),
                 rs.getString("type"), rs.getInt("n"), rs.getString("last_seen"), rs.getString("solution"), rs.getString("problem") != null)).list();
     }
 
@@ -159,7 +158,7 @@ class KnowledgeRepository {
                 left join (select lower(problem) p, count(*) n from conversations where problem is not null and created_at > now() - interval '30 days' group by 1) a on a.p = lower(f.problem)
                 left join (select category_id, count(*) n from tickets group by 1) t on t.category_id = f.category_id
                 where f.status = 'APPROVED' and f.audience = 'ALL'
-                group by lower(f.problem) order by max(coalesce(a.n, 0)) desc, max(coalesce(t.n, 0)) desc, 1 limit 4""")
+                group by lower(f.problem) order by max(coalesce(a.n, 0)) desc, max(coalesce(t.n, 0)) desc, 1 limit 6""")
             .query(String.class).list();
     }
 }

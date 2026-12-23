@@ -22,7 +22,7 @@ class ChatController {
 
     @GetMapping("/me") Map<String, String> me(Authentication who) { return Map.of("name", who.getName(), "role", role(who)); }
     @GetMapping("/me/recent") List<Recent> recent(Authentication who) { return conversations.recent(who.getName()); }
-    @GetMapping("/top-incidents") List<TopIncident> top(Authentication who) { return knowledge.top(internal(who)); }
+    @GetMapping("/admin/top-incidents") List<TopIncident> top() { return knowledge.top(); }
     @GetMapping("/stats") Stats stats() { return knowledge.stats(); }
     @GetMapping("/common-questions") List<String> common() { return knowledge.common(); }
 

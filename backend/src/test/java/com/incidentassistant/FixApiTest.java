@@ -74,20 +74,10 @@ class FixApiTest extends ApiTest {
         assertThat(ask("team", "margin defect verify").last().get("kind").asString()).isEqualTo("STEP");
     }
 
-    boolean dashboardHasFix(String who, String type) {
-        for (var t : call(who, HttpMethod.GET, "/api/top-incidents", null).body()) if (type.equals(t.get("type").asString())) return t.get("hasFix").asBoolean();
-        throw new AssertionError(type);
-    }
-
     @Test
-    void dashboardDoesNotTellDealerAboutInternalFix() {
-        var f = fix("Estimate rounding secret", "");
-        f.put("type", "Estimate");
-        f.put("audience", "INTERNAL");
-        approve("approver", save(f));
-        assertThat(dashboardHasFix("team", "Estimate")).isTrue();
-        assertThat(dashboardHasFix("dealer", "Estimate")).isFalse();
-        assertThat(call("dealer", HttpMethod.GET, "/api/top-incidents", null).body().toString()).doesNotContain("secret");
+    void onlyTeamAndApproverSeeTheTop15Dashboard() {
+        assertThat(call("dealer", HttpMethod.GET, "/api/admin/top-incidents", null).status()).isEqualTo(403);
+        assertThat(call("approver", HttpMethod.GET, "/api/admin/top-incidents", null).status()).isEqualTo(200);
     }
 
     @Test
@@ -96,7 +86,7 @@ class FixApiTest extends ApiTest {
         approve("approver", a);
         long b = save(fix("Coupon rejected", ""));
         assertThat(approve("approver", b)).isEqualTo(200);
-        assertThat(jdbc.sql("select status from fixes where id = ?").param(a).query(String.class).single()).isEqualTo("DRAFT");
+        assertThat(jdbc.sql("select status from fixes where id = ?").param(a).query(String.class).single()).isEqualTo("RETIRED");
     }
 
     @Test

@@ -12,7 +12,7 @@ Chahiye: Docker Desktop, JDK 25 ya naya, Maven.
 4. App chalana: `java -jar backend/target/backend-0.1.0.jar`
 5. Browser: http://127.0.0.1:8080
 
-Login naam: `dealer` (sirf chat), `team` (fix daalna), `approver` (fix manzoor karna). Passwords `.env` mein hain.
+Login naam: `dealer` (chat, aur usi type ke 15 purane incidents), `team` (Top 15 incidents par fix ka draft banana), `approver` (draft manzoor karna). Passwords `.env` mein hain.
 Help link: `http://127.0.0.1:8080/?screen=BIL-01` (screen code `screens` table se).
 
 Band karna: app par Ctrl+C, phir `docker compose stop`. Data bacha rehta hai.
