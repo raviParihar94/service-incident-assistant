@@ -32,6 +32,7 @@ class LocalAiTest extends ApiTest {
             var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/", x -> {
                 String body = new String(x.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                boolean fail = broken; // decided on arrival, so a test can switch the AI back on without changing this answer
                 SEEN.add(body);
                 JsonNode in = mapper.readTree(body);
                 Object out;
@@ -45,7 +46,7 @@ class LocalAiTest extends ApiTest {
                 }
                 byte[] bytes = mapper.writeValueAsBytes(out);
                 x.getResponseHeaders().add("Content-Type", "application/json");
-                x.sendResponseHeaders(broken ? 500 : 200, bytes.length);
+                x.sendResponseHeaders(fail ? 500 : 200, bytes.length);
                 x.getResponseBody().write(bytes);
                 x.close();
             });
@@ -117,9 +118,31 @@ class LocalAiTest extends ApiTest {
         }
     }
 
+    @Test
+    void ticketsAreEncodedAfterTheAiComesBack() throws InterruptedException {
+        waitForTicketVectors();
+        jdbc.sql("delete from phrase_vectors").update();
+        SEEN.clear();
+        broken = true;
+        byte[] file = Workbooks.of(Workbooks.HEADINGS, List.of("UP-AI", "Calendar slot missing", "Appointment", "Closed", "2026-12-01", "Refreshed it."));
+        try {
+            assertThat(upload("approver", "/api/admin/incidents?source=SYNTHETIC", file).status()).isEqualTo(200);
+            for (int i = 0; i < 100 && SEEN.isEmpty(); i++) Thread.sleep(50);
+            assertThat(SEEN).isNotEmpty();
+            broken = false;
+            waitForTicketVectors();
+        } finally {
+            jdbc.sql("delete from tickets where ticket_no = 'UP-AI'").update();
+        }
+    }
+
+    /** After a failure the app encodes again when the next unclear question arrives, so waiting alone is not enough. */
     void waitForTicketVectors() throws InterruptedException {
         String missing = "select count(*) from tickets t where not exists (select 1 from phrase_vectors v where v.phrase = t.clean_text)";
-        for (int i = 0; i < 100 && jdbc.sql(missing).query(Integer.class).single() > 0; i++) Thread.sleep(100);
+        for (int i = 0; i < 100 && jdbc.sql(missing).query(Integer.class).single() > 0; i++) {
+            if (i % 10 == 0) ask("dealer", "qwxz vvkk");
+            Thread.sleep(100);
+        }
         assertThat(jdbc.sql(missing).query(Integer.class).single()).isZero();
     }
 
