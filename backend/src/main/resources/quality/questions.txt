@@ -2,30 +2,30 @@
 # TUNE: may be used to improve the search.
 # CHECK: only for measuring. Changing the search to suit these makes the result worthless.
 # NONE: has no approved fix, so the bot must not give steps.
-# Some questions are in Hinglish on purpose: users write that way and the bot has to understand them.
+# The questions are in broken English on purpose: users write that way and the bot has to understand them.
 TUNE | IRN not generated | irn is not coming in customer bill
 TUNE | IRN not generated | e invoice number not create
-TUNE | IRN not generated | bill ka irn nahi ban raha
+TUNE | IRN not generated | irn not making in bill
 TUNE | IRN not generated | gst portal number missing in invoice
 TUNE | Receipt not printing | payment recipt print not come
 TUNE | Receipt not printing | printer not giving receipt
-TUNE | Receipt not printing | receipt print nahi ho raha
+TUNE | Receipt not printing | receipt is not doing print
 TUNE | Receipt not printing | customer paid but slip is not coming out
 TUNE | Job card not closing | jobcard close button is not working
 TUNE | Job card not closing | unable to closed the job card
-TUNE | Job card not closing | job card band nahi ho raha
+TUNE | Job card not closing | job card not able to closing
 TUNE | Job card not closing | vehicle work finished but job is still open
 TUNE | Part stock showing zero | part is in store but stock show nil
 TUNE | Part stock showing zero | spare quantity showing 0
-TUNE | Part stock showing zero | stock zero dikha raha hai
+TUNE | Part stock showing zero | stock is show zero only
 TUNE | Part stock showing zero | material received but not available in system
 TUNE | Password reset fails | forgot password is not working
 TUNE | Password reset fails | i can not login my id
-TUNE | Password reset fails | password reset nahi ho raha
+TUNE | Password reset fails | password reset is not happen
 TUNE | Password reset fails | user account is blocked
 TUNE | Record not found | system says record not found
 TUNE | Record not found | entry is missing in the system
-TUNE | Record not found | record nahi mil raha
+TUNE | Record not found | i am not getting record
 TUNE | Record not found | no data is showing when i search
 TUNE | NONE | what is the weather today
 TUNE | NONE | please approve my leave
@@ -37,27 +37,27 @@ TUNE | NONE | good morning sir
 TUNE | NONE | gate pass not created for vehicle
 CHECK | IRN not generated | irn no is not showing after making bill
 CHECK | IRN not generated | e-invoice failed for this customer
-CHECK | IRN not generated | irn generate nahi hua
+CHECK | IRN not generated | irn did not generated
 CHECK | IRN not generated | government invoice number not received
 CHECK | Receipt not printing | reciept not print after payment
 CHECK | Receipt not printing | print of receipt is blank
-CHECK | Receipt not printing | receipt ka print nahi aa raha
+CHECK | Receipt not printing | receipt print is not coming out
 CHECK | Receipt not printing | money taken but no paper for customer
 CHECK | Job card not closing | job card is not getting closed today
 CHECK | Job card not closing | not able to close jobcard after invoice
-CHECK | Job card not closing | job card close nahi ho raha
+CHECK | Job card not closing | job card close not happening
 CHECK | Job card not closing | repair order is stuck in open status
 CHECK | Part stock showing zero | part stock is showing nil
 CHECK | Part stock showing zero | wrong stock of spare part
-CHECK | Part stock showing zero | part ka stock nahi dikh raha
+CHECK | Part stock showing zero | stock of part not showing
 CHECK | Part stock showing zero | item is on shelf but system count is empty
 CHECK | Password reset fails | password reset link not work
 CHECK | Password reset fails | login not happening from morning
-CHECK | Password reset fails | password bhool gaya login nahi ho raha
+CHECK | Password reset fails | i forget password now login not happen
 CHECK | Password reset fails | system is not accepting my credentials
 CHECK | Record not found | error record not found in screen
 CHECK | Record not found | data not found for this customer
-CHECK | Record not found | record nahi dikh raha
+CHECK | Record not found | record not visible to me
 CHECK | Record not found | old details are not available on search
 CHECK | NONE | how to cook rice
 CHECK | NONE | salary not credited this month

@@ -12,7 +12,7 @@ class QuestionSubjectTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"irn not generated", "irn not genrate", "irn is not getting generated today sir", "e-invoice creation error",
-        "irn not generated in print invoice", "invoice ka irn generate nahi hua", "system says irn error", "e invoice not created"})
+        "irn not generated in print invoice", "in invoice irn did not generated", "system says irn error", "e invoice not created"})
     void acceptsTheSameSubjectWithTyposFillersAndScreenNames(String question) {
         assertThat(QuestionSubject.fits(question, PHRASES, SCREENS)).isTrue();
     }

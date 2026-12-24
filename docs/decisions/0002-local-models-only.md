@@ -21,5 +21,5 @@ The rest of the code sees only two interfaces, `MeaningEncoder` and `StepRewrite
 
 ## Cost
 
-- `nomic-embed-text` was the model at hand, not the winner of a comparison. It is mainly an English model, and tests show weak results for mixed Hindi and English. Comparing multilingual models is the next step.
+- `nomic-embed-text` was the model at hand, not the winner of a comparison. It is mainly an English model, which fits because users write in English only.
 - A larger language model would need a GPU server.

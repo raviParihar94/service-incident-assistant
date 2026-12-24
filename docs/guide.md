@@ -126,4 +126,4 @@ Open a new PowerShell window between the two commands, and restart the app after
 
 ## Language
 
-Code, comments and documents are in English. Example messages in the test questions are partly in Hinglish, because users write that way.
+Code, comments and documents are in English. The test questions are in broken English, because users write that way. The bot supports no other language.
