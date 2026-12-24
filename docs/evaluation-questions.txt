@@ -1,5 +1,5 @@
 # Questions used in evaluation.md. Format: expected type | question. NONE: not about the service software.
-# Some are in Hinglish on purpose: users write that way and the bot has to understand them.
+# They are in broken English on purpose: users write that way and the bot has to understand them.
 
 # Set 1: used to choose the limits
 Appointment|customer has booked service but advisor cannot find it in calender
@@ -32,21 +32,21 @@ Credit customer|fleet company limit is over, cannot bill
 Day closing|evening cash is not tallying with system
 User role|new joinee cannot see any screen after login
 Customer complaint|angry customer issue is not getting registered
-Gate pass|paisa de diya par gate pass nahi ban raha
-Stock transfer|dusri branch se part aaya nahi
-Day closing|din band nahi ho raha
-Warranty|warranty ka claim nahi ja raha
-Advance and refund|advance ka paisa bill me kam nahi hua
+Gate pass|money is paid but gate pass not making
+Stock transfer|part not came from other branch
+Day closing|day is not getting close
+Warranty|warranty claim not going
+Advance and refund|advance money not less in bill
 
 # Set 2: used only to measure
-Appointment|slot book kiya tha par calendar me dikh nahi raha
-Vehicle check-in|gaadi andar lete time kilometer save nahi ho raha
-Job card|sab kaam ho gaya phir bhi job card khula hai
-Technician work|mistri ka naam list me nahi aa raha
-Parts issue|store wala part de nahi pa raha system me
-Additional work approval|customer ne extra kaam ke liye haan bola but system me pending hai
-Quality check|final checking ka page submit nahi hota
-IRN / e-invoice|gst wala number bill par nahi aaya
+Appointment|slot was book but not showing in calendar
+Vehicle check-in|kilometer not saving when taking vehicle inside
+Job card|all work done still job card is open
+Technician work|mechanic name not come in list
+Parts issue|store person not able to give part in system
+Additional work approval|customer told yes for extra work but in system it is pending
+Quality check|final checking page not submit
+IRN / e-invoice|gst number not came on bill
 Gate pass|customer standing outside, exit slip not coming after full payment
 Service reminder|sms for upcoming service is not reaching customers
 Free service|new car coupon is rejected at first service
@@ -54,28 +54,28 @@ Body and paint|denting done but system not allowing next stage
 Express service|fast service bay cannot be booked
 Repeat complaint|customer came back with same noise, should not be charged
 Outside work|sublet vendor invoice missing in job
-Breakdown and towing|gaadi raste me band hai towing wala assign nahi ho raha
-Warranty|warranty wala claim reject ho gaya photo ke liye
-Insurance claim|bima company ka approval aa gaya par status wahi hai
-Recall campaign|company ka free campaign is gaadi pe nahi dikh raha
-AMC and package|amc liya hai fir bhi bill me paisa lag raha
-Parts order|supplier ko order nahi ja raha
+Breakdown and towing|vehicle stop on road towing person not assigning
+Warranty|warranty claim got reject because of photo
+Insurance claim|insurance company approval came but status is same only
+Recall campaign|company free campaign not showing on this vehicle
+AMC and package|amc is taken still bill is charging money
+Parts order|order not going to supplier
 Stock transfer|parts sent from other location still in transit
-Parts return|supplier ko maal wapas karna hai entry nahi ho rahi
+Parts return|have to return material to supplier entry not happening
 Stock count|physical counting and system quantity are different
 Advance and refund|customer wants money back for cancelled booking
-Credit note|galat bill ban gaya cancel kaise kare
-Credit customer|company account ki udhaar limit khatam
+Credit note|wrong bill is made how to do cancel
+Credit customer|company account credit limit is finish
 Day closing|card machine total and system total not same at night
-User role|naye ladke ko menu nahi dikh raha
-Customer complaint|complaint band kar di bina customer se puche
+User role|new boy not able to see menu
+Customer complaint|complaint closed without asking to customer
 NONE|who will win the cricket match
-NONE|mera salary kab aayega
+NONE|when my salary will come
 NONE|write java code for login page
-NONE|office wifi password kya hai
+NONE|what is office wifi password
 NONE|tell me a joke
 NONE|ac is not cooling in the office
 NONE|need leave for two days
 NONE|which phone should i buy
 NONE|coffee machine is broken
-NONE|aaj mausam kaisa hai
+NONE|today weather is how

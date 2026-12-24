@@ -16,9 +16,11 @@ The bot should decline questions that are not about the service software, and ch
 | `llama3.2` (3B) chooses from 5 candidates | 53 of 65 | 1 of 10 | 1.3 s |
 | `llama3` (8B) chooses from 5 candidates | 54 of 65 | **10 of 10** | 1.9 s |
 
+About a third of these questions were in mixed language. On 25 December 2026 they were replaced by broken English, and two rows were measured again: embedding search was right for 60 of 65 and `llama3` for 59 of 65, with 10 of 10 off-topic questions noticed. The conclusion is the same.
+
 The language models did not choose better than the search that gave them their candidates. The larger one was good at a different job: noticing that a question does not belong here.
 
-Safety is a separate matter. Asked to sort 26 messages, the 8B model got 20 right and treated "there is a fire in the workshop", written in Hinglish, as a normal software problem.
+Safety is a separate matter. Asked to sort 26 messages, the 8B model got 20 right and treated "there is a fire in the workshop", written in mixed language, as a normal software problem. This test was not repeated in English.
 
 ## Proposal
 

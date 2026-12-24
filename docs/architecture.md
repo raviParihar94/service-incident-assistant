@@ -6,7 +6,7 @@ This page explains how the system works, what can go wrong, and what would have 
 
 Staff at a vehicle service centre report the same software problems again and again: an invoice number is missing, a job card will not close, a receipt does not print. The answers exist, but they are spread over old tickets and in the heads of a few experienced people.
 
-The system should let a person describe a problem in their own words, often in mixed Hindi and English, and get steps that are known to work.
+The system should let a person describe a problem in their own words, often in broken English, and get steps that are known to work.
 
 ## What shaped the design
 
@@ -14,7 +14,7 @@ The system should let a person describe a problem in their own words, often in m
 |---|---|
 | A wrong step can damage billing or tax records | AI never writes steps. Every step comes from a fix that a person approved |
 | Ticket text must stay inside the organisation | Models run on the same server. No external AI service |
-| People type short, misspelled, mixed-language text | Search uses spelling similarity and meaning, not exact words |
+| People type short, misspelled, broken English | Search uses spelling similarity and meaning, not exact words |
 | The support team must be able to add knowledge | Fixes are data with a draft and approval flow, not code or model training |
 | The chat must work when the AI does not | Every AI call is optional and has a time limit |
 

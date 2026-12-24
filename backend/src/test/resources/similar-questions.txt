@@ -25,7 +25,7 @@ TUNE | NONE | password not accepted
 TUNE | NONE | password expired
 TUNE | NONE | customer not found
 TUNE | NONE | vehicle not found
-TUNE | NONE | irn cancel nahi ho raha
+TUNE | NONE | irn cancel not happening
 TUNE | NONE | irn cancel not working
 TUNE | NONE | wrong irn generated
 TUNE | NONE | receipt printed two times

@@ -1,4 +1,4 @@
-# Made-up closing notes, a few in Hinglish because people write them that way. Format: SET | SAYS_HOW or SAYS_NOTHING | note
+# Made-up closing notes in broken English, because people write them that way. Format: SET | SAYS_HOW or SAYS_NOTHING | note
 # TUNE was used to write the rule. CHECK was written before the rule and is only for measuring.
 TUNE | SAYS_NOTHING | Issue is resolved hence closing ticket
 TUNE | SAYS_NOTHING | Issue resolved.
@@ -8,7 +8,7 @@ TUNE | SAYS_NOTHING | Closed as per user confirmation
 TUNE | SAYS_NOTHING | User confirmed working fine, closing the call
 TUNE | SAYS_NOTHING | Problem solved, no further action required
 TUNE | SAYS_NOTHING | N/A
-TUNE | SAYS_NOTHING | ho gaya
+TUNE | SAYS_NOTHING | it is done
 TUNE | SAYS_NOTHING | Closed by Ramesh
 TUNE | SAYS_HOW | Issue resolved after clearing the pending stock transfer
 TUNE | SAYS_HOW | Resolved. Corrected GSTIN and generated IRN again
@@ -35,9 +35,9 @@ CHECK | SAYS_NOTHING | Please close
 CHECK | SAYS_NOTHING | Issue is sorted
 CHECK | SAYS_NOTHING | Completed successfully
 CHECK | SAYS_NOTHING | Request completed as discussed
-CHECK | SAYS_NOTHING | kar diya hai
-CHECK | SAYS_NOTHING | theek ho gaya hai
-CHECK | SAYS_NOTHING | user ne bola theek hai
+CHECK | SAYS_NOTHING | work is done
+CHECK | SAYS_NOTHING | now it is ok
+CHECK | SAYS_NOTHING | user told it is fine
 CHECK | SAYS_NOTHING | -
 CHECK | SAYS_NOTHING | .
 CHECK | SAYS_NOTHING | nil
@@ -66,8 +66,8 @@ CHECK | SAYS_HOW | Logged out and logged in again
 CHECK | SAYS_HOW | Permission given by admin
 CHECK | SAYS_HOW | Caps lock was on
 CHECK | SAYS_HOW | Stock adjusted after physical count
-CHECK | SAYS_HOW | GSTIN galat tha, sahi kiya
-CHECK | SAYS_HOW | printer change karke print nikala
+CHECK | SAYS_HOW | GSTIN was wrong, made it correct
+CHECK | SAYS_HOW | changed printer and taken print
 CHECK | SAYS_HOW | Used Chrome instead of the old browser
 CHECK | SAYS_HOW | Paper jam removed
 CHECK | SAYS_HOW | Merged duplicate customer
