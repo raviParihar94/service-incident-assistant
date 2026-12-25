@@ -3,6 +3,7 @@ package com.incidentassistant.chat;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.incidentassistant.ApiTest;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
@@ -138,6 +139,21 @@ class ChatApiTest extends ApiTest {
         Reply common = call("dealer-r", HttpMethod.GET, "/api/common-questions", null);
         assertThat(common.body()).hasSizeBetween(5, 6);
         assertThat(common.body().toString()).contains("IRN not generated").doesNotContain("genrate");
+    }
+
+    @Test
+    void recentAlsoShowsChatsWithoutAFix() {
+        ask("dealer-q", "asdf qwerty");
+        assertThat(recent("dealer-q")).isEmpty();
+        Reply choosing = ask("dealer-q", "bill not coming from system");
+        assertThat(recent("dealer-q")).containsExactly("bill not coming from system");
+        press("dealer-q", choosing, "None of these");
+        say("dealer-q", ask("dealer-q", "zzz"), "vvkk");
+        assertThat(recent("dealer-q")).containsExactly("zzz. vvkk", "bill not coming from system");
+    }
+
+    private List<String> recent(String who) {
+        return call(who, HttpMethod.GET, "/api/me/recent", null).body().findValuesAsString("text");
     }
 
     @Test
