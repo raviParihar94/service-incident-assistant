@@ -5,6 +5,7 @@ import com.incidentassistant.fix.Option;
 import com.incidentassistant.fix.Step;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import org.springframework.stereotype.Component;
 
@@ -40,6 +41,28 @@ class StepGuide {
                 case Option.FAIL -> escalation.escalate(c);
                 default -> show(c, fix, Integer.parseInt(next));
             }
+        });
+    }
+
+    /** Shows the step before the current one again. */
+    void back(Conversation c) {
+        withCurrentStep(c, (fix, step) -> fix.steps().stream().filter(s -> c.lastAnswerWasTo(s.instruction())).findFirst().ifPresentOrElse(
+            previous -> {
+                c.takeBackLastAnswer();
+                show(c, fix, previous.no());
+            },
+            () -> conversations.add(c.id, Message.bot("This is the first step. Please select one of these, or type your problem again.", optionButtons(step)))));
+    }
+
+    /** Present if the current step asks whether the problem is solved, with one button for yes and one for no. */
+    Optional<ResultQuestion> resultQuestion(Conversation c) {
+        return currentFix.of(c).filter(fix -> c.state == State.GUIDING).flatMap(fix -> {
+            Step step = fix.step(c.currentStep);
+            List<Button> buttons = optionButtons(step);
+            List<String> next = step.options().stream().map(Option::next).toList();
+            int solved = next.indexOf(Option.DONE);
+            if (next.size() != 2 || solved < 0 || next.get(1 - solved).equals(Option.DONE)) return Optional.empty();
+            return ResultQuestion.of(buttons.get(solved), buttons.get(1 - solved), fix.problem(), step.question());
         });
     }
 

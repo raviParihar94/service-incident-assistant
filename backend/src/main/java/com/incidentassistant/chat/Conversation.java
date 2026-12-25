@@ -68,6 +68,16 @@ final class Conversation {
         tried.add(instruction + ANSWER + answer);
     }
 
+    /** Forgets the last answer, because the user goes back to that step. */
+    void takeBackLastAnswer() {
+        tried.removeLast();
+        stepsShown -= 2;
+    }
+
+    boolean lastAnswerWasTo(String instruction) {
+        return !tried.isEmpty() && tried.getLast().startsWith(instruction + ANSWER);
+    }
+
     String progressOf(int stepNo, String instruction) {
         if (state == State.GUIDING && stepNo == currentStep) return "CURRENT";
         return tried.stream().anyMatch(t -> t.startsWith(instruction + ANSWER)) ? "DONE" : "TODO";

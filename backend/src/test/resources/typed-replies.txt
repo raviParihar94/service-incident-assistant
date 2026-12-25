@@ -1,0 +1,144 @@
+# Made-up replies to "Can you see the IRN now?" in broken English. Format: SET | what it means | reply
+# ASK: not clear, so the bot has to ask again. TUNE has to be understood completely. In CHECK some mistakes are accepted, but no reply may be
+# taken as solved by mistake. CHECK is no blind test any more: its results were seen while the rule was improved.
+TUNE | SOLVED | yes
+TUNE | SOLVED | it done
+TUNE | SOLVED | now coming properly
+TUNE | SOLVED | yes it is working now
+TUNE | SOLVED | problem solved thank you
+TUNE | SOLVED | irn is generated now
+TUNE | NOT_SOLVED | no
+TUNE | NOT_SOLVED | still same problem
+TUNE | NOT_SOLVED | not working still
+TUNE | NOT_SOLVED | yes same problem
+TUNE | NOT_SOLVED | yes but not coming
+TUNE | NOT_SOLVED | same error coming again
+TUNE | NOT_SOLVED | irn not generated
+TUNE | SUPPORT | i want talk support person
+TUNE | SUPPORT | please connect to agent
+TUNE | SUPPORT | make ticket
+TUNE | BACK | back
+TUNE | BACK | previous step
+TUNE | BACK | i want go back
+TUNE | ASK | done
+TUNE | ASK | ok
+TUNE | ASK | no it is working
+TUNE | ASK | will check and tell
+TUNE | ASK | it was working yesterday
+TUNE | ASK | coming but blank
+CHECK | SOLVED | yes working
+CHECK | SOLVED | working fine now
+CHECK | SOLVED | ya it is ok now
+CHECK | SOLVED | issue is resolved
+CHECK | SOLVED | now it is showing
+CHECK | SOLVED | it work now
+CHECK | SOLVED | got it, irn is coming
+CHECK | SOLVED | yes sir it is came
+CHECK | SOLVED | problem is gone
+CHECK | SOLVED | now no error
+CHECK | SOLVED | fixed thanks
+CHECK | SOLVED | successfully generated
+CHECK | NOT_SOLVED | not work
+CHECK | NOT_SOLVED | still not come
+CHECK | NOT_SOLVED | same issue
+CHECK | NOT_SOLVED | no change
+CHECK | NOT_SOLVED | nothing happen
+CHECK | NOT_SOLVED | it is not solve
+CHECK | NOT_SOLVED | problem is still there
+CHECK | NOT_SOLVED | yes still showing error
+CHECK | NOT_SOLVED | no sir not showing
+CHECK | NOT_SOLVED | i did but same thing
+CHECK | NOT_SOLVED | again error is coming
+CHECK | NOT_SOLVED | didnt worked
+CHECK | NOT_SOLVED | irn number is not there
+CHECK | NOT_SOLVED | doesn't work sir
+CHECK | SUPPORT | call support
+CHECK | SUPPORT | i need to talk with someone
+CHECK | SUPPORT | give me support team number
+CHECK | SUPPORT | want to speak human
+CHECK | SUPPORT | raise a ticket please
+CHECK | SUPPORT | contact support team
+CHECK | SUPPORT | send this to support
+CHECK | SUPPORT | i want help from person
+CHECK | BACK | go back
+CHECK | BACK | go to last step
+CHECK | BACK | show previous one
+CHECK | BACK | back to before step
+CHECK | BACK | i press wrong button
+CHECK | BACK | take me back please
+CHECK | ASK | wait
+CHECK | ASK | i am trying
+CHECK | ASK | please wait checking
+CHECK | ASK | i have done this step
+CHECK | ASK | sometimes working
+CHECK | ASK | working in other computer
+CHECK | ASK | if not working then
+CHECK | ASK | hmm
+CHECK | ASK | number is coming but wrong
+CHECK | ASK | i think working
+CHECK | ASK | half is showing
+CHECK | ASK | thank you
+CHECK | SOLVED | yes it came
+CHECK | SOLVED | working now thank you sir
+CHECK | SOLVED | now everything is fine
+CHECK | SOLVED | irn number is showing
+CHECK | SOLVED | error is gone now
+CHECK | SOLVED | yes solved
+CHECK | SOLVED | number is visible now
+CHECK | SOLVED | yes i can see
+CHECK | SOLVED | it is ok
+CHECK | SOLVED | problem is finish
+CHECK | NOT_SOLVED | still problem
+CHECK | NOT_SOLVED | not getting irn
+CHECK | NOT_SOLVED | nope same
+CHECK | NOT_SOLVED | it is not showing anything
+CHECK | NOT_SOLVED | no use
+CHECK | NOT_SOLVED | i closed and opened but same
+CHECK | NOT_SOLVED | yes i opened but irn is not there
+CHECK | NOT_SOLVED | ok but still not coming
+CHECK | NOT_SOLVED | error again
+CHECK | NOT_SOLVED | not yet
+CHECK | NOT_SOLVED | problem not solved
+CHECK | NOT_SOLVED | irn field is empty
+CHECK | SUPPORT | talk to agent
+CHECK | SUPPORT | please help me connect with support
+CHECK | SUPPORT | can someone call me
+CHECK | SUPPORT | create one ticket for me
+CHECK | BACK | go to previous
+CHECK | BACK | by mistake i press yes
+CHECK | BACK | want to see last step again
+CHECK | ASK | it is showing invalid gstin
+CHECK | ASK | message is coming
+CHECK | ASK | yes i opened it
+CHECK | ASK | now showing timeout
+CHECK | ASK | yes one minute
+CHECK | ASK | it is showing old number
+CHECK | ASK | invoice is showing cancelled
+CHECK | ASK | everything is closed now
+CHECK | ASK | yes tell me
+CHECK | ASK | good morning
+CHECK | ASK | got it
+CHECK | ASK | screen is closed now
+CHECK | ASK | invoice is saved
+CHECK | ASK | yes i will do
+CHECK | ASK | yes doing now
+CHECK | ASK | gst error is showing now
+CHECK | ASK | yes invoice is open now
+CHECK | ASK | status is showing pending
+CHECK | ASK | yes i pressed the button
+CHECK | ASK | loading is showing
+CHECK | ASK | it is showing something
+CHECK | ASK | working on it
+CHECK | ASK | it is coming slowly
+CHECK | ASK | yes customer is waiting
+CHECK | ASK | now it is coming cancelled
+CHECK | ASK | correct gstin is there
+CHECK | ASK | portal is working
+CHECK | ASK | yes invoice is there
+CHECK | ASK | everything is correct in invoice
+CHECK | NOT_SOLVED | yes problem is there
+CHECK | NOT_SOLVED | error is there now
+CHECK | NOT_SOLVED | it is coming same
+CHECK | NOT_SOLVED | yes it is failed
+CHECK | NOT_SOLVED | now other error came
+CHECK | NOT_SOLVED | ya not came

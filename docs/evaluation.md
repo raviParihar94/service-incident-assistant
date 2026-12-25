@@ -108,13 +108,30 @@ Measured on the 32 `CHECK` questions with the local AI on. Context relevance cov
 
 The triad measures. It does not improve an answer by itself.
 
-## 5. Other findings
+## 5. Typed replies
+
+While a fix is running, users often type instead of pressing a button. Only the first word counted, so "yes same problem" closed the chat as solved.
+
+I wrote 52 replies in broken English before the new rule, then 40 and 24 more after it. All are in [`typed-replies.txt`](../backend/src/test/resources/typed-replies.txt).
+
+| Replies | Understood | Wrongly taken as solved |
+|---|---|---|
+| First 52, old rule | 17 | 1 |
+| First 52, new rule | 52 | 0 |
+| 40 new ones, first try | 31 | 1 |
+| 24 new risky ones, first try | 20 | 1 |
+
+The third and fourth rows are the honest ones, because I had seen the results of the first 52 while writing the rule. Both mistakes, "everything is closed now" and "working on it", are corrected and are now part of the tests.
+
+**The rule.** A reply counts as solved only if every word of it is known. "It is showing" is good news, "it is showing invalid gstin" is not clear, so the bot asks again. This does not prove that a wrong "solved" can never happen.
+
+## 6. Other findings
 
 - **A language model did not choose better than search.** See [decision 5](decisions/0005-llm-as-a-gate.md).
 - **Off-topic examples made things worse.** Adding sample off-topic sentences to the search caught 9 of 10 such questions, but also blocked 16 of 65 real ones, all of them mixed-language questions. Not repeated with the new questions.
 - **Similarity scores do not show what is off-topic.** The middle score is 0.72 for real questions and 0.55 for others, but the ranges overlap.
 
-## 6. Next steps
+## 7. Next steps
 
 1. Build the new decision rule from part 2. Release it only if no question starts a wrong fix, including the near misses in part 3.
 2. Add fixed safety rules, tested with broken English.

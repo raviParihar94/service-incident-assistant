@@ -23,6 +23,18 @@ class ReplyReader {
         this.normalizer = normalizer;
     }
 
+    /** The answer to "Did it work?". A reply that is not clear gives no button, so the bot asks again. */
+    Optional<Button> read(ResultQuestion question, String text, List<Button> buttons) {
+        String reply = normalizer.normalize(text);
+        Optional<Button> pressed = sameLabel(reply, buttons);
+        if (pressed.isPresent()) return pressed;
+        return switch (ReplyMeaning.of(text, question.goodNews())) {
+            case SOLVED -> Optional.of(question.solved());
+            case NOT_SOLVED -> Optional.of(question.notSolved());
+            default -> Optional.of(Button.EXPLAIN_MORE).filter(b -> buttons.contains(b) && WANTS_EXPLANATION.matcher(reply).find());
+        };
+    }
+
     Optional<Button> read(State state, String text, List<Button> buttons) {
         if (buttons.isEmpty()) return Optional.empty();
         String reply = normalizer.normalize(text);

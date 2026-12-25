@@ -107,6 +107,19 @@ class LocalAiTest extends ApiTest {
     }
 
     @Test
+    void anotherProblemWithoutAFixIsStartedOnlyAfterAsking() throws InterruptedException {
+        waitForTicketVectors();
+        Reply step = press("dealer", ask("dealer", "irn not generated"), "Create invoice");
+        Reply asked = say("dealer", step, "appointment slot vanished");
+        assertThat(asked.last().get("text").asString()).contains("new problem (Appointment)");
+        Reply stayed = press("dealer", asked, "No, continue");
+        assertThat(press("dealer", stayed, "Processed").last().get("step").get("no").asInt()).isEqualTo(2);
+        Reply left = say("dealer", say("dealer", stayed, "appointment slot vanished"), "yes");
+        assertThat(left.body().get("state").asString()).isEqualTo("ESCALATED");
+        assertThat(left.last().get("text").asString()).contains("Problem: appointment slot vanished", "Type: Appointment").doesNotContain("Processed");
+    }
+
+    @Test
     void similarIncidentsAreOrderedByMeaningWhenTheWordsDiffer() throws InterruptedException {
         waitForTicketVectors();
         var closest = ask("dealer", "cash paper vanished").body().get("matches");
