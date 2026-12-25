@@ -2,6 +2,8 @@ const localDate = (isoDate) => new Date(`${isoDate}T00:00`);
 
 export const formatDay = (isoDate) => localDate(isoDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
+export const formatDays = (from, to) => (from === to ? formatDay(to) : `${formatDay(from)} to ${formatDay(to)}`);
+
 export const formatMonth = (isoDate) => localDate(isoDate).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
 
 export function formatPeriod(from, to) {

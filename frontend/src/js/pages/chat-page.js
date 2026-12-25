@@ -1,5 +1,5 @@
 import { el, scrollToElement } from '../lib/dom.js';
-import { formatMonth, formatPeriod } from '../lib/format.js';
+import { formatDays, formatPeriod } from '../lib/format.js';
 import { createChatSession } from '../services/chat-session.js';
 import { chipRow } from '../molecules/chip-row.js';
 import { statRow } from '../molecules/stat.js';
@@ -25,7 +25,7 @@ export function chatPage({ api, viewer, screen, onDraft, onReview }) {
   const result = el('div', { class: 'result', hidden: true },
     el('section', { 'aria-label': 'Solution' }, head, log.elements, body),
     el('aside', {}, el('h2', {}, 'Closest past incidents'), closest));
-  let period = 'this month';
+  let period = 'last 30 days';
 
   function render(state) {
     const { chat, error, busy } = state;
@@ -61,7 +61,7 @@ export function chatPage({ api, viewer, screen, onDraft, onReview }) {
   async function loadStats() {
     const numbers = await api.stats().catch(() => null);
     if (!numbers?.incidents) return;
-    period = formatMonth(numbers.to);
+    period = formatDays(numbers.topFrom, numbers.to);
     stats.replaceChildren(statRow([
       [numbers.incidents, 'past incidents'],
       [formatPeriod(numbers.from, numbers.to), 'report period'],
