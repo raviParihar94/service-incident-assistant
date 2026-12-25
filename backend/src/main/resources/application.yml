@@ -10,7 +10,9 @@ spring:
 server:
   address: 127.0.0.1
   port: 8080
-  forward-headers-strategy: native   # keeps redirects and cookies on HTTPS behind a proxy
+  forward-headers-strategy: native   # keeps redirects and cookies on HTTPS behind a trusted proxy
+  # Pattern for the addresses of trusted proxies. Empty: trust none, so nobody can invent an address to get more login attempts.
+  tomcat.remoteip.internal-proxies: ${TRUSTED_PROXIES:}
 app.ai:   # Ollama on this machine. With enabled: false the chat runs without AI
   enabled: ${AI_ENABLED:true}
   url: ${OLLAMA_URL:http://127.0.0.1:11434}
