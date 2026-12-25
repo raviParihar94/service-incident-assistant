@@ -92,7 +92,7 @@ I list these because they decide what comes next.
 
 1. **Most types have no approved fix.** The bot names the type, shows past incidents and writes the ticket, but it has no steps. The support team has to write them.
 2. **Names and addresses inside free text are not hidden.** This blocks the use of real tickets.
-3. **Login is a demo** with three shared accounts and no limit on wrong passwords. It should be replaced by the organisation's single sign-on.
+3. **Login is a demo** with three shared accounts. Wrong passwords are limited for each name and address, but the count is in memory and an attacker with many addresses is not stopped. It should be replaced by the organisation's single sign-on.
 4. **No filter for unsafe or off-topic messages.** The bot cannot invent an answer, but it can offer an unrelated option.
 5. **Scale is not measured.** The data set has hundreds of incidents. There is no index for the similarity searches.
 6. **One server**, no automatic backup, no alerts.
