@@ -28,11 +28,11 @@ export function similarBoard(chat, onOpen) {
 }
 
 /** For the team: the Top 15 of the whole application, with a button to write or review a fix. */
-export function topBoard({ incidents, fixes, role, period, onDraft, onReview }) {
+export function topBoard({ incidents, fixes, viewer, period, onDraft, onReview }) {
   const most = Math.max(1, ...incidents.map((incident) => incident.count));
   const about = `Most frequent incidents in ${period}. Write a fix here. The chat uses it after an approver approves it.`;
   return board(`Top ${incidents.length} incidents`, about, incidents.map((incident, index) => {
-    const state = boardState(incident, fixes, role);
+    const state = boardState(incident, fixes, viewer);
     return incidentCard({
       percent: (incident.count / most) * 100,
       details: `${plural(incident.count, 'time')} · ${incident.type}`,

@@ -29,7 +29,7 @@ class SecurityConfig {
     SecurityFilterChain security(HttpSecurity http) throws Exception {
         return http
             .authorizeHttpRequests(a -> a
-                .requestMatchers("/api/admin/fixes/*/approve").hasRole("APPROVER")
+                .requestMatchers("/api/admin/fixes/*/approve", "/api/admin/fixes/*/retire").hasRole("APPROVER")
                 .requestMatchers(HttpMethod.POST, "/api/admin/incidents").hasRole("APPROVER")
                 .requestMatchers("/api/admin/**").hasAnyRole("TEAM", "APPROVER")
                 .anyRequest().authenticated())

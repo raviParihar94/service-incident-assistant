@@ -25,6 +25,11 @@ class ApiErrorHandler {
     }
 
     @ExceptionHandler
+    ProblemDetail notAllowed(NotAllowedException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
+    }
+
+    @ExceptionHandler
     ProblemDetail outdated(OutdatedActionException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }

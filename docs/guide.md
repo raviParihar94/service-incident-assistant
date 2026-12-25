@@ -59,7 +59,17 @@ On macOS or Linux use `cp .env.example .env` and `./backend/mvnw`.
 |---|---|
 | `dealer` | Describe a problem, follow the steps, see similar incidents |
 | `team` | Also: see the most frequent problems, draft fixes, check Excel files, measure accuracy |
-| `approver` | Also: publish fixes and add incidents from Excel |
+| `approver` | Also: approve fixes, take them out of use, and add incidents from Excel |
+
+### Fixes need two people
+
+| Fix is | What is possible |
+|---|---|
+| A draft | Team and approvers can edit or delete it. An approver who did not work on it can approve it |
+| In use | Nobody can edit or delete it. **Draft a change** starts a copy, and the chat keeps the present fix until the copy is approved. An approver can take it out of use |
+| Not in use | It is kept. An approver who did not work on it can use it again |
+
+There is one `approver` login, so write a fix as `team` and approve it as `approver`. To add a second approver, add a user with the role `APPROVER` under `app.users` in `application.yml`.
 
 A link such as `http://127.0.0.1:8080/?screen=BIL-01` opens the chat for one screen, so it does not ask which screen the user is on. The codes are in the `screens` table.
 

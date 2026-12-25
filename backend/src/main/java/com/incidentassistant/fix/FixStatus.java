@@ -1,4 +1,4 @@
 package com.incidentassistant.fix;
 
-/** RETIRED: replaced by a newer approved fix. */
+/** RETIRED: was in use before. It is kept and an approver can use it again. */
 public enum FixStatus { DRAFT, APPROVED, RETIRED }

@@ -25,7 +25,17 @@ class FixApiTest extends ApiTest {
         return r.body().get("id").asLong();
     }
 
-    int approve(String who, long id) { return call(who, HttpMethod.POST, "/api/admin/fixes/" + id + "/approve", null).status(); }
+    int approve(String who, long id) { return approve(who, id, versionOf(id)); }
+
+    int approve(String who, long id, int version) {
+        return call(who, HttpMethod.POST, "/api/admin/fixes/" + id + "/approve?version=" + version, null).status();
+    }
+
+    int versionOf(long id) { return jdbc.sql("select version from fixes where id = ?").param(id).query(Integer.class).single(); }
+
+    String statusOf(long id) { return jdbc.sql("select status from fixes where id = ?").param(id).query(String.class).single(); }
+
+    int retire(String who, long id) { return call(who, HttpMethod.POST, "/api/admin/fixes/" + id + "/retire", null).status(); }
 
     @Test
     void loginIsNeeded() throws Exception {
@@ -55,13 +65,15 @@ class FixApiTest extends ApiTest {
     }
 
     @Test
-    void editedFixNeedsApprovalAgain() {
+    void changeToAnApprovedFixIsANewDraftAndTheChatKeepsTheOldOne() {
         var f = fix("Tyre rotation missing", "");
         long id = save(f);
         approve("approver", id);
         Reply open = ask("dealer", "tyre rotation missing");
-        assertThat(call("team", HttpMethod.PUT, "/api/admin/fixes/" + id, f).status()).isEqualTo(200);
-        assertThat(ask("dealer", "tyre rotation missing").last().path("kind").asString()).isNotEqualTo("STEP");
+        assertThat(call("team", HttpMethod.PUT, "/api/admin/fixes/" + id, f).status()).isEqualTo(409);
+        long changed = save(f);
+        assertThat(ask("dealer", "tyre rotation missing").last().path("kind").asString()).isEqualTo("STEP");
+        assertThat(approve("approver", changed)).isEqualTo(200);
         assertThat(press("dealer", open, "No, still same").last().get("text").asString()).contains("This fix was changed");
     }
 
@@ -98,10 +110,62 @@ class FixApiTest extends ApiTest {
     }
 
     @Test
-    void deletedFixIsNoLongerUsed() {
+    void onlyADraftCanBeDeleted() {
         long id = save(fix("Battery swap blocked", ""));
         approve("approver", id);
-        assertThat(call("team", HttpMethod.DELETE, "/api/admin/fixes/" + id, null).status()).isEqualTo(204);
-        assertThat(ask("dealer", "battery swap blocked").last().path("kind").asString()).isNotEqualTo("STEP");
+        for (String who : List.of("team", "approver"))
+            assertThat(call(who, HttpMethod.DELETE, "/api/admin/fixes/" + id, null).status()).isEqualTo(409);
+        retire("approver", id);
+        assertThat(call("approver", HttpMethod.DELETE, "/api/admin/fixes/" + id, null).status()).isEqualTo(409);
+        assertThat(call("team", HttpMethod.DELETE, "/api/admin/fixes/" + save(fix("Battery swap blocked", "")), null).status()).isEqualTo(204);
+        assertThat(call("team", HttpMethod.DELETE, "/api/admin/fixes/999999", null).status()).isEqualTo(404);
+    }
+
+    @Test
+    void approverTakesAFixOutOfUseAndBringsItBack() {
+        long id = save(fix("Wheel balance blocked", ""));
+        assertThat(retire("approver", id)).isEqualTo(409);
+        approve("approver", id);
+        Reply open = ask("dealer", "wheel balance blocked");
+        assertThat(retire("team", id)).isEqualTo(403);
+        assertThat(retire("approver", id)).isEqualTo(200);
+        assertThat(ask("dealer", "wheel balance blocked").last().path("kind").asString()).isNotEqualTo("STEP");
+        assertThat(press("dealer", open, "No, still same").last().get("text").asString()).contains("This fix was changed");
+        assertThat(approve("approver", id)).isEqualTo(200);
+        assertThat(ask("dealer", "wheel balance blocked").last().path("kind").asString()).isEqualTo("STEP");
+    }
+
+    @Test
+    void nobodyApprovesTheirOwnWork() {
+        var f = fix("Seat cover pending", "");
+        long own = call("approver", HttpMethod.POST, "/api/admin/fixes", f).body().get("id").asLong();
+        assertThat(approve("approver", own)).isEqualTo(403);
+        assertThat(statusOf(own)).isEqualTo("DRAFT");
+        assertThat(approve("approver-b", own)).isEqualTo(200);
+        long team = save(fix("Seat belt pending", ""));
+        call("approver", HttpMethod.PUT, "/api/admin/fixes/" + team, fix("Seat belt pending", ""));
+        assertThat(approve("approver", team)).isEqualTo(403);
+        call("team", HttpMethod.PUT, "/api/admin/fixes/" + team, fix("Seat belt pending", ""));
+        assertThat(approve("approver", team)).isEqualTo(200);
+    }
+
+    @Test
+    void refusedApprovalLeavesTheFixInUseAlone() {
+        long used = save(fix("Wiper order blocked", ""));
+        approve("approver", used);
+        long own = call("approver", HttpMethod.POST, "/api/admin/fixes", fix("Wiper order blocked", "")).body().get("id").asLong();
+        assertThat(approve("approver", own)).isEqualTo(403);
+        assertThat(statusOf(used)).isEqualTo("APPROVED");
+    }
+
+    @Test
+    void approvalOfAVersionThatWasChangedMeanwhileIsRefused() {
+        long id = save(fix("Horn check missing", ""));
+        int read = versionOf(id);
+        call("team", HttpMethod.PUT, "/api/admin/fixes/" + id, fix("Horn check missing", ""));
+        assertThat(approve("approver", id, read)).isEqualTo(409);
+        assertThat(statusOf(id)).isEqualTo("DRAFT");
+        assertThat(approve("approver", id)).isEqualTo(200);
+        assertThat(approve("approver", id)).isEqualTo(409);
     }
 }

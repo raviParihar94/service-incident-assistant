@@ -61,7 +61,8 @@ export const api = {
 
   fixes: () => request('GET', '/api/admin/fixes'),
   saveFix: (id, fix) => (id ? request('PUT', `/api/admin/fixes/${id}`, fix) : request('POST', '/api/admin/fixes', fix)),
-  approveFix: (id) => request('POST', `/api/admin/fixes/${id}/approve`),
+  approveFix: ({ id, version }) => request('POST', `/api/admin/fixes/${id}/approve?version=${version}`),
+  retireFix: (id) => request('POST', `/api/admin/fixes/${id}/retire`),
   deleteFix: (id) => request('DELETE', `/api/admin/fixes/${id}`),
 
   sampleFile: async () => (await send('GET', '/api/admin/incidents/sample')).blob(),
