@@ -61,6 +61,11 @@ class LocalAiTest extends ApiTest {
     /** "cash paper" gets the same meaning as receipt. Everything else points another way. */
     static float[] vector(String text) {
         var v = new float[768];
+        if (text.contains("calendar entry")) { // near an appointment, but not sure
+            v[3] = 0.65f;
+            v[4] = 0.76f;
+            return v;
+        }
         v[text.contains("appointment") ? 3 : text.contains("receipt") && !text.contains("stock") || text.contains("cash paper") ? 0 : text.contains("search_query") ? 1 : 2] = 1;
         return v;
     }
@@ -103,6 +108,18 @@ class LocalAiTest extends ApiTest {
         Reply r = ask("dealer", "appointment slot vanished");
         assertThat(r.body().get("state").asString()).isEqualTo("ESCALATED");
         assertThat(r.body().get("messages").toString()).contains("no approved fix for this yet").contains("Type: Appointment");
+        assertThat(r.body().get("matches")).isNotEmpty().allMatch(m -> m.get("type").asString().equals("Appointment"));
+    }
+
+    @Test
+    void aTypeWithoutAFixIsOfferedWhenItIsNotSure() throws InterruptedException {
+        waitForTicketVectors();
+        Reply r = ask("dealer", "calendar entry vanished");
+        assertThat(r.body().get("state").asString()).isEqualTo("CHOOSING");
+        assertThat(r.last().get("buttons").findValuesAsString("label")).containsExactly("Appointment", "None of these");
+        r = say("dealer", r, "appointment");
+        assertThat(r.body().get("state").asString()).isEqualTo("ESCALATED");
+        assertThat(r.body().get("messages").toString()).contains("no approved fix for this yet").contains("Type: Appointment", "Problem: calendar entry vanished");
         assertThat(r.body().get("matches")).isNotEmpty().allMatch(m -> m.get("type").asString().equals("Appointment"));
     }
 

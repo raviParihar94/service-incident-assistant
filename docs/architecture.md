@@ -90,7 +90,7 @@ The order goes from cheap and certain to expensive and uncertain. An error code 
 
 I list these because they decide what comes next.
 
-1. **Problems without a fix are never offered.** Search often finds the right type, but the rules then ignore it. See the [evaluation](evaluation.md).
+1. **Most types have no approved fix.** The bot names the type, shows past incidents and writes the ticket, but it has no steps. The support team has to write them.
 2. **Names and addresses inside free text are not hidden.** This blocks the use of real tickets.
 3. **Login is a demo** with three shared accounts and no limit on wrong passwords. It should be replaced by the organisation's single sign-on.
 4. **No filter for unsafe or off-topic messages.** The bot cannot invent an answer, but it can offer an unrelated option.
