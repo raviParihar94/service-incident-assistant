@@ -22,7 +22,7 @@ The Accuracy page runs 32 fixed questions through the same code as the chat. Que
 | `TUNE` | 84% | 9 | 18 | 5 | 0 |
 | `CHECK` | **84%** | 8 | 19 | 5 | 0 |
 
-Measured on 256 incidents. The rule from part 2 lowered `CHECK` from 88% to 84%, because 3 of its 5 off-topic questions now get options. This set has few questions without a fix, so it shows the cost of that rule and hardly its benefit.
+Measured on 256 incidents. The rule from part 2 did not change `CHECK`: one more question gets the right option, but one more off-topic question gets options too. An earlier version of this page said 88%, because a ticket of a wrong type still counted as correct. Counted as now, it was 84% as well. This set has few questions without a fix, so it hardly shows the benefit of that rule.
 
 An earlier improvement to the matching gave this result with the old questions:
 
@@ -80,7 +80,8 @@ Types without a fix are now options next to problems with a fix. A ticket is wri
 | Ticket of a wrong type | 1 | 0 |
 | Off-topic questions declined, Set 2 | 8 of 10 | 8 of 10 |
 | Off-topic questions declined, `TUNE` and `CHECK` | 5 of 9 | 3 of 9 |
-| Answer relevance, `CHECK` | 85% | 71% |
+| Accuracy, `CHECK` | 84% | 84% |
+| Answer relevance, `CHECK` | 82% | 71% |
 
 **The cost.** The user sees more options, so a smaller part of each answer is about the question. One question with a fix lost its right option: "entry is missing in the system".
 
