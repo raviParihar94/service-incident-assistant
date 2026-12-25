@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -36,8 +37,8 @@ class FixController {
     }
 
     @PutMapping("/{id}")
-    Fix update(@PathVariable long id, @Valid @RequestBody FixRequest request) {
-        return service.update(id, request);
+    Fix update(@PathVariable long id, @Valid @RequestBody FixRequest request, Principal user) {
+        return service.update(id, request, user.getName());
     }
 
     @DeleteMapping("/{id}")
@@ -46,8 +47,14 @@ class FixController {
         service.delete(id);
     }
 
+    /** version: the version that the approver has read. */
     @PostMapping("/{id}/approve")
-    Fix approve(@PathVariable long id, Principal user) {
-        return service.approve(id, user.getName());
+    Fix approve(@PathVariable long id, @RequestParam int version, Principal user) {
+        return service.approve(id, version, user.getName());
+    }
+
+    @PostMapping("/{id}/retire")
+    Fix retire(@PathVariable long id) {
+        return service.retire(id);
     }
 }

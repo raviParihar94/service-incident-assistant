@@ -1,6 +1,8 @@
 package com.incidentassistant.fix;
 
+import com.incidentassistant.error.NotAllowedException;
 import com.incidentassistant.error.NotFoundException;
+import com.incidentassistant.error.OutdatedActionException;
 import com.incidentassistant.text.PersonalData;
 import com.incidentassistant.text.TextNormalizer;
 import java.util.ArrayList;
@@ -8,7 +10,10 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** A new or changed fix is always a DRAFT. The chat uses it only after approval. */
+/**
+ * A new or changed fix is a DRAFT. The chat uses it only after another person approved it. A fix that was approved once is never
+ * changed or deleted, so a mistake can be undone.
+ */
 @Service
 class FixService {
     private final FixRepository fixes;
@@ -29,19 +34,43 @@ class FixService {
     }
 
     @Transactional
-    Fix update(long id, FixRequest request) {
-        return fixes.update(id, draft(request)).orElseThrow(NotFoundException::new);
+    Fix update(long id, FixRequest request, String user) {
+        lockedDraft(id);
+        return fixes.update(id, draft(request), user);
     }
 
     @Transactional
-    Fix approve(long id, String user) {
+    Fix approve(long id, int version, String user) {
+        Fix fix = locked(id);
+        if (fix.status() == FixStatus.APPROVED || fix.version() != version)
+            throw new OutdatedActionException("This fix was changed. Read it again before you approve it.");
+        if (fix.isWorkOf(user)) throw new NotAllowedException("You wrote or changed this fix, so another approver has to approve it.");
         fixes.retireOlder(id);
-        if (!fixes.approve(id, user)) throw new NotFoundException();
+        fixes.approve(id, user);
         return fixes.find(id).orElseThrow();
     }
 
+    /** One approver is enough here, because a wrong fix has to be stopped quickly. */
+    @Transactional
+    Fix retire(long id) {
+        if (locked(id).status() != FixStatus.APPROVED) throw new OutdatedActionException("This fix is not in use.");
+        fixes.retire(id);
+        return fixes.find(id).orElseThrow();
+    }
+
+    @Transactional
     void delete(long id) {
-        if (!fixes.delete(id)) throw new NotFoundException();
+        lockedDraft(id);
+        fixes.delete(id);
+    }
+
+    private void lockedDraft(long id) {
+        if (locked(id).status() != FixStatus.DRAFT)
+            throw new OutdatedActionException("Only a draft can be changed or deleted. Make a new draft to change this fix.");
+    }
+
+    private Fix locked(long id) {
+        return fixes.findAndLock(id).orElseThrow(NotFoundException::new);
     }
 
     private FixDraft draft(FixRequest request) {

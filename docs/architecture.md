@@ -81,7 +81,7 @@ The order goes from cheap and certain to expensive and uncertain. An error code 
 
 ## Security
 
-- Three roles. Only an approver can publish a fix or add incidents. The server checks this, not only the screen.
+- Three roles. Only an approver can publish a fix or add incidents. Nobody can approve a fix that they worked on, and an approval counts only for the version that was read. A fix that was in use is never deleted. The server checks this, not only the screen.
 - Phone numbers, emails, tax IDs, vehicle numbers and VINs are replaced before text is stored.
 - Excel columns that the app does not know, such as a customer name, are named in the report but never read into the database.
 - The language model has no tools and no access to data. At present only the embedding model is used.

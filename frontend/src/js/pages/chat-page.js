@@ -72,7 +72,7 @@ export function chatPage({ api, viewer, screen, onDraft, onReview }) {
   async function loadBoard() {
     if (isDealer) return;
     const [incidents, fixes] = await Promise.all([api.topIncidents(), api.fixes()]).catch(() => [[], []]);
-    board.replaceChildren(...topBoard({ incidents, fixes, role: viewer.role, period, onDraft, onReview }));
+    board.replaceChildren(...topBoard({ incidents, fixes, viewer, period, onDraft, onReview }));
   }
 
   return {
