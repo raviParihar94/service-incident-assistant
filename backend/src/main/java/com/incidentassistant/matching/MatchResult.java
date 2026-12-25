@@ -12,7 +12,7 @@ public sealed interface MatchResult {
     record Clear(String problem) implements MatchResult {}
 
     /** Not sure: the user chooses from these, closest first. */
-    record Choices(List<String> problems) implements MatchResult {}
+    record Choices(List<Choice> options) implements MatchResult {}
 
     /** The type is known, but it has no approved fix. */
     record NoFix(long categoryId, String type) implements MatchResult {}

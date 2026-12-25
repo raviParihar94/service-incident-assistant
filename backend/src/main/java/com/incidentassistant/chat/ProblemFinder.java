@@ -4,6 +4,7 @@ import com.incidentassistant.fix.Fix;
 import com.incidentassistant.fix.FixRepository;
 import com.incidentassistant.incident.IncidentRepository;
 import com.incidentassistant.incident.Past;
+import com.incidentassistant.matching.Choice;
 import com.incidentassistant.matching.MatchResult;
 import com.incidentassistant.matching.ProblemMatcher;
 import com.incidentassistant.text.TextNormalizer;
@@ -54,9 +55,9 @@ class ProblemFinder {
                 choose(c, problem);
                 c.confidence = agrees(c) ? "HIGH" : "MEDIUM";
             }
-            case MatchResult.Choices(List<String> problems) -> {
+            case MatchResult.Choices(List<Choice> options) -> {
                 c.misses = 0;
-                askProblem(c, problems);
+                askProblem(c, options);
             }
             case MatchResult.NoFix(long categoryId, String type) -> noFix(c, categoryId, type);
             case MatchResult.Unknown() -> notUnderstood(c, earlier);
@@ -75,6 +76,11 @@ class ProblemFinder {
         known.ifPresentOrElse(fix -> guide.begin(c, fix), () -> askScreen(c, found));
     }
 
+    /** The user selected a type of incident that has no fix yet. */
+    void chooseType(Conversation c, long categoryId) {
+        noFix(c, categoryId, incidents.typeName(categoryId));
+    }
+
     void chooseScreen(Conversation c, String fixId) {
         List<Fix> found = fixes.approvedFor(c.problem, c.internal());
         boolean unsure = fixId.equals(NOT_SURE);
@@ -88,10 +94,11 @@ class ProblemFinder {
         guide.begin(c, fix.get());
     }
 
-    private void askProblem(Conversation c, List<String> problems) {
+    private void askProblem(Conversation c, List<Choice> options) {
         c.state = State.CHOOSING;
         c.confidence = "LOW";
-        List<Button> buttons = new ArrayList<>(problems.stream().map(p -> new Button(p, "pick:" + p)).toList());
+        List<Button> buttons = new ArrayList<>(options.stream()
+            .map(o -> new Button(o.label(), o.hasFix() ? "pick:" + o.label() : "type:" + o.typeWithoutFix())).toList());
         buttons.add(new Button("None of these", "none"));
         say(c, Message.bot("I want to be sure. Which one is closest to your problem?", buttons));
     }

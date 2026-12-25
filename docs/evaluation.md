@@ -12,17 +12,17 @@ The Accuracy page runs 32 fixed questions through the same code as the chat. Que
 
 | Outcome | Meaning |
 |---|---|
-| Correct | The right problem was found, or the bot said there is no fix when there is none |
-| Offered | The right problem was one of the options shown |
-| Missed | The right problem was not found |
+| Correct | The right problem was found. Without a fix: the right type was named, or the bot said that it did not understand |
+| Offered | The right problem or type was one of the options shown |
+| Missed | The right problem was not found, or only unrelated options were shown |
 | Wrong | Steps for another problem were shown. This must stay at zero |
 
 | Group | Accuracy now | Correct | Offered | Missed | Wrong |
 |---|---|---|---|---|---|
-| `TUNE` | 88% | 10 | 18 | 4 | 0 |
-| `CHECK` | **88%** | 10 | 18 | 4 | 0 |
+| `TUNE` | 84% | 9 | 18 | 5 | 0 |
+| `CHECK` | **84%** | 8 | 19 | 5 | 0 |
 
-All 8 missed questions have no fix, and the bot offers unrelated options for them.
+Measured on 256 incidents. The rule from part 2 lowered `CHECK` from 88% to 84%, because 3 of its 5 off-topic questions now get options. This set has few questions without a fix, so it shows the cost of that rule and hardly its benefit.
 
 An earlier improvement to the matching gave this result with the old questions:
 
@@ -64,9 +64,27 @@ One more limit, the lowest score at which options are shown, was compared on Set
 
 ### What this means
 
-The search is not the problem. The right type is in the top 3 for all 65 questions, yet the app is useful for only 17 of the 30 in Set 2. The rule after the search throws the result away, because it only offers problems that already have a fix.
+The search was not the problem. The right type is in the top 3 for all 65 questions, yet the app was useful for only 17 of the 30 in Set 2. The rule after the search threw the result away, because it only offered problems that already have a fix.
 
 I had expected to need a better model. The cheapest change, a new decision rule, has the largest effect. This was also the result with the old questions.
+
+### The rule in the app
+
+Types without a fix are now options next to problems with a fix. A ticket is written without asking only if one type is clearly ahead. The limits were chosen on Set 1 and `TUNE`. Old and new app, same questions, same copy of the data:
+
+| | Before | After |
+|---|---|---|
+| Useful, Set 1 (used for the limits) | 21 of 35 | 34 of 35 |
+| Useful, Set 2 | 17 of 30 | **30 of 30** |
+| Wrong fix started, all sets and near misses | 0 | 0 |
+| Ticket of a wrong type | 1 | 0 |
+| Off-topic questions declined, Set 2 | 8 of 10 | 8 of 10 |
+| Off-topic questions declined, `TUNE` and `CHECK` | 5 of 9 | 3 of 9 |
+| Answer relevance, `CHECK` | 85% | 71% |
+
+**The cost.** The user sees more options, so a smaller part of each answer is about the question. One question with a fix lost its right option: "entry is missing in the system".
+
+After the first measurement I added one rule: the best problem with a fix keeps a place among the options. It was chosen on `TUNE`, but I had already seen the results of Set 2 and `CHECK`. It did not change them.
 
 ## 3. Questions that only share words with a known problem
 
@@ -92,12 +110,12 @@ One accuracy number does not say what to work on. The RAG triad splits it into t
 
 | Measure | Question | Before, old questions | After, old questions | Now |
 |---|---|---|---|---|
-| Context relevance | Do the 5 closest incidents have the right type? | 78% | 93% | **93%** |
+| Context relevance | Do the 5 closest incidents have the right type? | 78% | 93% | **83%** |
 | Groundedness | Is every step word for word in the approved fix? | not measured | counted in real chats | counted in real chats, 100% expected |
-| Answer relevance | How much of what the bot shows is about the question? | 60% | 81% | **84%** |
-| Accuracy | Right problem found or offered | 84% | 84% | **88%** |
+| Answer relevance | How much of what the bot shows is about the question? | 60% | 81% | **71%** |
+| Accuracy | Right problem found or offered | 84% | 84% | **84%** |
 
-Measured on the 32 `CHECK` questions with the local AI on. Context relevance covers the 24 that have a fix. No near miss from part 3 starts a wrong fix.
+Measured on the 32 `CHECK` questions with the local AI on. The last column uses 256 incidents instead of the 106 of the demo data, which explains the lower context relevance: it was 83% before the rule from part 2 as well. Context relevance covers the 24 that have a fix. No near miss from part 3 starts a wrong fix.
 
 **What changed**
 
@@ -133,7 +151,7 @@ The third and fourth rows are the honest ones, because I had seen the results of
 
 ## 7. Next steps
 
-1. Build the new decision rule from part 2. Release it only if no question starts a wrong fix, including the near misses in part 3.
+1. Decline more off-topic questions, for example with the language model from [decision 5](decisions/0005-llm-as-a-gate.md).
 2. Add fixed safety rules, tested with broken English.
 3. Write harder questions, because the current ones no longer separate the best methods.
 4. Repeat everything with real questions, labelled by two people, after written permission.

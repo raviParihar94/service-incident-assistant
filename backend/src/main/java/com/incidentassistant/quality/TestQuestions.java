@@ -25,6 +25,10 @@ class TestQuestions {
     private static TestQuestion parse(String line) {
         String[] parts = line.split("\\|", 3);
         String expected = parts[1].strip();
-        return new TestQuestion(QuestionSet.valueOf(parts[0].strip()), expected.equals(NO_FIX) ? null : expected, parts[2].strip());
+        QuestionSet set = QuestionSet.valueOf(parts[0].strip());
+        String text = parts[2].strip();
+        if (!expected.startsWith(NO_FIX)) return new TestQuestion(set, expected, null, text);
+        String type = expected.substring(NO_FIX.length()).replaceFirst("^:", "").strip();
+        return new TestQuestion(set, null, type.isEmpty() ? null : type, text);
     }
 }

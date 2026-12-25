@@ -29,7 +29,7 @@ A chat assistant that helps vehicle service centre staff fix common software pro
 
 ## Two results worth knowing
 
-1. **Search was not the weak part.** The right type is in the top 3 for all 65 test questions, but strict rules after the search hide it from users. Changing only the rule raised useful answers from 17 to 30 of 30 in an experiment.
+1. **Search was not the weak part.** The right type is in the top 3 for all 65 test questions, but strict rules after the search hid it from users. Changing only the rules raised useful answers from 17 to 30 of 30.
 2. **A language model was not better at choosing the problem.** It was better at noticing questions that do not belong here.
 
 These come from small, made-up test sets. The [evaluation](docs/evaluation.md) explains the limits.

@@ -163,6 +163,7 @@ class ChatService {
         String value = action.substring(action.indexOf(':') + 1);
         switch (action.split(":", 2)[0]) {
             case "pick" -> finder.choose(c, value);
+            case "type" -> finder.chooseType(c, Long.parseLong(value));
             case "scr" -> finder.chooseScreen(c, value);
             case "opt" -> guide.answer(c, label, Integer.parseInt(value));
             case "more" -> guide.explain(c);

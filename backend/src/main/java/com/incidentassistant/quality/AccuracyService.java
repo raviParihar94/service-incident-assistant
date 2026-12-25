@@ -4,6 +4,7 @@ import com.incidentassistant.ai.MeaningEncoder;
 import com.incidentassistant.fix.Fix;
 import com.incidentassistant.fix.FixRepository;
 import com.incidentassistant.incident.SimilarIncident;
+import com.incidentassistant.matching.Choice;
 import com.incidentassistant.matching.MatchResult;
 import com.incidentassistant.matching.ProblemMatcher;
 import com.incidentassistant.matching.SimilarIncidents;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 @Service
 class AccuracyService {
     private static final int CLOSEST = 5;
+    private static final String NO_FIX = "No fix: ";
 
     private final TestQuestions questions;
     private final ProblemMatcher matcher;
@@ -49,7 +51,7 @@ class AccuracyService {
 
     private JudgedAnswer judge(TestQuestion question) {
         MatchResult result = matcher.match(question.text(), false);
-        return new JudgedAnswer(question.text(), question.expected(), answered(result), AnswerJudge.judge(question, result),
+        return new JudgedAnswer(question.text(), question.hasFix() || question.type() == null ? question.expected() : NO_FIX + question.type(), answered(result), AnswerJudge.judge(question, result),
             relevance(question), AnswerJudge.relevance(question, result));
     }
 
@@ -57,8 +59,8 @@ class AccuracyService {
         return switch (result) {
             case MatchResult.ErrorCode(Fix fix) -> List.of(fix.problem());
             case MatchResult.Clear(String problem) -> List.of(problem);
-            case MatchResult.Choices(List<String> problems) -> problems;
-            case MatchResult.NoFix(long _, String type) -> List.of("No fix: " + type);
+            case MatchResult.Choices(List<Choice> options) -> options.stream().map(o -> o.hasFix() ? o.label() : NO_FIX + o.label()).toList();
+            case MatchResult.NoFix(long _, String type) -> List.of(NO_FIX + type);
             case MatchResult.Unknown() -> List.of();
         };
     }

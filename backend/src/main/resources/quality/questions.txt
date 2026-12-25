@@ -1,7 +1,7 @@
 # Made-up questions that measure accuracy. Format: SET | right problem | question
 # TUNE: may be used to improve the search.
 # CHECK: only for measuring. Changing the search to suit these makes the result worthless.
-# NONE: has no approved fix, so the bot must not give steps.
+# NONE: type: no approved fix for this type of incident, so the bot must not give steps. NONE alone: not about the service software.
 # The questions are in broken English on purpose: users write that way and the bot has to understand them.
 TUNE | IRN not generated | irn is not coming in customer bill
 TUNE | IRN not generated | e invoice number not create
@@ -29,12 +29,12 @@ TUNE | Record not found | i am not getting record
 TUNE | Record not found | no data is showing when i search
 TUNE | NONE | what is the weather today
 TUNE | NONE | please approve my leave
-TUNE | NONE | warranty claim is rejected
-TUNE | NONE | customer wants discount on service
-TUNE | NONE | appointment not visible in calendar
+TUNE | NONE: Warranty | warranty claim is rejected
+TUNE | NONE: Discount | customer wants discount on service
+TUNE | NONE: Appointment | appointment not visible in calendar
 TUNE | NONE | laptop screen is broken
 TUNE | NONE | good morning sir
-TUNE | NONE | gate pass not created for vehicle
+TUNE | NONE: Gate pass | gate pass not created for vehicle
 CHECK | IRN not generated | irn no is not showing after making bill
 CHECK | IRN not generated | e-invoice failed for this customer
 CHECK | IRN not generated | irn did not generated
@@ -61,9 +61,9 @@ CHECK | Record not found | record not visible to me
 CHECK | Record not found | old details are not available on search
 CHECK | NONE | how to cook rice
 CHECK | NONE | salary not credited this month
-CHECK | NONE | insurance claim amount is less
-CHECK | NONE | price of part is wrong in quotation
-CHECK | NONE | reminder sms not sent to customer
+CHECK | NONE: Insurance claim | insurance claim amount is less
+CHECK | NONE: Estimate | price of part is wrong in quotation
+CHECK | NONE: Service reminder | reminder sms not sent to customer
 CHECK | NONE | internet is very slow in office
 CHECK | NONE | thank you very much
 CHECK | NONE | demo car booking not saved

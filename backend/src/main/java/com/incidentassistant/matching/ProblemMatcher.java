@@ -4,11 +4,9 @@ import com.incidentassistant.fix.Fix;
 import com.incidentassistant.fix.FixRepository;
 import com.incidentassistant.matching.Meanings.TypeCandidate;
 import com.incidentassistant.text.TextNormalizer;
-import java.util.LinkedHashSet;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.stereotype.Component;
 
@@ -22,12 +20,16 @@ public class ProblemMatcher {
     private static final double SOME_WORDS = 0.12;
     /** With AI on and no match by meaning, words must be at least this similar. */
     private static final double MANY_WORDS = 0.25;
-    // The three limits below are for nomic-embed-text. Measure again after changing the model.
+    // The limits below are for nomic-embed-text. Measure again after changing the model.
     private static final double SAME_MEANING = 0.55;
     private static final double SAME_TYPE = 0.7;
-    private static final double TYPE_GAP = 0.08;
+    private static final double TYPE_GAP = 0.06;
+    /** From here on a type without a fix is offered. Most off-topic questions on the TUNE list are near or below this. */
+    private static final double KNOWN_TYPE = 0.58;
     /** An option this much further away in meaning than the best one is noise. The right one was never lost on the TUNE questions. */
     private static final double OPTION_GAP = 0.08;
+    /** A problem with a fix helps the user more than a type without one, so the best one may be a little further away. */
+    private static final double FIX_GAP = 0.1;
     private static final int MAX_CHOICES = 3;
 
     private final FixRepository fixes;
@@ -55,12 +57,10 @@ public class ProblemMatcher {
         Optional<TypeCandidate> noFix = meaning.flatMap(ProblemMatcher::typeWithoutFix);
         if (noFix.isPresent()) return new MatchResult.NoFix(noFix.get().categoryId(), noFix.get().type());
 
-        List<Candidate> byMeaning = meaning.map(Meanings::problems).orElse(List.of()).stream()
-            .filter(c -> c.score() >= SAME_MEANING).toList();
         boolean wordsHelp = best(byWords) >= (meaning.isPresent() ? MANY_WORDS : SOME_WORDS);
-        if (!wordsHelp && byMeaning.isEmpty()) return new MatchResult.Unknown();
-        List<String> options = closest(byMeaning, byWords, wordsHelp);
-        return new MatchResult.Choices(meaning.map(m -> withoutNoise(options, m.problems())).orElse(options));
+        List<Choice> options = meaning.map(m -> options(m, wordsHelp ? byWords.getFirst().problem() : null))
+            .orElseGet(() -> wordsHelp ? byWords.stream().limit(MAX_CHOICES).map(c -> Choice.problem(c.problem())).toList() : List.of());
+        return options.isEmpty() ? new MatchResult.Unknown() : new MatchResult.Choices(options);
     }
 
     /** Tells whether the user typed a new problem in the middle of a conversation. running: the problem that does not count as new, or null. */
@@ -83,33 +83,43 @@ public class ProblemMatcher {
         return best(ranked) >= CLEAR && best(ranked) - second >= CLEAR_GAP;
     }
 
-    /** Past tickets match well, their type has no fix, and no problem with a fix is nearly as close. */
-    private static Optional<TypeCandidate> typeWithoutFix(Meanings meaning) {
-        return meaning.noFixTypes().stream().findFirst()
-            .filter(t -> t.score() >= SAME_TYPE && t.score() - best(meaning.problems()) >= TYPE_GAP);
+    /** A ticket of this type can be written without asking: past tickets match well and no other type or problem is nearly as close. */
+    static Optional<TypeCandidate> typeWithoutFix(Meanings meaning) {
+        List<TypeCandidate> types = meaning.noFixTypes();
+        double next = Math.max(best(meaning.problems()), types.size() < 2 ? 0 : types.get(1).score());
+        return types.stream().findFirst().filter(t -> t.score() >= SAME_TYPE && t.score() - next >= TYPE_GAP);
     }
 
     private static double best(List<Candidate> ranked) {
         return ranked.isEmpty() ? 0 : ranked.getFirst().score();
     }
 
-    /** Unrelated options make a user doubt the right one, so only those close to the best meaning stay. */
-    static List<String> withoutNoise(List<String> options, List<Candidate> byMeaning) {
-        Set<String> near = byMeaning.stream().filter(c -> c.score() >= best(byMeaning) - OPTION_GAP).map(Candidate::problem).collect(Collectors.toSet());
-        List<String> kept = options.stream().filter(near::contains).toList();
-        return kept.isEmpty() ? options : kept;
+    /**
+     * The closest by meaning, then the best by words, then the rest. Unrelated options make a user doubt the right one, so only
+     * those close to the best meaning stay. byWords: may be null.
+     */
+    static List<Choice> options(Meanings meaning, String byWords) {
+        record Scored(Choice choice, double score) {}
+        List<Scored> all = Stream.concat(
+                meaning.problems().stream().map(c -> new Scored(Choice.problem(c.problem()), c.score())),
+                meaning.noFixTypes().stream().map(t -> new Scored(Choice.type(t.categoryId(), t.type()), t.score())))
+            .sorted(Comparator.comparingDouble(Scored::score).reversed()).toList();
+        double enough = all.isEmpty() ? 0 : all.getFirst().score() - OPTION_GAP;
+        List<Choice> close = all.stream().filter(o -> o.score() >= enough && o.score() >= (o.choice().hasFix() ? SAME_MEANING : KNOWN_TYPE))
+            .map(Scored::choice).toList();
+        Optional<Choice> words = Optional.ofNullable(byWords).map(Choice::problem);
+        if (close.isEmpty()) return words.stream().toList();
+        Stream<Choice> wordsIfClose = words.filter(w -> all.stream().anyMatch(o -> o.choice().equals(w) && o.score() >= enough)).stream();
+        List<Choice> ordered = Stream.of(close.stream().limit(1), wordsIfClose, close.stream()).flatMap(x -> x).distinct().toList();
+        Optional<Choice> bestFix = all.stream().filter(o -> o.choice().hasFix()).findFirst()
+            .filter(o -> o.score() >= SAME_MEANING && o.score() >= all.getFirst().score() - FIX_GAP).map(Scored::choice);
+        return withBestFix(ordered, bestFix);
     }
 
-    /** Best by meaning, then best by words, then the rest. The AI only offers options and the user decides. */
-    private static List<String> closest(List<Candidate> byMeaning, List<Candidate> byWords, boolean wordsHelp) {
-        Set<String> names = new LinkedHashSet<>();
-        if (byMeaning.isEmpty()) {
-            byWords.forEach(c -> names.add(c.problem()));
-        } else {
-            names.add(byMeaning.getFirst().problem());
-            if (wordsHelp) names.add(byWords.getFirst().problem());
-            byMeaning.forEach(c -> names.add(c.problem()));
-        }
-        return names.stream().limit(MAX_CHOICES).toList();
+    /** Gives the last place to the best problem with a fix if no other option has one. */
+    private static List<Choice> withBestFix(List<Choice> ordered, Optional<Choice> bestFix) {
+        List<Choice> first = ordered.stream().limit(MAX_CHOICES).toList();
+        if (bestFix.isEmpty() || first.stream().anyMatch(Choice::hasFix)) return first;
+        return Stream.concat(first.stream().limit(MAX_CHOICES - 1), bestFix.stream()).toList();
     }
 }
