@@ -63,9 +63,10 @@ public class ProblemMatcher {
         return new MatchResult.Choices(meaning.map(m -> withoutNoise(options, m.problems())).orElse(options));
     }
 
-    /** Tells whether the user typed a new problem in the middle of a conversation. */
-    public boolean looksLikeProblem(String text, boolean internal, double atLeast) {
-        return best(words.rank(normalizer.normalize(text), internal)) >= atLeast
+    /** Tells whether the user typed a new problem in the middle of a conversation. running: the problem that does not count as new, or null. */
+    public boolean looksLikeNewProblem(String text, String running, boolean internal, double atLeast) {
+        List<Candidate> ranked = words.rank(normalizer.normalize(text), internal);
+        return best(ranked) >= atLeast && !ranked.getFirst().problem().equals(running)
             || fixes.approvedByErrorCode(text, internal).isPresent();
     }
 

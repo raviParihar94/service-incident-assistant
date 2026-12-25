@@ -63,6 +63,17 @@ On macOS or Linux use `cp .env.example .env` and `./backend/mvnw`.
 
 A link such as `http://127.0.0.1:8080/?screen=BIL-01` opens the chat for one screen, so it does not ask which screen the user is on. The codes are in the `screens` table.
 
+### Typing instead of pressing a button
+
+| The user types | The bot |
+|---|---|
+| "now coming properly" | Closes the chat as solved |
+| "still same problem", "yes same problem" | Goes on to the next step or writes the ticket |
+| "previous step" | Shows the step before and forgets its answer |
+| "i want talk support person" | Writes the ticket for the support team |
+| Another problem | Starts it. If it has no approved fix, asks first |
+| Anything that is not clear, such as "done" | Asks again |
+
 ### Import past incidents from Excel
 
 1. Sign in as `team` or `approver` and open **Upload Excel**.
