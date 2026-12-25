@@ -85,11 +85,13 @@ class ConversationRepository {
         jdbc.sql("insert into feedback(conversation_id, is_correct) values (:id, :useful)").param("id", id).param("useful", useful).update();
     }
 
+    /** Without the chats in which nothing was understood yet. */
     List<RecentQuestion> recent(String user) {
         return jdbc.sql("""
                 select id, problem_text from (
                   select distinct on (lower(problem_text)) id, problem_text, created_at from conversations
-                  where user_ref = :user and problem is not null order by lower(problem_text), created_at desc) latest
+                  where user_ref = :user and problem_text is not null and (problem is not null or state <> 'NEW')
+                  order by lower(problem_text), created_at desc) latest
                 order by created_at desc limit 5""")
             .param("user", user).query((rs, i) -> new RecentQuestion(rs.getObject(1, UUID.class), rs.getString(2))).list();
     }
