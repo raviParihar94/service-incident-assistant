@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatPeriod, plural, shortList } from '../src/js/lib/format.js';
+import { formatDays, formatPeriod, plural, shortList } from '../src/js/lib/format.js';
 
 test('one month is written once, two months with "to"', () => {
   assert.equal(formatPeriod('2026-11-02', '2026-11-27'), 'Nov 2026');
   assert.equal(formatPeriod('2026-10-02', '2026-11-27'), 'Oct 2026 to Nov 2026');
+});
+
+test('a range of days, and a single day', () => {
+  assert.equal(formatDays('2026-11-02', '2026-12-01'), '2 Nov to 1 Dec');
+  assert.equal(formatDays('2026-12-01', '2026-12-01'), '1 Dec');
 });
 
 test('only one is singular', () => {

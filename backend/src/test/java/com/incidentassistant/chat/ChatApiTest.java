@@ -196,6 +196,29 @@ class ChatApiTest extends ApiTest {
         for (int i = 1; i < 15; i++) assertThat(top.get(i).get("count").asInt()).isLessThanOrEqualTo(top.get(i - 1).get("count").asInt());
     }
 
+    /** The demo data ends on 27 November. The list covers the 30 days that end with the newest ticket. */
+    @Test
+    void aNewMonthDoesNotEmptyTheTop15() {
+        String add = "insert into tickets(ticket_no, category_id, title, clean_text, status, created_at, source) select 'TOP-' || ?, id, 'Top test', 'top test', 'Closed', ?::date, 'SYNTHETIC' from categories where name = 'Reports'";
+        int before = countOf("Reports");
+        jdbc.sql(add).params(1, "2026-12-01").update();
+        jdbc.sql(add).params(2, "2026-11-02").update();
+        jdbc.sql(add).params(3, "2026-11-01").update();
+        try {
+            assertThat(call("team", HttpMethod.GET, "/api/admin/top-incidents", null).body()).hasSize(15);
+            assertThat(countOf("Reports")).isEqualTo(before + 2);
+            assertThat(call("team", HttpMethod.GET, "/api/stats", null).body().get("topFrom").asString()).isEqualTo("2026-11-02");
+        } finally {
+            jdbc.sql("delete from tickets where ticket_no like 'TOP-%'").update();
+        }
+    }
+
+    private int countOf(String type) {
+        for (var top : call("team", HttpMethod.GET, "/api/admin/top-incidents", null).body())
+            if (top.get("type").asString().equals(type)) return top.get("count").asInt();
+        return 0;
+    }
+
     @Test
     void userSees15IncidentsOfTheSameTypeClosestFirst() {
         var m = ask("dealer", "irn not generated").body().get("matches");

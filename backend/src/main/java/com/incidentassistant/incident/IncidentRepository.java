@@ -14,6 +14,8 @@ import org.springframework.stereotype.Repository;
 /** Searches and counts past tickets. */
 @Repository
 public class IncidentRepository {
+    /** Counted back from the newest ticket and not from today, because files are uploaded only now and then. */
+    private static final int TOP_DAYS = 30;
     private static final String CLOSED = " status in ('Resolved','Closed') ";
     private static final Comparator<PastItem> MOST_USED_FIRST =
         Comparator.comparingInt((PastItem item) -> item.ticketNos().size()).reversed();
@@ -84,17 +86,17 @@ public class IncidentRepository {
             .param("question", question).param("category", categoryId).query(Integer.class).single();
     }
 
-    /** The 15 most frequent incidents of the latest month. Each type appears once. */
+    /** The 15 most frequent incidents of the last days in the data. Each type appears once. */
     List<TopIncident> top() {
         return jdbc.sql("""
-                with recent as (select * from tickets where created_at >= (select date_trunc('month', max(created_at)) from tickets))
+                with recent as (select * from tickets where created_at > (select max(created_at) - :days from tickets))
                 select c.name as type, count(*) as n, max(r.created_at)::text as last_seen,
                   array(select trim(x.resolution_notes) from recent x where x.category_id = c.id and x.resolution_notes is not null
                     group by 1 order by count(*) desc, 1) as solutions,
                   mode() within group (order by r.title) as title,
                   (select min(f.problem) from fixes f where f.category_id = c.id and f.status = 'APPROVED') as problem
                 from recent r join categories c on c.id = r.category_id
-                group by c.id, c.name order by n desc, last_seen desc, type limit 15""")
+                group by c.id, c.name order by n desc, last_seen desc, type limit 15""").param("days", TOP_DAYS)
             .query((rs, i) -> {
                 String problem = rs.getString("problem");
                 String solution = Arrays.stream((String[]) rs.getArray("solutions").getArray()).filter(SolutionNote::saysHow).findFirst().orElse(null);
@@ -104,8 +106,10 @@ public class IncidentRepository {
     }
 
     Stats stats() {
-        return jdbc.sql("select count(*), count(distinct category_id), min(created_at)::text, max(created_at)::text from tickets")
-            .query((rs, i) -> new Stats(rs.getInt(1), rs.getInt(2), rs.getString(3), rs.getString(4))).single();
+        return jdbc.sql("""
+                select count(*), count(distinct category_id), min(created_at)::text, max(created_at)::text,
+                  greatest(min(created_at), max(created_at) - :days + 1)::text from tickets""").param("days", TOP_DAYS)
+            .query((rs, i) -> new Stats(rs.getInt(1), rs.getInt(2), rs.getString(3), rs.getString(4), rs.getString(5))).single();
     }
 
     /** The most asked problems of the last 30 days, by their clean names. */
