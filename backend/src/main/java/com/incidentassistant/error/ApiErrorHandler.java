@@ -21,7 +21,8 @@ class ApiErrorHandler {
 
     @ExceptionHandler
     ProblemDetail tooBig(MaxUploadSizeExceededException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.CONTENT_TOO_LARGE, "The file is too big. The limit is 5 MB.");
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONTENT_TOO_LARGE, "The file is too big. The limit is 5 MB.");
     }
 
     @ExceptionHandler

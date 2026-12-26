@@ -31,10 +31,10 @@ export function triadSummary(report, live) {
   const parts = triad(report, live);
   const weak = weakest(parts);
   return [
-    el('dl', { class: 'triad' }, parts.map(({ name, question, percent }) => el('div', { class: 'triad__part' },
+    el('dl', { class: 'triad' }, parts.map(({ name, question, percent: value }) => el('div', { class: 'triad__part' },
       el('dt', {}, name),
-      el('dd', { class: 'triad__value' }, percent === null ? 'Not measured yet' : `${percent}%`),
-      percent !== null && el('dd', {}, bar(percent)),
+      el('dd', { class: 'triad__value' }, value === null ? 'Not measured yet' : `${value}%`),
+      value !== null && el('dd', {}, bar(value)),
       el('dd', { class: 'note' }, question)))),
     note(weak ? `Weakest part: ${weak.name}. ${weak.advice}` : 'No weak part was found in this check.'),
     note('Groundedness is counted in real chats of the last 30 days. The other two use the test questions.'),

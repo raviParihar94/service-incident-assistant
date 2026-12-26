@@ -42,7 +42,9 @@ class OllamaClient {
             return Optional.ofNullable(call.get());
         } catch (RuntimeException e) {
             pausedUntil = Instant.now().plus(settings.retryAfter());
-            LOG.warn("Local AI not available, chat continues without it: {}", e.getClass().getSimpleName());
+            LOG.warn(
+                    "Local AI not available, chat continues without it: {}",
+                    e.getClass().getSimpleName());
             return Optional.empty();
         }
     }
@@ -51,6 +53,9 @@ class OllamaClient {
         var http = new SimpleClientHttpRequestFactory();
         http.setConnectTimeout(Duration.ofSeconds(1));
         http.setReadTimeout(wait);
-        return OllamaApi.builder().baseUrl(url).restClientBuilder(RestClient.builder().requestFactory(http)).build();
+        return OllamaApi.builder()
+                .baseUrl(url)
+                .restClientBuilder(RestClient.builder().requestFactory(http))
+                .build();
     }
 }

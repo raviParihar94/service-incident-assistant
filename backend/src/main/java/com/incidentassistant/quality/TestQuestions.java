@@ -15,8 +15,13 @@ class TestQuestions {
 
     List<TestQuestion> of(QuestionSet set) {
         try {
-            return new ClassPathResource(FILE).getContentAsString(StandardCharsets.UTF_8).lines()
-                .filter(line -> !line.isBlank() && !line.startsWith("#")).map(TestQuestions::parse).filter(q -> q.set() == set).toList();
+            return new ClassPathResource(FILE)
+                    .getContentAsString(StandardCharsets.UTF_8)
+                    .lines()
+                    .filter(line -> !line.isBlank() && !line.startsWith("#"))
+                    .map(TestQuestions::parse)
+                    .filter(q -> q.set() == set)
+                    .toList();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

@@ -42,7 +42,9 @@ class UploadController {
 
     @GetMapping("/sample")
     ResponseEntity<byte[]> sample() throws IOException {
-        return ResponseEntity.ok().header(HttpHeaders.CONTENT_TYPE, XLSX)
-            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"incidents-sample.xlsx\"").body(sample.create());
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_TYPE, XLSX)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"incidents-sample.xlsx\"")
+                .body(sample.create());
     }
 }

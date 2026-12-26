@@ -8,7 +8,10 @@ import java.util.regex.Pattern;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
-/** Replaces different words for the same thing, such as "bill" and "invoice". The words come from the glossary table. */
+/**
+ * Replaces different words for the same thing, such as "bill" and "invoice". The words come from the glossary
+ * table.
+ */
 @Component
 public class TextNormalizer {
     private static final Pattern WORD = Pattern.compile("[a-z]+");
@@ -25,12 +28,13 @@ public class TextNormalizer {
 
     static String normalize(String text, Map<String, String> glossary) {
         return WORD.matcher(text.toLowerCase(Locale.ROOT))
-            .replaceAll(m -> Matcher.quoteReplacement(glossary.getOrDefault(m.group(), m.group())));
+                .replaceAll(m -> Matcher.quoteReplacement(glossary.getOrDefault(m.group(), m.group())));
     }
 
     /** For matching whole words: " err-200 on invoice " */
     public static String flat(String text) {
-        return " " + text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9-]+", " ").strip() + " ";
+        return " "
+                + text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9-]+", " ").strip() + " ";
     }
 
     private Map<String, String> glossary() {

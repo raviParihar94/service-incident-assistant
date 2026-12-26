@@ -28,8 +28,10 @@ class StepGuide {
     }
 
     void explain(Conversation c) {
-        withCurrentStep(c, (fix, step) -> conversations.add(c.id,
-            Message.explanation(step.explanation() + "\n\n" + step.question(), optionButtons(step))));
+        withCurrentStep(
+                c,
+                (fix, step) -> conversations.add(
+                        c.id, Message.explanation(step.explanation() + "\n\n" + step.question(), optionButtons(step))));
     }
 
     void answer(Conversation c, String label, int optionIndex) {
@@ -46,12 +48,22 @@ class StepGuide {
 
     /** Shows the step before the current one again. */
     void back(Conversation c) {
-        withCurrentStep(c, (fix, step) -> fix.steps().stream().filter(s -> c.lastAnswerWasTo(s.instruction())).findFirst().ifPresentOrElse(
-            previous -> {
-                c.takeBackLastAnswer();
-                show(c, fix, previous.no());
-            },
-            () -> conversations.add(c.id, Message.bot("This is the first step. Please select one of these, or type your problem again.", optionButtons(step)))));
+        withCurrentStep(
+                c,
+                (fix, step) -> fix.steps().stream()
+                        .filter(s -> c.lastAnswerWasTo(s.instruction()))
+                        .findFirst()
+                        .ifPresentOrElse(
+                                previous -> {
+                                    c.takeBackLastAnswer();
+                                    show(c, fix, previous.no());
+                                },
+                                () -> conversations.add(
+                                        c.id,
+                                        Message.bot(
+                                                "This is the first step. Please select one of these,"
+                                                        + " or type your problem again.",
+                                                optionButtons(step)))));
     }
 
     /** Present if the current step asks whether the problem is solved, with one button for yes and one for no. */
@@ -68,7 +80,8 @@ class StepGuide {
 
     void fixChanged(Conversation c) {
         c.state = State.NEW;
-        conversations.add(c.id, Message.bot("This fix was changed by the team just now. Please type your problem again."));
+        conversations.add(
+                c.id, Message.bot("This fix was changed by the team just now. Please type your problem again."));
     }
 
     private void withCurrentStep(Conversation c, BiConsumer<Fix, Step> action) {
@@ -77,8 +90,12 @@ class StepGuide {
 
     private void solved(Conversation c) {
         c.state = State.RESOLVED;
-        conversations.add(c.id, Message.bot("Very good, the problem is solved. No ticket is needed.\nWas this help useful?",
-            new Button("Yes, useful", "rate:yes"), new Button("Not useful", "rate:no")));
+        conversations.add(
+                c.id,
+                Message.bot(
+                        "Very good, the problem is solved. No ticket is needed.\nWas this help useful?",
+                        new Button("Yes, useful", "rate:yes"),
+                        new Button("Not useful", "rate:no")));
     }
 
     private void show(Conversation c, Fix fix, int stepNo) {
@@ -87,18 +104,27 @@ class StepGuide {
         List<Button> buttons = optionButtons(step);
         if (step.explanation() != null) buttons.add(Button.EXPLAIN_MORE);
         int total = c.stepsShown - 1 + longestPath(fix, stepNo);
-        conversations.add(c.id, Message.step(new StepView(c.stepsShown, total, step.instruction(), step.question()), buttons));
+        conversations.add(
+                c.id, Message.step(new StepView(c.stepsShown, total, step.instruction(), step.question()), buttons));
     }
 
     private static List<Button> optionButtons(Step step) {
         List<Button> buttons = new ArrayList<>();
-        for (int i = 0; i < step.options().size(); i++) buttons.add(new Button(step.options().get(i).label(), "opt:" + i));
+        for (int i = 0; i < step.options().size(); i++)
+            buttons.add(new Button(step.options().get(i).label(), "opt:" + i));
         return buttons;
     }
 
     /** The largest number of steps that can still follow, counting this one. */
     private static int longestPath(Fix fix, int stepNo) {
-        return 1 + fix.step(stepNo).options().stream().map(Option::next).filter(next -> next.matches("\\d+")).mapToInt(Integer::parseInt)
-            .filter(next -> next > stepNo && next <= fix.steps().size()).map(next -> longestPath(fix, next)).max().orElse(0);
+        return 1
+                + fix.step(stepNo).options().stream()
+                        .map(Option::next)
+                        .filter(next -> next.matches("\\d+"))
+                        .mapToInt(Integer::parseInt)
+                        .filter(next -> next > stepNo && next <= fix.steps().size())
+                        .map(next -> longestPath(fix, next))
+                        .max()
+                        .orElse(0);
     }
 }

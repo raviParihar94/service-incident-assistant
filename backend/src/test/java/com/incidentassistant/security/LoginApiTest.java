@@ -11,12 +11,21 @@ import org.springframework.test.web.servlet.MvcResult;
 
 /** Every test uses its own computer address, because the app counts wrong passwords by name and address. */
 class LoginApiTest extends ApiTest {
-    private static final String IN = "302 /", WRONG = "302 /login?error", LOCKED = "429 null";
+    private static final String IN = "302 /";
+    private static final String WRONG = "302 /login?error";
+    private static final String LOCKED = "429 null";
 
     private MvcResult login(String address, String name, String password) {
         try {
-            return mvc.perform(post("/login").param("username", name).param("password", password).with(csrf())
-                .with((MockHttpServletRequest r) -> { r.setRemoteAddr(address); return r; })).andReturn();
+            return mvc.perform(post("/login")
+                            .param("username", name)
+                            .param("password", password)
+                            .with(csrf())
+                            .with((MockHttpServletRequest r) -> {
+                                r.setRemoteAddr(address);
+                                return r;
+                            }))
+                    .andReturn();
         } catch (Exception e) {
             throw new AssertionError(e);
         }
@@ -28,7 +37,8 @@ class LoginApiTest extends ApiTest {
     }
 
     private void wrong(int times, String address, String name) {
-        for (int i = 0; i < times; i++) assertThat(result(address, name, "wrong" + i)).isEqualTo(WRONG);
+        for (int i = 0; i < times; i++)
+            assertThat(result(address, name, "wrong" + i)).isEqualTo(WRONG);
     }
 
     @Test
@@ -67,6 +77,7 @@ class LoginApiTest extends ApiTest {
         wrong(5, "10.0.0.6", "nobody");
         String known = login("10.0.0.6", "dealer", "x").getResponse().getContentAsString();
         assertThat(known).contains("Too many wrong passwords. Please wait 15 minutes.");
-        assertThat(login("10.0.0.6", "nobody", "x").getResponse().getContentAsString()).isEqualTo(known);
+        assertThat(login("10.0.0.6", "nobody", "x").getResponse().getContentAsString())
+                .isEqualTo(known);
     }
 }

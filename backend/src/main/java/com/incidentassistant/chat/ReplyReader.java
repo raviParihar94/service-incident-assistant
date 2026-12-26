@@ -31,7 +31,10 @@ class ReplyReader {
         return switch (ReplyMeaning.of(text, question.goodNews())) {
             case SOLVED -> Optional.of(question.solved());
             case NOT_SOLVED -> Optional.of(question.notSolved());
-            default -> Optional.of(Button.EXPLAIN_MORE).filter(b -> buttons.contains(b) && WANTS_EXPLANATION.matcher(reply).find());
+            default ->
+                Optional.of(Button.EXPLAIN_MORE)
+                        .filter(b -> buttons.contains(b)
+                                && WANTS_EXPLANATION.matcher(reply).find());
         };
     }
 
@@ -56,8 +59,11 @@ class ReplyReader {
 
     private Optional<Button> closestLabel(String reply, List<Button> buttons) {
         record Scored(Button button, double score) {}
-        return buttons.stream().map(b -> new Scored(b, words.similarity(reply, label(b))))
-            .max(Comparator.comparingDouble(Scored::score)).filter(s -> s.score() >= SAME_LABEL).map(Scored::button);
+        return buttons.stream()
+                .map(b -> new Scored(b, words.similarity(reply, label(b))))
+                .max(Comparator.comparingDouble(Scored::score))
+                .filter(s -> s.score() >= SAME_LABEL)
+                .map(Scored::button);
     }
 
     private String label(Button button) {

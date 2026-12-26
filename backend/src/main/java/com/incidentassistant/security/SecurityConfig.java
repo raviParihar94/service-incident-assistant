@@ -32,22 +32,28 @@ class SecurityConfig {
 
     @Bean
     SecurityFilterChain security(HttpSecurity http, LoginAttempts attempts) throws Exception {
-        return http
-            .authorizeHttpRequests(a -> a
-                .requestMatchers("/api/admin/fixes/*/approve", "/api/admin/fixes/*/retire").hasRole("APPROVER")
-                .requestMatchers(HttpMethod.POST, "/api/admin/incidents").hasRole("APPROVER")
-                .requestMatchers("/api/admin/**").hasAnyRole("TEAM", "APPROVER")
-                .anyRequest().authenticated())
-            .csrf(c -> c.spa())
-            .formLogin(Customizer.withDefaults())
-            .addFilterBefore(new LoginLimitFilter(attempts), UsernamePasswordAuthenticationFilter.class)
-            .exceptionHandling(e -> e.defaultAuthenticationEntryPointFor(
-                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), PathPatternRequestMatcher.withDefaults().matcher("/api/**")))
-            .build();
+        return http.authorizeHttpRequests(
+                        a -> a.requestMatchers("/api/admin/fixes/*/approve", "/api/admin/fixes/*/retire")
+                                .hasRole("APPROVER")
+                                .requestMatchers(HttpMethod.POST, "/api/admin/incidents")
+                                .hasRole("APPROVER")
+                                .requestMatchers("/api/admin/**")
+                                .hasAnyRole("TEAM", "APPROVER")
+                                .anyRequest()
+                                .authenticated())
+                .csrf(c -> c.spa())
+                .formLogin(Customizer.withDefaults())
+                .addFilterBefore(new LoginLimitFilter(attempts), UsernamePasswordAuthenticationFilter.class)
+                .exceptionHandling(e -> e.defaultAuthenticationEntryPointFor(
+                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                        PathPatternRequestMatcher.withDefaults().matcher("/api/**")))
+                .build();
     }
 
     @Bean
-    LoginAttempts loginAttempts() { return new LoginAttempts(Clock.systemUTC()); }
+    LoginAttempts loginAttempts() {
+        return new LoginAttempts(Clock.systemUTC());
+    }
 
     /** The right password starts the count again. */
     @Bean
@@ -59,7 +65,9 @@ class SecurityConfig {
     }
 
     @Bean
-    PasswordEncoder passwordEncoder() { return PasswordEncoderFactories.createDelegatingPasswordEncoder(); }
+    PasswordEncoder passwordEncoder() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
 
     @Bean
     UserDetailsService users(AppProperties props, PasswordEncoder encoder) {
@@ -67,7 +75,10 @@ class SecurityConfig {
         props.users().forEach((name, account) -> {
             if (account.password() == null || account.password().isBlank())
                 throw new IllegalStateException("Password missing for user '" + name + "'. Fill the .env file.");
-            manager.createUser(User.withUsername(name).password(encoder.encode(account.password())).roles(account.role().name()).build());
+            manager.createUser(User.withUsername(name)
+                    .password(encoder.encode(account.password()))
+                    .roles(account.role().name())
+                    .build());
         });
         return manager;
     }

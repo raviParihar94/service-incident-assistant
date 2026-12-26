@@ -24,8 +24,13 @@ class AccuracyService {
     private final MeaningEncoder encoder;
     private final AccuracyRepository runs;
 
-    AccuracyService(TestQuestions questions, ProblemMatcher matcher, FixRepository fixes, SimilarIncidents similar,
-                    MeaningEncoder encoder, AccuracyRepository runs) {
+    AccuracyService(
+            TestQuestions questions,
+            ProblemMatcher matcher,
+            FixRepository fixes,
+            SimilarIncidents similar,
+            MeaningEncoder encoder,
+            AccuracyRepository runs) {
         this.questions = questions;
         this.matcher = matcher;
         this.fixes = fixes;
@@ -51,15 +56,23 @@ class AccuracyService {
 
     private JudgedAnswer judge(TestQuestion question) {
         MatchResult result = matcher.match(question.text(), false);
-        return new JudgedAnswer(question.text(), question.hasFix() || question.type() == null ? question.expected() : NO_FIX + question.type(), answered(result), AnswerJudge.judge(question, result),
-            relevance(question), AnswerJudge.relevance(question, result));
+        return new JudgedAnswer(
+                question.text(),
+                question.hasFix() || question.type() == null ? question.expected() : NO_FIX + question.type(),
+                answered(result),
+                AnswerJudge.judge(question, result),
+                relevance(question),
+                AnswerJudge.relevance(question, result));
     }
 
     private static List<String> answered(MatchResult result) {
         return switch (result) {
             case MatchResult.ErrorCode(Fix fix) -> List.of(fix.problem());
             case MatchResult.Clear(String problem) -> List.of(problem);
-            case MatchResult.Choices(List<Choice> options) -> options.stream().map(o -> o.hasFix() ? o.label() : NO_FIX + o.label()).toList();
+            case MatchResult.Choices(List<Choice> options) ->
+                options.stream()
+                        .map(o -> o.hasFix() ? o.label() : NO_FIX + o.label())
+                        .toList();
             case MatchResult.NoFix(long _, String type) -> List.of(NO_FIX + type);
             case MatchResult.Unknown() -> List.of();
         };
@@ -67,8 +80,12 @@ class AccuracyService {
 
     private Integer relevance(TestQuestion question) {
         if (!question.hasFix()) return null;
-        String type = fixes.approvedFor(question.expected(), false).stream().findFirst().map(Fix::type).orElse(null);
-        List<SimilarIncident> closest = similar.find(question.text(), null).stream().limit(CLOSEST).toList();
+        String type = fixes.approvedFor(question.expected(), false).stream()
+                .findFirst()
+                .map(Fix::type)
+                .orElse(null);
+        List<SimilarIncident> closest =
+                similar.find(question.text(), null).stream().limit(CLOSEST).toList();
         if (closest.isEmpty()) return 0;
         return (int) (100 * closest.stream().filter(i -> i.type().equals(type)).count() / closest.size());
     }

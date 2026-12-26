@@ -11,7 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * A new or changed fix is a DRAFT. The chat uses it only after another person approved it. A fix that was approved once is never
+ * A new or changed fix is a DRAFT. The chat uses it only after another person approved it. A fix that was approved
+ * once is never
  * changed or deleted, so a mistake can be undone.
  */
 @Service
@@ -44,7 +45,8 @@ class FixService {
         Fix fix = locked(id);
         if (fix.status() == FixStatus.APPROVED || fix.version() != version)
             throw new OutdatedActionException("This fix was changed. Read it again before you approve it.");
-        if (fix.isWorkOf(user)) throw new NotAllowedException("You wrote or changed this fix, so another approver has to approve it.");
+        if (fix.isWorkOf(user))
+            throw new NotAllowedException("You wrote or changed this fix, so another approver has to approve it.");
         fixes.retireOlder(id);
         fixes.approve(id, user);
         return fixes.find(id).orElseThrow();
@@ -66,7 +68,8 @@ class FixService {
 
     private void lockedDraft(long id) {
         if (locked(id).status() != FixStatus.DRAFT)
-            throw new OutdatedActionException("Only a draft can be changed or deleted. Make a new draft to change this fix.");
+            throw new OutdatedActionException(
+                    "Only a draft can be changed or deleted. Make a new draft to change this fix.");
     }
 
     private Fix locked(long id) {
@@ -75,13 +78,22 @@ class FixService {
 
     private FixDraft draft(FixRequest request) {
         String problem = PersonalData.mask(request.problem());
-        List<String> phrases = request.phrases() == null ? List.of()
-            : request.phrases().stream().map(PersonalData::mask).distinct().toList();
+        List<String> phrases = request.phrases() == null
+                ? List.of()
+                : request.phrases().stream().map(PersonalData::mask).distinct().toList();
         List<String> search = new ArrayList<>(List.of(normalizer.normalize(problem)));
         phrases.forEach(p -> search.add(normalizer.normalize(p)));
-        return new FixDraft(problem, phrases, search, PersonalData.mask(request.type()), PersonalData.mask(request.screen()),
-            request.errorCode(), PersonalData.mask(request.likelyCause()), PersonalData.mask(request.checklist()),
-            request.audience(), steps(request.steps()));
+        return new FixDraft(
+                problem,
+                phrases,
+                search,
+                PersonalData.mask(request.type()),
+                PersonalData.mask(request.screen()),
+                request.errorCode(),
+                PersonalData.mask(request.likelyCause()),
+                PersonalData.mask(request.checklist()),
+                request.audience(),
+                steps(request.steps()));
     }
 
     /** Steps from the form run in order. If the last one does not help, the support team takes over. */
@@ -90,9 +102,14 @@ class FixService {
         for (int no = 1; no <= requests.size(); no++) {
             StepRequest r = requests.get(no - 1);
             String next = no < requests.size() ? String.valueOf(no + 1) : Option.FAIL;
-            String explanation = r.explanation() == null || r.explanation().isBlank() ? null : PersonalData.mask(r.explanation());
-            steps.add(new Step(no, PersonalData.mask(r.instruction()), "Is the problem solved now?", explanation,
-                List.of(new Option("Yes, solved", Option.DONE), new Option("No, still same", next))));
+            String explanation =
+                    r.explanation() == null || r.explanation().isBlank() ? null : PersonalData.mask(r.explanation());
+            steps.add(new Step(
+                    no,
+                    PersonalData.mask(r.instruction()),
+                    "Is the problem solved now?",
+                    explanation,
+                    List.of(new Option("Yes, solved", Option.DONE), new Option("No, still same", next))));
         }
         return steps;
     }

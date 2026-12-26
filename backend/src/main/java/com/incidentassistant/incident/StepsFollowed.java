@@ -10,16 +10,28 @@ import java.util.stream.Stream;
  * written: false when no steps were written and the solution note was split instead.
  */
 record StepsFollowed(List<String> steps, boolean written) {
-    private static final Pattern MARK = Pattern.compile("^(?:step\\s*\\d+\\s*[:.)-]?|\\d{1,2}[.)]|[-*•])\\s+", Pattern.CASE_INSENSITIVE);
+    private static final Pattern MARK =
+            Pattern.compile("^(?:step\\s*\\d+\\s*[:.)-]?|\\d{1,2}[.)]|[-*•])\\s+", Pattern.CASE_INSENSITIVE);
     private static final Pattern NEXT_NUMBER = Pattern.compile("\\s+(?=\\d{1,2}[.)]\\s)");
     private static final Pattern NEXT_ACTION = Pattern.compile(",?\\s+then\\s+|;\\s*|\\R+");
 
     static StepsFollowed of(String written, String solution) {
         if (written != null && !written.isBlank())
-            return new StepsFollowed(written.lines().map(String::strip).flatMap(StepsFollowed::numbered).map(StepsFollowed::clean)
-                .filter(s -> !s.isEmpty()).toList(), true);
+            return new StepsFollowed(
+                    written.lines()
+                            .map(String::strip)
+                            .flatMap(StepsFollowed::numbered)
+                            .map(StepsFollowed::clean)
+                            .filter(s -> !s.isEmpty())
+                            .toList(),
+                    true);
         if (solution == null) return new StepsFollowed(List.of(), false);
-        return new StepsFollowed(Arrays.stream(NEXT_ACTION.split(solution)).map(StepsFollowed::clean).filter(s -> !s.isEmpty()).toList(), false);
+        return new StepsFollowed(
+                Arrays.stream(NEXT_ACTION.split(solution))
+                        .map(StepsFollowed::clean)
+                        .filter(s -> !s.isEmpty())
+                        .toList(),
+                false);
     }
 
     /** Separates steps written on one line, such as "1. Opened 2. Saved". */

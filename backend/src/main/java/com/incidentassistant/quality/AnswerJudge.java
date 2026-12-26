@@ -13,17 +13,23 @@ final class AnswerJudge {
         return switch (result) {
             case MatchResult.ErrorCode(Fix fix) -> direct(question, fix.problem());
             case MatchResult.Clear(String problem) -> direct(question, problem);
-            case MatchResult.Choices(List<Choice> options) -> options.stream().anyMatch(o -> isRight(question, o)) ? Outcome.OFFERED : Outcome.MISSED;
-            case MatchResult.NoFix(long _, String type) -> !question.hasFix() && type.equals(question.type()) ? Outcome.CORRECT : Outcome.MISSED;
+            case MatchResult.Choices(List<Choice> options) ->
+                options.stream().anyMatch(o -> isRight(question, o)) ? Outcome.OFFERED : Outcome.MISSED;
+            case MatchResult.NoFix(long _, String type) ->
+                !question.hasFix() && type.equals(question.type()) ? Outcome.CORRECT : Outcome.MISSED;
             case MatchResult.Unknown _ -> question.hasFix() ? Outcome.MISSED : Outcome.CORRECT;
         };
     }
 
-    /** How much of the answer is about the question, in percent. One right option among three unrelated ones counts as a third. */
+    /**
+     * How much of the answer is about the question, in percent. One right option among three unrelated ones counts
+     * as a third.
+     */
     static int relevance(TestQuestion question, MatchResult result) {
         return switch (judge(question, result)) {
             case CORRECT -> 100;
-            case OFFERED -> result instanceof MatchResult.Choices(List<Choice> options) ? Math.round(100f / options.size()) : 0;
+            case OFFERED ->
+                result instanceof MatchResult.Choices(List<Choice> options) ? Math.round(100f / options.size()) : 0;
             case MISSED, WRONG -> 0;
         };
     }

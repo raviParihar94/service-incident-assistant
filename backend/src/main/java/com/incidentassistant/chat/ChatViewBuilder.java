@@ -16,7 +16,11 @@ class ChatViewBuilder {
     private final SimilarIncidents closest;
     private final CurrentFix currentFix;
 
-    ChatViewBuilder(ConversationRepository conversations, IncidentRepository incidents, SimilarIncidents closest, CurrentFix currentFix) {
+    ChatViewBuilder(
+            ConversationRepository conversations,
+            IncidentRepository incidents,
+            SimilarIncidents closest,
+            CurrentFix currentFix) {
         this.conversations = conversations;
         this.incidents = incidents;
         this.closest = closest;
@@ -24,8 +28,7 @@ class ChatViewBuilder {
     }
 
     ChatView build(Conversation c) {
-        List<SimilarIncident> similar = c.problemText == null ? List.of()
-            : closest.find(c.problemText, c.categoryId);
+        List<SimilarIncident> similar = c.problemText == null ? List.of() : closest.find(c.problemText, c.categoryId);
         return new ChatView(c.id, c.state, conversations.messages(c.id), similar, solution(c));
     }
 
@@ -33,8 +36,15 @@ class ChatViewBuilder {
         if (c.problem == null || c.categoryId == null) return null;
         Optional<Fix> fix = currentFix.of(c);
         List<SolutionStep> steps = fix.map(Fix::steps).orElse(List.of()).stream()
-            .map(s -> new SolutionStep(s.no(), s.instruction(), c.progressOf(s.no(), s.instruction()))).toList();
-        return new Solution(c.problem, incidents.typeName(c.categoryId), c.confidence, incidents.past(c.categoryId).total(),
-            fix.map(Fix::likelyCause).orElse(null), fix.map(Fix::checklist).orElse(null), steps);
+                .map(s -> new SolutionStep(s.no(), s.instruction(), c.progressOf(s.no(), s.instruction())))
+                .toList();
+        return new Solution(
+                c.problem,
+                incidents.typeName(c.categoryId),
+                c.confidence,
+                incidents.past(c.categoryId).total(),
+                fix.map(Fix::likelyCause).orElse(null),
+                fix.map(Fix::checklist).orElse(null),
+                steps);
     }
 }

@@ -32,17 +32,25 @@ class LocalAiTest extends ApiTest {
             var server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/", x -> {
                 String body = new String(x.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-                boolean fail = broken; // decided on arrival, so a test can switch the AI back on without changing this answer
+                boolean fail =
+                        broken; // decided on arrival, so a test can switch the AI back on without changing this answer
                 SEEN.add(body);
                 JsonNode in = mapper.readTree(body);
                 Object out;
                 if (x.getRequestURI().getPath().equals("/api/embed")) {
                     List<float[]> vectors = new ArrayList<>();
-                    for (JsonNode t : in.get("input")) vectors.add(vector(t.asString().toLowerCase()));
+                    for (JsonNode t : in.get("input"))
+                        vectors.add(vector(t.asString().toLowerCase()));
                     out = java.util.Map.of("model", "fake", "embeddings", vectors);
                 } else {
                     if (duringReply != null) duringReply.run();
-                    out = java.util.Map.of("model", "fake", "done", true, "message", java.util.Map.of("role", "assistant", "content", reply));
+                    out = java.util.Map.of(
+                            "model",
+                            "fake",
+                            "done",
+                            true,
+                            "message",
+                            java.util.Map.of("role", "assistant", "content", reply));
                 }
                 byte[] bytes = mapper.writeValueAsBytes(out);
                 x.getResponseHeaders().add("Content-Type", "application/json");
@@ -66,7 +74,12 @@ class LocalAiTest extends ApiTest {
             v[4] = 0.76f;
             return v;
         }
-        v[text.contains("appointment") ? 3 : text.contains("receipt") && !text.contains("stock") || text.contains("cash paper") ? 0 : text.contains("search_query") ? 1 : 2] = 1;
+        v[
+                text.contains("appointment")
+                        ? 3
+                        : text.contains("receipt") && !text.contains("stock") || text.contains("cash paper")
+                                ? 0
+                                : text.contains("search_query") ? 1 : 2] = 1;
         return v;
     }
 
@@ -79,11 +92,20 @@ class LocalAiTest extends ApiTest {
     }
 
     @BeforeEach
-    void reset() { SEEN.clear(); broken = false; duringReply = null; reply = "Open the bill and read the status."; }
+    void reset() {
+        SEEN.clear();
+        broken = false;
+        duringReply = null;
+        reply = "Open the bill and read the status.";
+    }
 
-    Reply explain(Reply chat) { return call("dealer", HttpMethod.POST, "/api/conversations/" + chat.id() + "/simple-words", null); }
+    Reply explain(Reply chat) {
+        return call("dealer", HttpMethod.POST, "/api/conversations/" + chat.id() + "/simple-words", null);
+    }
 
-    Reply explained() { return press("dealer", press("dealer", ask("dealer", "irn not generated"), "Create invoice"), "Explain more"); }
+    Reply explained() {
+        return press("dealer", press("dealer", ask("dealer", "irn not generated"), "Create invoice"), "Explain more");
+    }
 
     @Test
     void differentWordsWithSameMeaningAreOfferedButNotDecided() {
@@ -99,7 +121,8 @@ class LocalAiTest extends ApiTest {
 
     @Test
     void fewCommonLettersAreNotEnoughWhenAiFindsNoMeaning() {
-        assertThat(ask("dealer", "what is the weather today").last().get("text").asString()).contains("did not understand");
+        assertThat(ask("dealer", "what is the weather today").last().get("text").asString())
+                .contains("did not understand");
     }
 
     @Test
@@ -107,8 +130,12 @@ class LocalAiTest extends ApiTest {
         waitForTicketVectors();
         Reply r = ask("dealer", "appointment slot vanished");
         assertThat(r.body().get("state").asString()).isEqualTo("ESCALATED");
-        assertThat(r.body().get("messages").toString()).contains("no approved fix for this yet").contains("Type: Appointment");
-        assertThat(r.body().get("matches")).isNotEmpty().allMatch(m -> m.get("type").asString().equals("Appointment"));
+        assertThat(r.body().get("messages").toString())
+                .contains("no approved fix for this yet")
+                .contains("Type: Appointment");
+        assertThat(r.body().get("matches"))
+                .isNotEmpty()
+                .allMatch(m -> m.get("type").asString().equals("Appointment"));
     }
 
     @Test
@@ -119,8 +146,12 @@ class LocalAiTest extends ApiTest {
         assertThat(r.last().get("buttons").findValuesAsString("label")).containsExactly("Appointment", "None of these");
         r = say("dealer", r, "appointment");
         assertThat(r.body().get("state").asString()).isEqualTo("ESCALATED");
-        assertThat(r.body().get("messages").toString()).contains("no approved fix for this yet").contains("Type: Appointment", "Problem: calendar entry vanished");
-        assertThat(r.body().get("matches")).isNotEmpty().allMatch(m -> m.get("type").asString().equals("Appointment"));
+        assertThat(r.body().get("messages").toString())
+                .contains("no approved fix for this yet")
+                .contains("Type: Appointment", "Problem: calendar entry vanished");
+        assertThat(r.body().get("matches"))
+                .isNotEmpty()
+                .allMatch(m -> m.get("type").asString().equals("Appointment"));
     }
 
     @Test
@@ -130,10 +161,17 @@ class LocalAiTest extends ApiTest {
         Reply asked = say("dealer", step, "appointment slot vanished");
         assertThat(asked.last().get("text").asString()).contains("new problem (Appointment)");
         Reply stayed = press("dealer", asked, "No, continue");
-        assertThat(press("dealer", stayed, "Processed").last().get("step").get("no").asInt()).isEqualTo(2);
+        assertThat(press("dealer", stayed, "Processed")
+                        .last()
+                        .get("step")
+                        .get("no")
+                        .asInt())
+                .isEqualTo(2);
         Reply left = say("dealer", say("dealer", stayed, "appointment slot vanished"), "yes");
         assertThat(left.body().get("state").asString()).isEqualTo("ESCALATED");
-        assertThat(left.last().get("text").asString()).contains("Problem: appointment slot vanished", "Type: Appointment").doesNotContain("Processed");
+        assertThat(left.last().get("text").asString())
+                .contains("Problem: appointment slot vanished", "Type: Appointment")
+                .doesNotContain("Processed");
     }
 
     @Test
@@ -148,9 +186,13 @@ class LocalAiTest extends ApiTest {
     @Test
     void uploadedIncidentsReachMeaningSearchWithoutRestart() throws InterruptedException {
         waitForTicketVectors();
-        byte[] file = Workbooks.of(Workbooks.HEADINGS, List.of("UP-AI", "Calendar slot missing", "Appointment", "Closed", "2026-12-01", "Refreshed it."));
+        byte[] file = Workbooks.of(
+                Workbooks.HEADINGS,
+                List.of("UP-AI", "Calendar slot missing", "Appointment", "Closed", "2026-12-01", "Refreshed it."));
         try {
-            assertThat(upload("approver", "/api/admin/incidents?source=SYNTHETIC", file).status()).isEqualTo(200);
+            assertThat(upload("approver", "/api/admin/incidents?source=SYNTHETIC", file)
+                            .status())
+                    .isEqualTo(200);
             waitForTicketVectors();
         } finally {
             jdbc.sql("delete from tickets where ticket_no = 'UP-AI'").update();
@@ -163,9 +205,13 @@ class LocalAiTest extends ApiTest {
         jdbc.sql("delete from phrase_vectors").update();
         SEEN.clear();
         broken = true;
-        byte[] file = Workbooks.of(Workbooks.HEADINGS, List.of("UP-AI", "Calendar slot missing", "Appointment", "Closed", "2026-12-01", "Refreshed it."));
+        byte[] file = Workbooks.of(
+                Workbooks.HEADINGS,
+                List.of("UP-AI", "Calendar slot missing", "Appointment", "Closed", "2026-12-01", "Refreshed it."));
         try {
-            assertThat(upload("approver", "/api/admin/incidents?source=SYNTHETIC", file).status()).isEqualTo(200);
+            assertThat(upload("approver", "/api/admin/incidents?source=SYNTHETIC", file)
+                            .status())
+                    .isEqualTo(200);
             for (int i = 0; i < 100 && SEEN.isEmpty(); i++) Thread.sleep(50);
             assertThat(SEEN).isNotEmpty();
             broken = false;
@@ -177,7 +223,8 @@ class LocalAiTest extends ApiTest {
 
     /** After a failure the app encodes again when the next unclear question arrives, so waiting alone is not enough. */
     void waitForTicketVectors() throws InterruptedException {
-        String missing = "select count(*) from tickets t where not exists (select 1 from phrase_vectors v where v.phrase = t.clean_text)";
+        String missing = "select count(*) from tickets t where not exists (select 1 from phrase_vectors v where "
+                + "v.phrase = t.clean_text)";
         for (int i = 0; i < 100 && jdbc.sql(missing).query(Integer.class).single() > 0; i++) {
             if (i % 10 == 0) ask("dealer", "qwxz vvkk");
             Thread.sleep(100);
@@ -189,17 +236,24 @@ class LocalAiTest extends ApiTest {
     void chatWorksWhenAiFails() {
         broken = true;
         assertThat(ask("dealer", "cash paper vanished xx").status()).isEqualTo(200);
-        assertThat(ask("dealer", "irn not generated").last().get("text").asString()).isEqualTo("Which screen are you on?");
+        assertThat(ask("dealer", "irn not generated").last().get("text").asString())
+                .isEqualTo("Which screen are you on?");
         assertThat(explain(explained()).status()).isEqualTo(204);
     }
 
     @Test
     void simpleWordsAreAddedAfterApprovedExplanationWithSameButtons() {
-        Reply before = explained(), r = explain(before);
+        Reply before = explained();
+        Reply r = explain(before);
         assertThat(r.last().get("kind").asString()).isEqualTo("AI");
         assertThat(r.last().get("text").asString()).isEqualTo(reply);
         assertThat(r.last().get("buttons")).isEqualTo(before.last().get("buttons"));
-        assertThat(jdbc.sql("select count(*) from messages where conversation_id = ?::uuid and model_version is not null").param(r.id()).query(Long.class).single()).isEqualTo(1);
+        assertThat(jdbc.sql("select count(*) from messages where conversation_id = ?::uuid"
+                                + " and model_version is not null")
+                        .param(r.id())
+                        .query(Long.class)
+                        .single())
+                .isEqualTo(1);
     }
 
     @Test
@@ -212,7 +266,10 @@ class LocalAiTest extends ApiTest {
 
     @Test
     void aiGetsOnlyMaskedText() {
-        Reply r = say("dealer", press("dealer", ask("dealer", "irn not generated"), "Create invoice"), "how to check, call me 9000000000");
+        Reply r = say(
+                "dealer",
+                press("dealer", ask("dealer", "irn not generated"), "Create invoice"),
+                "how to check, call me 9000000000");
         explain(r);
         assertThat(SEEN.toString()).contains("[PHONE]").doesNotContain("9000000000");
     }
@@ -222,9 +279,11 @@ class LocalAiTest extends ApiTest {
         String url = "http://127.0.0.1:" + OLLAMA.getAddress().getPort();
         var settings = new AiSettings(true, false, url, "e", "c", java.time.Duration.ZERO);
         var ollama = new OllamaClient(settings);
-        assertThat(new OllamaStepRewriter(ollama, settings).rewrite("Open the bill.", "Read it.", null)).isEmpty();
+        assertThat(new OllamaStepRewriter(ollama, settings).rewrite("Open the bill.", "Read it.", null))
+                .isEmpty();
         assertThat(SEEN).noneMatch(request -> request.contains("\"messages\""));
-        assertThat(new OllamaMeaningEncoder(ollama, settings).encodeQuestion("hello")).isPresent();
+        assertThat(new OllamaMeaningEncoder(ollama, settings).encodeQuestion("hello"))
+                .isPresent();
     }
 
     @Test
@@ -232,13 +291,19 @@ class LocalAiTest extends ApiTest {
         Reply r = explained();
         duringReply = () -> press("dealer", r, "Processed");
         assertThat(explain(r).status()).isEqualTo(204);
-        assertThat(call("dealer", HttpMethod.GET, "/api/conversations/" + r.id(), null).last().get("kind").asString()).isEqualTo("STEP");
+        assertThat(call("dealer", HttpMethod.GET, "/api/conversations/" + r.id(), null)
+                        .last()
+                        .get("kind")
+                        .asString())
+                .isEqualTo("STEP");
     }
 
     @Test
     void otherUserCannotAskForSimpleWords() {
         Reply r = explained();
-        assertThat(call("dealer-x", HttpMethod.POST, "/api/conversations/" + r.id() + "/simple-words", null).status()).isEqualTo(404);
+        assertThat(call("dealer-x", HttpMethod.POST, "/api/conversations/" + r.id() + "/simple-words", null)
+                        .status())
+                .isEqualTo(404);
     }
 
     @Test

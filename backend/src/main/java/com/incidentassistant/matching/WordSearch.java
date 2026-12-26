@@ -15,7 +15,11 @@ public class WordSearch {
     }
 
     public double similarity(String a, String b) {
-        return jdbc.sql("select similarity(:a, :b)").param("a", a).param("b", b).query(Double.class).single();
+        return jdbc.sql("select similarity(:a, :b)")
+                .param("a", a)
+                .param("b", b)
+                .query(Double.class)
+                .single();
     }
 
     List<Candidate> rank(String question, boolean internal) {
@@ -23,7 +27,9 @@ public class WordSearch {
                 select min(f.problem) as problem, max(similarity(p, :question)) as score
                 from fixes f cross join lateral unnest(f.search_phrases) p
                 where""" + FixRepository.VISIBLE + "group by lower(f.problem) order by score desc, problem")
-            .param("question", question).param("internal", internal)
-            .query((rs, i) -> new Candidate(rs.getString("problem"), rs.getDouble("score"))).list();
+                .param("question", question)
+                .param("internal", internal)
+                .query((rs, i) -> new Candidate(rs.getString("problem"), rs.getDouble("score")))
+                .list();
     }
 }

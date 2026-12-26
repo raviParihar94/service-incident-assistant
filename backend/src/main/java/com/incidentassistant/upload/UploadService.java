@@ -12,7 +12,10 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Reads and checks an Excel file, reports what would happen, and saves it when an approver says so. The file is not kept. */
+/**
+ * Reads and checks an Excel file, reports what would happen, and saves it when an approver says so. The file is
+ * not kept.
+ */
 @Service
 class UploadService {
     private static final int PROBLEMS_SHOWN = 50;
@@ -23,7 +26,11 @@ class UploadService {
     private final TextNormalizer normalizer;
     private final ApplicationEventPublisher events;
 
-    UploadService(WorkbookReader reader, UploadRepository uploads, TextNormalizer normalizer, ApplicationEventPublisher events) {
+    UploadService(
+            WorkbookReader reader,
+            UploadRepository uploads,
+            TextNormalizer normalizer,
+            ApplicationEventPublisher events) {
         this.reader = reader;
         this.uploads = uploads;
         this.normalizer = normalizer;
@@ -44,11 +51,21 @@ class UploadService {
         report.newTypes().forEach(uploads::addType);
         long uploadId = uploads.startUpload(user);
         List<NewIncident> added = checked.ready().stream()
-            .filter(i -> uploads.add(i, normalizer.normalize(i.title()), source, uploadId)).toList();
+                .filter(i -> uploads.add(i, normalizer.normalize(i.title()), source, uploadId))
+                .toList();
         events.publishEvent(new IncidentsAdded());
         int takenMeanwhile = checked.ready().size() - added.size();
-        return new UploadReport(report.rows(), added.size(), solved(added), withSolution(added), report.alreadySaved() + takenMeanwhile, report.newTypes(),
-            report.ignoredColumns(), report.problemCount(), report.problems(), report.sample());
+        return new UploadReport(
+                report.rows(),
+                added.size(),
+                solved(added),
+                withSolution(added),
+                report.alreadySaved() + takenMeanwhile,
+                report.newTypes(),
+                report.ignoredColumns(),
+                report.problemCount(),
+                report.problems(),
+                report.sample());
     }
 
     private Checked checked(InputStream file) {
@@ -60,21 +77,32 @@ class UploadService {
         for (SheetRow row : table.rows()) {
             try {
                 NewIncident incident = checker.check(row);
-                if (!seen.add(incident.ticketNo())) throw new RowChecker.BadRow("This ticket number is in the file more than once.");
+                if (!seen.add(incident.ticketNo()))
+                    throw new RowChecker.BadRow("This ticket number is in the file more than once.");
                 good.add(incident);
             } catch (RowChecker.BadRow e) {
                 problems.add(new RowProblem(row.number(), e.getMessage()));
             }
         }
-        Set<String> saved = uploads.savedTicketNos(good.stream().map(NewIncident::ticketNo).toList());
-        List<NewIncident> ready = good.stream().filter(i -> !saved.contains(i.ticketNo())).toList();
+        Set<String> saved =
+                uploads.savedTicketNos(good.stream().map(NewIncident::ticketNo).toList());
+        List<NewIncident> ready =
+                good.stream().filter(i -> !saved.contains(i.ticketNo())).toList();
         return new Checked(table, ready, saved.size(), problems);
     }
 
     private UploadReport report(Checked c) {
-        return new UploadReport(c.table().rows().size(), c.ready().size(), solved(c.ready()), withSolution(c.ready()), c.alreadySaved(), newTypes(c.ready()),
-            c.table().ignoredColumns(), c.problems().size(), c.problems().stream().limit(PROBLEMS_SHOWN).toList(),
-            c.ready().stream().limit(SAMPLE).toList());
+        return new UploadReport(
+                c.table().rows().size(),
+                c.ready().size(),
+                solved(c.ready()),
+                withSolution(c.ready()),
+                c.alreadySaved(),
+                newTypes(c.ready()),
+                c.table().ignoredColumns(),
+                c.problems().size(),
+                c.problems().stream().limit(PROBLEMS_SHOWN).toList(),
+                c.ready().stream().limit(SAMPLE).toList());
     }
 
     /** Shown in the preview, so a misspelled type ("Job crad") is noticed before it is added. */

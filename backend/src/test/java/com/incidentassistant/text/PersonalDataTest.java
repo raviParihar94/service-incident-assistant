@@ -16,13 +16,21 @@ class PersonalDataTest {
         "mail a.b@example.com please, mail [EMAIL] please",
         "vin MA1AB2CD3EF456789 missing, vin [VIN] missing",
         "car MH12AB1234 claim, car [VEHICLE] claim",
-        "car MH 12 AB 1234 claim, car [VEHICLE] claim"})
+        "car MH 12 AB 1234 claim, car [VEHICLE] claim"
+    })
     void hidesPersonalData(String input, String expected) {
         assertThat(PersonalData.mask(input)).isEqualTo(expected);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"error FE2083", "part 9C1320032 not registered", "ERR-200 on invoice", "ticket 1468974", "error on 22 dec 2026"})
+    @ValueSource(
+            strings = {
+                "error FE2083",
+                "part 9C1320032 not registered",
+                "ERR-200 on invoice",
+                "ticket 1468974",
+                "error on 22 dec 2026"
+            })
     void keepsErrorCodesPartNumbersAndDates(String input) {
         assertThat(PersonalData.mask(input)).isEqualTo(input);
     }

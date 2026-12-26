@@ -14,13 +14,26 @@ import org.junit.jupiter.api.Test;
 class LoginAttemptsTest {
     private Instant now = Instant.parse("2026-12-01T10:00:00Z");
     private final LoginAttempts attempts = new LoginAttempts(new Clock() {
-        @Override public Instant instant() { return now; }
-        @Override public ZoneId getZone() { return ZoneOffset.UTC; }
-        @Override public Clock withZone(ZoneId zone) { return this; }
+        @Override
+        public Instant instant() {
+            return now;
+        }
+
+        @Override
+        public ZoneId getZone() {
+            return ZoneOffset.UTC;
+        }
+
+        @Override
+        public Clock withZone(ZoneId zone) {
+            return this;
+        }
     });
 
     private int allowed(int times) {
-        return (int) IntStream.range(0, times).filter(i -> attempts.allow("dealer", "a")).count();
+        return (int) IntStream.range(0, times)
+                .filter(i -> attempts.allow("dealer", "a"))
+                .count();
     }
 
     @Test
@@ -35,7 +48,11 @@ class LoginAttemptsTest {
     @Test
     void manyAttemptsAtTheSameMomentDoNotGetAroundTheLimit() throws InterruptedException {
         var allowed = new AtomicInteger();
-        var threads = IntStream.range(0, 100).mapToObj(i -> Thread.startVirtualThread(() -> { if (attempts.allow("dealer", "a")) allowed.incrementAndGet(); })).toList();
+        var threads = IntStream.range(0, 100)
+                .mapToObj(i -> Thread.startVirtualThread(() -> {
+                    if (attempts.allow("dealer", "a")) allowed.incrementAndGet();
+                }))
+                .toList();
         for (Thread thread : threads) thread.join();
         assertThat(allowed.get()).isEqualTo(5);
     }

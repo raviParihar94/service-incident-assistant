@@ -28,8 +28,14 @@ class ProblemFinder {
     private final StepGuide guide;
     private final Escalation escalation;
 
-    ProblemFinder(ConversationRepository conversations, ProblemMatcher matcher, FixRepository fixes, IncidentRepository incidents,
-                  TextNormalizer normalizer, StepGuide guide, Escalation escalation) {
+    ProblemFinder(
+            ConversationRepository conversations,
+            ProblemMatcher matcher,
+            FixRepository fixes,
+            IncidentRepository incidents,
+            TextNormalizer normalizer,
+            StepGuide guide,
+            Escalation escalation) {
         this.conversations = conversations;
         this.matcher = matcher;
         this.fixes = fixes;
@@ -84,13 +90,19 @@ class ProblemFinder {
     void chooseScreen(Conversation c, String fixId) {
         List<Fix> found = fixes.approvedFor(c.problem, c.internal());
         boolean unsure = fixId.equals(NOT_SURE);
-        Optional<Fix> fix = found.stream().filter(f -> unsure || String.valueOf(f.id()).equals(fixId)).findFirst();
+        Optional<Fix> fix = found.stream()
+                .filter(f -> unsure || String.valueOf(f.id()).equals(fixId))
+                .findFirst();
         if (fix.isEmpty()) {
             guide.fixChanged(c);
             return;
         }
         c.screenSure = !unsure;
-        if (unsure) say(c, Message.bot("No problem. We will start with the most common screen: " + fix.get().screen() + "."));
+        if (unsure)
+            say(
+                    c,
+                    Message.bot("No problem. We will start with the most common screen: "
+                            + fix.get().screen() + "."));
         guide.begin(c, fix.get());
     }
 
@@ -98,14 +110,16 @@ class ProblemFinder {
         c.state = State.CHOOSING;
         c.confidence = "LOW";
         List<Button> buttons = new ArrayList<>(options.stream()
-            .map(o -> new Button(o.label(), o.hasFix() ? "pick:" + o.label() : "type:" + o.typeWithoutFix())).toList());
+                .map(o -> new Button(o.label(), o.hasFix() ? "pick:" + o.label() : "type:" + o.typeWithoutFix()))
+                .toList());
         buttons.add(new Button("None of these", "none"));
         say(c, Message.bot("I want to be sure. Which one is closest to your problem?", buttons));
     }
 
     private void askScreen(Conversation c, List<Fix> found) {
         c.state = State.COLLECTING;
-        List<Button> buttons = new ArrayList<>(found.stream().map(f -> new Button(f.screen(), "scr:" + f.id())).toList());
+        List<Button> buttons = new ArrayList<>(
+                found.stream().map(f -> new Button(f.screen(), "scr:" + f.id())).toList());
         buttons.add(new Button("Not sure", "scr:" + NOT_SURE));
         say(c, Message.bot("Which screen are you on?", buttons));
     }
@@ -114,8 +128,11 @@ class ProblemFinder {
     private void noFix(Conversation c, long categoryId, String type) {
         c.misses = 0;
         c.categoryId = categoryId;
-        escalation.escalate(c, "There is no approved fix for this yet. I have written a ticket for the support team."
-            + " You can see how similar incidents were solved before.", type);
+        escalation.escalate(
+                c,
+                "There is no approved fix for this yet. I have written a ticket for the support team."
+                        + " You can see how similar incidents were solved before.",
+                type);
     }
 
     /** earlier: the message before this one, if it was not understood either. The support team needs both. */
@@ -123,20 +140,33 @@ class ProblemFinder {
         if (earlier != null) c.problemText = earlier + ". " + c.problemText;
         c.state = State.NEW;
         c.misses++;
-        if (c.misses > 1) escalation.escalate(c, "Sorry, I still could not understand. I have written a ticket for the support team.");
-        else say(c, Message.bot("Sorry, I did not understand. Please type the screen name and the error message you see."));
+        if (c.misses > 1)
+            escalation.escalate(
+                    c, "Sorry, I still could not understand. I have written a ticket for the support team.");
+        else
+            say(
+                    c,
+                    Message.bot(
+                            "Sorry, I did not understand. Please type the screen name and the error message you see."));
     }
 
-    /** The user named the screen or came from a help link. A screen name that is part of the problem name does not count. */
+    /**
+     * The user named the screen or came from a help link. A screen name that is part of the problem name does not
+     * count.
+     */
     private Optional<Fix> onKnownScreen(Conversation c, String problem, List<Fix> found) {
         String text = normalizer.normalize(c.problemText);
         List<String> ownWords = new ArrayList<>(List.of(normalizer.normalize(problem)));
         found.forEach(f -> f.phrases().forEach(p -> ownWords.add(normalizer.normalize(p))));
-        return found.stream().filter(f -> {
-                String screen = normalizer.normalize(f.screen());
-                return text.contains(screen) && ownWords.stream().noneMatch(own -> own.contains(screen));
-            }).findFirst()
-            .or(() -> found.stream().filter(f -> Objects.equals(f.screenId(), c.helpScreenId)).findFirst());
+        return found.stream()
+                .filter(f -> {
+                    String screen = normalizer.normalize(f.screen());
+                    return text.contains(screen) && ownWords.stream().noneMatch(own -> own.contains(screen));
+                })
+                .findFirst()
+                .or(() -> found.stream()
+                        .filter(f -> Objects.equals(f.screenId(), c.helpScreenId))
+                        .findFirst());
     }
 
     private void showPast(Conversation c, Fix fix) {
@@ -146,7 +176,8 @@ class ProblemFinder {
     }
 
     private boolean agrees(Conversation c) {
-        return c.categoryId != null && incidents.agreement(normalizer.normalize(c.problemText), c.categoryId) >= ENOUGH_AGREEMENT;
+        return c.categoryId != null
+                && incidents.agreement(normalizer.normalize(c.problemText), c.categoryId) >= ENOUGH_AGREEMENT;
     }
 
     private void say(Conversation c, Message message) {

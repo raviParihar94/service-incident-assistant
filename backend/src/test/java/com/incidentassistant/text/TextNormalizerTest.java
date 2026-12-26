@@ -9,7 +9,7 @@ class TextNormalizerTest {
     @Test
     void replacesOnlyWholeGlossaryWords() {
         assertThat(TextNormalizer.normalize("Bill shows NIL for billing", Map.of("bill", "invoice", "nil", "zero")))
-            .isEqualTo("invoice shows zero for billing");
+                .isEqualTo("invoice shows zero for billing");
     }
 
     @Test

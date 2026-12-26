@@ -27,8 +27,12 @@ class ConversationRepository {
     }
 
     UUID create(String user, Long helpScreenId) {
-        return jdbc.sql("insert into conversations(user_ref, state, help_screen_id) values (:user, 'NEW', :screen) returning id")
-            .param("user", user).param("screen", helpScreenId).query(UUID.class).single();
+        return jdbc.sql("insert into conversations(user_ref, state, help_screen_id) values (:user, 'NEW', :screen) "
+                        + "returning id")
+                .param("user", user)
+                .param("screen", helpScreenId)
+                .query(UUID.class)
+                .single();
     }
 
     Optional<Conversation> find(UUID id, Viewer viewer) {
@@ -58,10 +62,11 @@ class ConversationRepository {
         columns.put("misses", c.misses);
         columns.put("tried", json.writeValueAsString(c.tried));
         jdbc.sql("""
-            update conversations set state = :state, problem_text = :text, problem = :problem, error_code = :code, confidence = :confidence,
+            update conversations set state = :state, problem_text = :text, problem = :problem, error_code = :code,
+              confidence = :confidence,
               category_id = :category, screen_id = :screen, screen_sure = :sure, fix_id = :fix, fix_version = :version,
-              current_step = :step, steps_shown = :shown, misses = :misses, tried = cast(:tried as jsonb) where id = :id""")
-            .params(columns).update();
+              current_step = :step, steps_shown = :shown, misses = :misses, tried = cast(:tried as jsonb) where id
+                = :id""").params(columns).update();
     }
 
     void add(UUID id, Message message) {
@@ -72,17 +77,26 @@ class ConversationRepository {
         jdbc.sql("""
                 insert into messages(conversation_id, role, masked_text, payload, model_version)
                 values (:id, :role, :text, cast(:payload as jsonb), :model)""")
-            .param("id", id).param("role", message.role()).param("text", message.text())
-            .param("payload", json.writeValueAsString(message)).param("model", modelName).update();
+                .param("id", id)
+                .param("role", message.role())
+                .param("text", message.text())
+                .param("payload", json.writeValueAsString(message))
+                .param("model", modelName)
+                .update();
     }
 
     List<Message> messages(UUID id) {
-        return jdbc.sql("select payload from messages where conversation_id = :id order by id").param("id", id)
-            .query((rs, i) -> json.readValue(rs.getString(1), Message.class)).list();
+        return jdbc.sql("select payload from messages where conversation_id = :id order by id")
+                .param("id", id)
+                .query((rs, i) -> json.readValue(rs.getString(1), Message.class))
+                .list();
     }
 
     void saveFeedback(UUID id, boolean useful) {
-        jdbc.sql("insert into feedback(conversation_id, is_correct) values (:id, :useful)").param("id", id).param("useful", useful).update();
+        jdbc.sql("insert into feedback(conversation_id, is_correct) values (:id, :useful)")
+                .param("id", id)
+                .param("useful", useful)
+                .update();
     }
 
     /** Without the chats in which nothing was understood yet. */
@@ -93,11 +107,17 @@ class ConversationRepository {
                   where user_ref = :user and problem_text is not null and (problem is not null or state <> 'NEW')
                   order by lower(problem_text), created_at desc) latest
                 order by created_at desc limit 5""")
-            .param("user", user).query((rs, i) -> new RecentQuestion(rs.getObject(1, UUID.class), rs.getString(2))).list();
+                .param("user", user)
+                .query((rs, i) -> new RecentQuestion(rs.getObject(1, UUID.class), rs.getString(2)))
+                .list();
     }
 
     private Optional<Conversation> query(String sql, UUID id, Viewer viewer) {
-        return jdbc.sql(sql).param("id", id).param("user", viewer.name()).query((rs, i) -> read(rs, viewer)).optional();
+        return jdbc.sql(sql)
+                .param("id", id)
+                .param("user", viewer.name())
+                .query((rs, i) -> read(rs, viewer))
+                .optional();
     }
 
     private Conversation read(ResultSet rs, Viewer viewer) throws SQLException {

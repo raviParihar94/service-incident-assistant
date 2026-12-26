@@ -10,7 +10,8 @@ import org.springframework.stereotype.Component;
 @Component
 class Escalation {
     private static final String SORRY =
-        "Sorry, this needs the support team. I have written the ticket for you, so you do not have to type it again.";
+            "Sorry, this needs the support team. I have written the ticket for you, so you do not have "
+                    + "to type it again.";
     private static final String DEFAULT_CHECKLIST = "Screen name, error screenshot";
 
     private final ConversationRepository conversations;
@@ -46,7 +47,8 @@ class Escalation {
         lines.add("Steps already tried:");
         if (c.tried.isEmpty()) lines.add("None");
         for (int i = 0; i < c.tried.size(); i++) lines.add((i + 1) + ". " + c.tried.get(i));
-        lines.add("Please add: " + fix.map(Fix::checklist).filter(x -> !x.isBlank()).orElse(DEFAULT_CHECKLIST));
+        lines.add("Please add: "
+                + fix.map(Fix::checklist).filter(x -> !x.isBlank()).orElse(DEFAULT_CHECKLIST));
         return String.join("\n", lines);
     }
 }
