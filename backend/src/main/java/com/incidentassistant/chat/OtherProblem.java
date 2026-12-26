@@ -48,9 +48,7 @@ class OtherProblem {
     /** before: the messages up to the question whether to leave. */
     void leaveOrContinue(Conversation c, boolean leave, List<Message> before) {
         if (leave) {
-            finder.find(
-                    c,
-                    before.stream().filter(Message::fromUser).toList().getLast().text());
+            finder.find(c, lastTyped(before));
             return;
         }
         List<Button> running = before.stream()
@@ -60,6 +58,10 @@ class OtherProblem {
                 .getLast();
         conversations.add(
                 c.id, Message.bot("OK, we continue with the current problem. Please select one of these.", running));
+    }
+
+    static String lastTyped(List<Message> messages) {
+        return messages.stream().filter(Message::fromUser).toList().getLast().text();
     }
 
     private boolean startsWithFix(Conversation c, String text, String problem) {

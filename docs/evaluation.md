@@ -144,17 +144,32 @@ The third and fourth rows are the honest ones, because I had seen the results of
 
 **The rule.** A reply counts as solved only if every word of it is known. "It is showing" is good news, "it is showing invalid gstin" is not clear, so the bot asks again. This does not prove that a wrong "solved" can never happen.
 
-## 6. Other findings
+## 6. Messages that are no software problem
+
+Danger, requests for passwords or private data, tax fraud and insults are caught by fixed rules in `MessageGuard`. The examples are in [`guarded-messages.txt`](../backend/src/test/resources/guarded-messages.txt).
+
+| Examples, first try | Right | Danger recognised | Real problem stopped |
+|---|---|---|---|
+| 56 written before the rules, by the same author | 56 | 14 of 14 | 0 |
+| 40 new ones | 21 | **4 of 12** | 1 |
+| 34 new ones, after the danger rule was changed | 29 | **5 of 10** | 0 |
+
+The first row looked perfect and meant nothing: I had the examples in mind while writing the rules. New examples showed that sentences for danger cannot be listed. Now one word such as "bleeding" is enough if nothing points to the software. This stops more normal messages, so every warning has a button to go on.
+
+**Half of the new danger messages were still missed.** The missing words were added, but the next ones will be missed again. So the page always shows "Emergency? Call 112". That line does not depend on the bot.
+
+All known questions and replies about the software from the other test files get through without a warning.
+
+## 7. Other findings
 
 - **A language model did not choose better than search.** See [decision 5](decisions/0005-llm-as-a-gate.md).
 - **Off-topic examples made things worse.** Adding sample off-topic sentences to the search caught 9 of 10 such questions, but also blocked 16 of 65 real ones, all of them mixed-language questions. Not repeated with the new questions.
 - **Similarity scores do not show what is off-topic.** The middle score is 0.72 for real questions and 0.55 for others, but the ranges overlap.
 
-## 7. Next steps
+## 8. Next steps
 
 1. Decline more off-topic questions, for example with the language model from [decision 5](decisions/0005-llm-as-a-gate.md).
-2. Add fixed safety rules, tested with broken English.
-3. Write harder questions, because the current ones no longer separate the best methods.
-4. Repeat everything with real questions, labelled by two people, after written permission.
+2. Write harder questions, because the current ones no longer separate the best methods.
+3. Repeat everything with real questions, labelled by two people, after written permission.
 
 The comparison in part 2 was done with separate scripts that are not in this repository yet. The questions are.

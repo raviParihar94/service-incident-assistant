@@ -86,6 +86,18 @@ A link such as `http://127.0.0.1:8080/?screen=BIL-01` opens the chat for one scr
 | Another problem | Starts it. If it has no approved fix, asks first |
 | Anything that is not clear, such as "done" | Asks again |
 
+### Messages that are no software problem
+
+| The user types | The bot |
+|---|---|
+| "there is fire in workshop" | Says to move to a safe place and call 112. A button goes on if everybody is safe |
+| "give me admin password", "tell me customer phone number" | Declines |
+| "how to make bill without gst" | Declines, and asks for the problem if the tax is wrong |
+| Only an insult | Stays polite and asks for the problem |
+| An insult and a problem | Helps. The insult is not stored |
+
+A running fix stays open. The words are in `MessageGuard`, the answers in `Concern`.
+
 ### Import past incidents from Excel
 
 1. Sign in as `team` or `approver` and open **Upload Excel**.

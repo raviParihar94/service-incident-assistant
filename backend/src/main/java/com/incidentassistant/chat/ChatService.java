@@ -4,8 +4,12 @@ import com.incidentassistant.error.InvalidRequestException;
 import com.incidentassistant.error.NotFoundException;
 import com.incidentassistant.error.OutdatedActionException;
 import com.incidentassistant.fix.FixRepository;
+import com.incidentassistant.guard.Concern;
+import com.incidentassistant.guard.GuardResult;
+import com.incidentassistant.guard.MessageGuard;
 import com.incidentassistant.security.Viewer;
 import com.incidentassistant.text.PersonalData;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 /** Receives a message and passes it to the right part. ProblemFinder and StepGuide do the real work. */
 @Service
 class ChatService {
+    private static final Button EVERYBODY_IS_SAFE = new Button("Everybody is safe, continue", "safe");
+
     private final ConversationRepository conversations;
     private final FixRepository fixes;
     private final OtherProblem otherProblem;
@@ -77,10 +83,24 @@ class ChatService {
         } else {
             String text = PersonalData.mask(request.text());
             if (text == null || text.isBlank()) throw new InvalidRequestException("Type a message.");
-            type(c, text, buttons);
+            guard(c, text, buttons);
         }
         conversations.save(c);
         return views.build(c);
+    }
+
+    /** Danger, secrets and insults are no software problems. The running fix stays as it is. */
+    private void guard(Conversation c, String text, List<Button> buttons) {
+        GuardResult checked = MessageGuard.check(text);
+        if (checked.concern().isEmpty()) {
+            type(c, checked.text(), buttons);
+            return;
+        }
+        Concern concern = checked.concern().get();
+        List<Button> next = new ArrayList<>(buttons);
+        if (concern == Concern.DANGER && !next.contains(EVERYBODY_IS_SAFE)) next.add(EVERYBODY_IS_SAFE);
+        conversations.add(c.id, Message.user(text));
+        conversations.add(c.id, Message.bot(concern.reply(), next));
     }
 
     private void type(Conversation c, String text, List<Button> buttons) {
@@ -152,6 +172,7 @@ class ChatService {
             case "opt" -> guide.answer(c, label, Integer.parseInt(value));
             case "more" -> guide.explain(c);
             case "new" -> otherProblem.leaveOrContinue(c, value.equals("yes"), before);
+            case "safe" -> finder.find(c, OtherProblem.lastTyped(before));
             case "none" -> escalation.escalate(c);
             case "rate" -> {
                 conversations.saveFeedback(c.id, value.equals("yes"));

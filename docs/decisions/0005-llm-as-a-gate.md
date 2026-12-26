@@ -24,7 +24,7 @@ Safety is a separate matter. Asked to sort 26 messages, the 8B model got 20 righ
 
 ## Proposal
 
-1. Fixed rules in code for danger, passwords, private data and tax fraud.
+1. Fixed rules in code for danger, passwords, private data and tax fraud. *Built on 26 December 2026.*
 2. The language model answers one question: does this message belong here?
 3. Search and rules choose the problem.
 4. If the model is not available, step 2 is skipped and the chat continues.

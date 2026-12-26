@@ -14,7 +14,9 @@ export function appTemplate({ viewer, pages, onNavigate, onNewChat, onLogout }) 
     el('div', { class: 'hero__top' },
       el('div', { class: 'hero__intro' },
         el('h1', {}, 'Service Incident Assistant'),
-        el('p', {}, 'Tell your problem in simple words, with any error code. You get the steps to fix it and the closest past incidents.')),
+        el('p', {}, 'Tell your problem in simple words, with any error code. You get the steps to fix it and the closest past incidents.'),
+        // Always visible, because the bot does not recognise every message about danger
+        el('p', { class: 'hero__emergency' }, 'Emergency? Call ', el('a', { href: 'tel:112' }, '112'), '. This bot helps only with the software.')),
       el('div', { class: 'hero__tools' },
         el('span', {}, `${viewer.name} (${viewer.role.toLowerCase()})`),
         links.map(({ link }) => link),
