@@ -37,6 +37,11 @@ class SimpleWordsService {
         this.transaction = new TransactionTemplate(transactions);
     }
 
+    /** The browser asks after every explanation, also when this is switched off. */
+    boolean isAvailable() {
+        return rewriter.enabled();
+    }
+
     Optional<ChatView> addSimpleWords(Viewer viewer, UUID id) {
         Conversation c = conversations.find(id, viewer).orElseThrow(NotFoundException::new);
         List<Message> before = conversations.messages(id);

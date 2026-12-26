@@ -1,9 +1,8 @@
 import { el } from '../lib/dom.js';
+import { formatTime } from '../lib/format.js';
 import { button } from '../atoms/button.js';
 import { note } from '../atoms/text.js';
 import { accuracySummary, answerTable, liveSummary, triadSummary } from '../organisms/accuracy-report.js';
-
-const when = (instant) => new Date(instant).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 export function accuracyPage({ api }) {
   const summary = el('div');
@@ -35,7 +34,7 @@ export function accuracyPage({ api }) {
     answers.replaceChildren(...(page.latest ? [el('h2', {}, 'Every test question'), answerTable(page.latest.answers)] : []));
     parts.replaceChildren(...(page.latest ? triadSummary(page.latest, page.live) : [note('Run a check to see the three measures.')]));
     live.replaceChildren(liveSummary(page.live));
-    history.replaceChildren(...page.history.map((past) => el('li', {}, `${past.accuracy}% on ${when(past.at)}, by ${past.runBy}`)));
+    history.replaceChildren(...page.history.map((past) => el('li', {}, `${past.accuracy}% on ${formatTime(past.at)}, by ${past.runBy}`)));
   }
 
   return {

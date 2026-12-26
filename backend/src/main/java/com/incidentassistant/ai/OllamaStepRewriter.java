@@ -24,6 +24,11 @@ class OllamaStepRewriter implements StepRewriter {
     }
 
     @Override
+    public boolean enabled() {
+        return settings.enabled() && settings.simpleWords();
+    }
+
+    @Override
     public String modelName() {
         return settings.chatModel();
     }
@@ -40,7 +45,9 @@ class OllamaStepRewriter implements StepRewriter {
                         message(OllamaApi.Message.Role.SYSTEM, RULES),
                         message(OllamaApi.Message.Role.USER, "Approved step:\n" + source + asked)))
                 .build();
-        return ollama.chat(request).map(String::strip).filter(answer -> AnswerGuard.isSafe(answer, source));
+        return ollama.chat(AiCall.Purpose.SIMPLER_WORDS, request)
+                .map(String::strip)
+                .filter(answer -> AnswerGuard.isSafe(answer, source));
     }
 
     private static OllamaApi.Message message(OllamaApi.Message.Role role, String text) {
