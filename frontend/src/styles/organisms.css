@@ -77,3 +77,12 @@
   .answers td { display: block; padding: 0; border: 0; }
   .answers td[data-label]::before { content: attr(data-label) ": "; color: var(--dim); }
 }
+
+.request { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.request summary { display: grid; gap: 2px; cursor: pointer; }
+.request__question { overflow-wrap: anywhere; }
+.request__answer { white-space: pre-line; overflow-wrap: anywhere; }
+.request:not([open]) .request__answer { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.request dl { margin: 10px 0 0; }
+.request dt { font-weight: 700; }
+.request dd { margin: 0 0 8px; overflow-wrap: anywhere; }

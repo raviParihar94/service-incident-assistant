@@ -86,6 +86,15 @@ A link such as `http://127.0.0.1:8080/?screen=BIL-01` opens the chat for one scr
 | Another problem | Starts it. If it has no approved fix, asks first |
 | Anything that is not clear, such as "done" | Asks again |
 
+### See every request
+
+`team` and `approver` find the page **Requests**. For each message it shows the question, the answer, the time and the AI tokens. Open a row to see the decision, the options, the five closest incidents with their similarity, and every call to the AI.
+
+- Tokens come from Ollama itself. Without `simple-words` the AI only reads, so there are no output tokens.
+- "0 AI tokens, answer remembered": the same question was asked shortly before.
+- "AI tokens in the background": reading incidents, checking the accuracy or opening a chat.
+- The log is in the tables `request_log` and `ai_calls`. It is never deleted automatically. A deleted chat takes its entries with it.
+
 ### Import past incidents from Excel
 
 1. Sign in as `team` or `approver` and open **Upload Excel**.

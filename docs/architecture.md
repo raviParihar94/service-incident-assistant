@@ -42,6 +42,7 @@ It is one deployable application. The load is small and the parts share one data
 | `incident` | Past incidents: search, totals, steps followed |
 | `upload` | Reads and checks Excel files |
 | `quality` | Measures accuracy with fixed questions, split into context relevance, groundedness and answer relevance |
+| `observe` | One log entry for each request, with its AI calls and tokens |
 | `ai` | The only package that knows about Ollama, behind two interfaces |
 | `security`, `text`, `error` | Roles, hiding personal data, HTTP errors |
 
@@ -95,7 +96,8 @@ I list these because they decide what comes next.
 3. **Login is a demo** with three shared accounts. Wrong passwords are limited for each name and address, but the count is in memory and an attacker with many addresses is not stopped. It should be replaced by the organisation's single sign-on.
 4. **No filter for unsafe or off-topic messages.** The bot cannot invent an answer, but it can offer an unrelated option.
 5. **Scale is not measured.** The data set has hundreds of incidents. There is no index for the similarity searches.
-6. **One server**, no automatic backup, no alerts.
+6. **One server**, no automatic backup, no alerts. The Requests page shows every request with its time and AI tokens, but somebody has to look at it.
+7. **The request log contains what users type.** Phone numbers and similar data are hidden, names are not. A rule for how long it is kept is still needed.
 
 ## What would change with tens of thousands of tickets
 

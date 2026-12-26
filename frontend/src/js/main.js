@@ -3,6 +3,7 @@ import { incidentFromUrl } from './lib/incident-link.js';
 import { accuracyPage } from './pages/accuracy-page.js';
 import { chatPage } from './pages/chat-page.js';
 import { fixesPage } from './pages/fixes-page.js';
+import { requestsPage } from './pages/requests-page.js';
 import { uploadPage } from './pages/upload-page.js';
 import { appTemplate } from './templates/app-template.js';
 
@@ -23,7 +24,12 @@ const pages = {
   }),
 };
 if (viewer.role !== 'DEALER') {
-  Object.assign(pages, { fixes: fixesPage({ api, viewer }), upload: uploadPage({ api, viewer }), accuracy: accuracyPage({ api }) });
+  Object.assign(pages, {
+    fixes: fixesPage({ api, viewer }),
+    upload: uploadPage({ api, viewer }),
+    accuracy: accuracyPage({ api }),
+    requests: requestsPage({ api }),
+  });
 }
 
 let current = 'chat';
