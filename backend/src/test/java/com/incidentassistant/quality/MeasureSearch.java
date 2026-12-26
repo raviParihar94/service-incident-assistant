@@ -61,8 +61,8 @@ class MeasureSearch {
     @Test
     void measure() throws Exception {
         jdbc.sql("delete from tickets where ticket_no not like 'SIM-%'").update(); // they have no label
-        String missing = "select count(*) from tickets t where not exists"
-                + " (select 1 from phrase_vectors v where v.phrase = t.clean_text)";
+        String missing = "select count(*) from tickets t where 2 > (select count(*) from phrase_vectors v"
+                + " where v.phrase in (t.clean_text, t.full_text)) and t.full_text is distinct from t.clean_text";
         while (jdbc.sql(missing).query(Integer.class).single() > 0) Thread.sleep(200);
         report("as in the chat", q -> similar.find(q.text(), typeOf(q.text())));
         report("by words only", q -> incidents.similarByWords(normalizer.normalize(q.text()), null));

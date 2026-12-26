@@ -18,14 +18,17 @@ class PhraseVectors {
     private static final String FIX_PHRASES =
             "select distinct p as phrase from fixes f cross join lateral unnest(f.search_phrases) p "
                     + "where f.status = 'APPROVED'";
-    private static final String TICKETS = "select distinct clean_text as phrase from tickets";
+    private static final String TICKETS =
+            "select clean_text as phrase from tickets union select full_text from tickets where full_text is not null";
 
     private final JdbcClient jdbc;
     private final MeaningEncoder encoder;
+    private final FullTexts fullTexts;
     private final AtomicBoolean encodingTickets = new AtomicBoolean();
     private volatile boolean ticketsReady;
 
-    PhraseVectors(JdbcClient jdbc, MeaningEncoder encoder) {
+    PhraseVectors(JdbcClient jdbc, MeaningEncoder encoder, FullTexts fullTexts) {
+        this.fullTexts = fullTexts;
         this.jdbc = jdbc;
         this.encoder = encoder;
     }
@@ -58,6 +61,7 @@ class PhraseVectors {
             boolean done = false;
             ticketsReady = true; // set first, so incidents that arrive meanwhile can set it back to false
             try {
+                fullTexts.fillMissing();
                 done = encodeMissing(TICKETS);
             } finally {
                 if (!done) ticketsReady = false;

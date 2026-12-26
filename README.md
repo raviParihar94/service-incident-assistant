@@ -29,9 +29,9 @@ A chat assistant that helps vehicle service centre staff fix common software pro
 
 ## Three results worth knowing
 
-1. **A hard test changed the picture.** Counting only the type, the search looked almost perfect. Counting the same problem, with questions in other words, the first incident is right for 37% and one of the first five for 67%. This is the present goal.
+1. **A hard test changed the picture.** Counting only the type, the search looked almost perfect. Counting the same problem, with questions in other words, the first incident was right for 37%. Searching the solution and the steps too raised it to 47%, and one of the first five is right for 69%. This is the present goal.
 2. **Rules after the search hid good results.** The right type is in the top 3 for all 65 test questions, but strict rules hid it from users. Changing only the rules raised useful answers from 17 to 30 of 30.
-3. **A language model was not better at choosing the problem.** It was better at noticing questions that do not belong here.
+3. **A language model was not better at choosing the problem,** and made the order of the incidents worse. It was better at noticing questions that do not belong here.
 
 These come from small, made-up test sets. The [evaluation](docs/evaluation.md) explains the limits.
 
