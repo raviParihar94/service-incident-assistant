@@ -12,7 +12,10 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Reads and checks an Excel file, reports what would happen, and saves it when an approver says so. The file is not kept. */
+/**
+ * Reads and checks an Excel file, reports what would happen, and saves it when an approver says so. The file is
+ * not kept.
+ */
 @Service
 class UploadService {
     private static final int PROBLEMS_SHOWN = 50;

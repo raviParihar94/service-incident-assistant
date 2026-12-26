@@ -5,14 +5,17 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Checks that a question is about the same thing as a known problem. "gate pass not generated" and "irn not generated" look
+ * Checks that a question is about the same thing as a known problem. "gate pass not generated" and "irn not
+ * generated" look
  * alike, but only one of them is about the IRN.
  */
 final class QuestionSubject {
     /** Words that say nothing about the subject. */
     private static final Set<String> FILLERS = Set.copyOf(List.of("""
-        a an the is are am was were be been do does did has have had i we me my our you your he she it its this that these there
-        in on of to for from at by with and or but as after before since when while now today yesterday morning again still also
+        a an the is are am was were be been do does did has have had i we me my our you your he she it its this
+        that these there
+        in on of to for from at by with and or but as after before since when while now today yesterday morning
+        again still also
         please pls sir madam hi hello help need want get gets getting got come comes coming came happen happening
         not no cannot cant can unable dont doesnt didnt me
         work works working worked fail fails failed failing say says button
@@ -23,7 +26,10 @@ final class QuestionSubject {
 
     private QuestionSubject() {}
 
-    /** Every subject word of the question must belong to the problem, and one whole phrase of the problem must be in the question. */
+    /**
+     * Every subject word of the question must belong to the problem, and one whole phrase of the problem must be
+     * in the question.
+     */
     static boolean fits(String question, List<String> phrases, List<String> screens) {
         List<String> asked = subjectWords(question);
         List<String> known = Stream.concat(phrases.stream(), screens.stream())

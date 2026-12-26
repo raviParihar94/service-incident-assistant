@@ -16,8 +16,8 @@ class MeasureWithOllama extends ApiTest {
 
     @Test
     void printTuneQuestions() throws InterruptedException {
-        String missing =
-                "select count(*) from tickets t where not exists (select 1 from phrase_vectors v where v.phrase = t.clean_text)";
+        String missing = "select count(*) from tickets t where not exists (select 1 from phrase_vectors v where "
+                + "v.phrase = t.clean_text)";
         for (int i = 0; i < 300 && jdbc.sql(missing).query(Integer.class).single() > 0; i++) Thread.sleep(100);
         AccuracyReport report = accuracy.measure(QuestionSet.TUNE);
         report.answers()

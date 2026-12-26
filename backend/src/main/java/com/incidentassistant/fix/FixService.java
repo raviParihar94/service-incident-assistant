@@ -11,7 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * A new or changed fix is a DRAFT. The chat uses it only after another person approved it. A fix that was approved once is never
+ * A new or changed fix is a DRAFT. The chat uses it only after another person approved it. A fix that was approved
+ * once is never
  * changed or deleted, so a mistake can be undone.
  */
 @Service

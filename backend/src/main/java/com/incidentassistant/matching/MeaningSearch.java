@@ -12,7 +12,10 @@ import org.springframework.stereotype.Repository;
 /** Search by meaning, for when the words differ. Empty when the AI is off. */
 @Repository
 class MeaningSearch {
-    /** The fix of each type that this user may see. If a type has several problems, tickets cannot tell which one is meant. */
+    /**
+     * The fix of each type that this user may see. If a type has several problems, tickets cannot tell which one
+     * is meant.
+     */
     private static final String TYPE_PROBLEMS = """
         select f.category_id, min(f.problem) as problem, count(distinct lower(f.problem)) as problems from fixes f
         where""" + FixRepository.VISIBLE + "group by f.category_id";
@@ -42,9 +45,11 @@ class MeaningSearch {
                 select min(s.problem) as problem, %s as score from (
                   select f.problem, p as phrase from fixes f cross join lateral unnest(f.search_phrases) p where %s
                   union all
-                  select x.problem, t.clean_text from tickets t join (%s) x on x.category_id = t.category_id and x.problems = 1) s
+                  select x.problem, t.clean_text from tickets t join (%s) x on x.category_id = t.category_id and
+                    x.problems = 1) s
                 join phrase_vectors v on v.phrase = s.phrase and v.model = :model
-                group by lower(s.problem) order by score desc, problem""".formatted(SCORE, FixRepository.VISIBLE, TYPE_PROBLEMS), vector, internal)
+                group by lower(s.problem) order by score desc,
+                  problem""".formatted(SCORE, FixRepository.VISIBLE, TYPE_PROBLEMS), vector, internal)
                 .query((rs, i) -> new Candidate(rs.getString("problem"), rs.getDouble("score")))
                 .list();
     }
@@ -53,7 +58,8 @@ class MeaningSearch {
         return search("""
                 select c.id, c.name, %s as score from tickets t join categories c on c.id = t.category_id
                 join phrase_vectors v on v.phrase = t.clean_text and v.model = :model
-                where c.id not in (select category_id from (%s) x) group by c.id, c.name order by score desc, c.name""".formatted(SCORE, TYPE_PROBLEMS), vector, internal)
+                where c.id not in (select category_id from (%s) x) group by c.id, c.name order by score desc,
+                  c.name""".formatted(SCORE, TYPE_PROBLEMS), vector, internal)
                 .query((rs, i) -> new TypeCandidate(rs.getLong("id"), rs.getString("name"), rs.getDouble("score")))
                 .list();
     }

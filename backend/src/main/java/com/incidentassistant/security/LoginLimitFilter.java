@@ -17,9 +17,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 class LoginLimitFilter extends OncePerRequestFilter {
     /** The login page of Spring Security has only one fixed error text, so this is a page of its own. */
     private static final String PAGE = """
-        <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Please wait</title></head>
+        <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport"
+          content="width=device-width"><title>Please wait</title></head>
         <body style="font-family: sans-serif; max-width: 22rem; margin: 3rem auto; padding: 0 1rem">
-        <h1>Please wait</h1><p>Too many wrong passwords. Please wait %d minutes.</p><p><a href="/login">Back to the login</a></p></body></html>
+        <h1>Please wait</h1><p>Too many wrong passwords. Please wait %d minutes.</p><p><a href="/login">Back to the
+          login</a></p></body></html>
         """.formatted(LoginAttempts.WAIT.toMinutes());
 
     private static final RequestMatcher LOGIN =

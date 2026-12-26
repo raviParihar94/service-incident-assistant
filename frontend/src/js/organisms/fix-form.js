@@ -6,6 +6,14 @@ import { stepField } from '../molecules/step-field.js';
 
 const AUDIENCES = [['ALL', 'Dealers and our team'], ['INTERNAL', 'Only our team']];
 
+const TEXT_FIELDS = ['problem', 'type', 'screen', 'errorCode', 'likelyCause', 'checklist'];
+const BLANK = { id: null, phrases: [], audience: 'ALL', steps: [{}] };
+
+function title(fix) {
+  if (!fix) return 'Add a new fix';
+  return fix.id ? 'Edit fix' : 'Draft a fix';
+}
+
 export function fixForm({ onSave }) {
   const fields = {
     problem: field({ label: 'Problem', hint: 'Write it the way a user will say it', required: true, maxlength: 120, list: 'known-problems', placeholder: 'Warranty claim not showing' }),
@@ -43,13 +51,14 @@ export function fixForm({ onSave }) {
   }
 
   function fill(fix) {
-    editingId = fix?.id ?? null;
-    for (const name of ['problem', 'type', 'screen', 'errorCode', 'likelyCause', 'checklist']) fields[name].control.value = fix?.[name] ?? '';
-    fields.phrases.control.value = (fix?.phrases ?? []).join('\n');
-    fields.audience.control.value = fix?.audience ?? 'ALL';
-    steps = (fix?.steps ?? [{}]).map(newStep);
+    const values = { ...BLANK, ...fix };
+    editingId = values.id;
+    for (const name of TEXT_FIELDS) fields[name].control.value = values[name] ?? '';
+    fields.phrases.control.value = values.phrases.join('\n');
+    fields.audience.control.value = values.audience;
+    steps = values.steps.map(newStep);
     drawSteps();
-    heading.textContent = editingId ? 'Edit fix' : fix ? 'Draft a fix' : 'Add a new fix';
+    heading.textContent = title(fix);
     about.textContent = '';
     status.textContent = '';
   }

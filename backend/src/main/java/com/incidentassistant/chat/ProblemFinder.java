@@ -150,7 +150,10 @@ class ProblemFinder {
                             "Sorry, I did not understand. Please type the screen name and the error message you see."));
     }
 
-    /** The user named the screen or came from a help link. A screen name that is part of the problem name does not count. */
+    /**
+     * The user named the screen or came from a help link. A screen name that is part of the problem name does not
+     * count.
+     */
     private Optional<Fix> onKnownScreen(Conversation c, String problem, List<Fix> found) {
         String text = normalizer.normalize(c.problemText);
         List<String> ownWords = new ArrayList<>(List.of(normalizer.normalize(problem)));

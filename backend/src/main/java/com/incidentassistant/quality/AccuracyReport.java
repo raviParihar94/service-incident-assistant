@@ -5,7 +5,8 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * All values in percent. accuracy: right answer or right option. relevance: context relevance, similar incidents of the right type.
+ * All values in percent. accuracy: right answer or right option. relevance: context relevance, similar incidents of
+ * the right type.
  * answerRelevance: how much of what the bot showed is about the question, null in checks saved before it was measured.
  */
 record AccuracyReport(

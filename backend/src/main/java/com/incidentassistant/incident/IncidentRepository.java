@@ -98,9 +98,9 @@ public class IncidentRepository {
 
     /** One past ticket in full. Open tickets are not shown, the same as in the chat. */
     Optional<IncidentDetail> closed(String ticketNo) {
-        return jdbc.sql(
-                        "select t.*, c.name as type from tickets t join categories c on c.id = t.category_id where t.ticket_no = :no and t."
-                                + CLOSED.strip())
+        return jdbc.sql("select t.*, c.name as type from tickets t join categories c on c.id = t.category_id where "
+                        + "t.ticket_no = :no and t."
+                        + CLOSED.strip())
                 .param("no", ticketNo)
                 .query((rs, i) -> {
                     String solution = SolutionNote.usefulOrNull(rs.getString("resolution_notes"));
@@ -120,9 +120,9 @@ public class IncidentRepository {
 
     /** How many of the 5 closest tickets are of this type. */
     public int agreement(String question, long categoryId) {
-        return jdbc.sql(
-                        "select count(*) from (select category_id from tickets where" + CLOSED
-                                + "order by similarity(clean_text, :question) desc limit 5) closest where category_id = :category")
+        return jdbc.sql("select count(*) from (select category_id from tickets where" + CLOSED
+                        + "order by similarity(clean_text, :question) desc limit 5) closest where category_id = "
+                        + ":category")
                 .param("question", question)
                 .param("category", categoryId)
                 .query(Integer.class)
@@ -134,7 +134,8 @@ public class IncidentRepository {
         return jdbc.sql("""
                 with recent as (select * from tickets where created_at > (select max(created_at) - :days from tickets))
                 select c.name as type, count(*) as n, max(r.created_at)::text as last_seen,
-                  array(select trim(x.resolution_notes) from recent x where x.category_id = c.id and x.resolution_notes is not null
+                  array(select trim(x.resolution_notes) from recent x where x.category_id = c.id and
+                    x.resolution_notes is not null
                     group by 1 order by count(*) desc, 1) as solutions,
                   mode() within group (order by r.title) as title,
                   (select min(f.problem) from fixes f where f.category_id = c.id and f.status = 'APPROVED') as problem
@@ -174,9 +175,11 @@ public class IncidentRepository {
         return jdbc.sql("""
                 select min(f.problem) from fixes f
                 left join (select lower(problem) p, count(*) n from conversations
-                  where problem is not null and created_at > now() - interval '30 days' group by 1) a on a.p = lower(f.problem)
+                  where problem is not null and created_at > now() - interval '30 days' group by 1) a on a.p =
+                    lower(f.problem)
                 left join (select category_id, count(*) n from tickets group by 1) t on t.category_id = f.category_id
                 where f.status = 'APPROVED' and f.audience = 'ALL'
-                group by lower(f.problem) order by max(coalesce(a.n, 0)) desc, max(coalesce(t.n, 0)) desc, 1 limit 6""").query(String.class).list();
+                group by lower(f.problem) order by max(coalesce(a.n, 0)) desc, max(coalesce(t.n, 0)) desc, 1 limit
+                  6""").query(String.class).list();
     }
 }

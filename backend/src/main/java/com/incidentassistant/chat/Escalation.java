@@ -10,7 +10,8 @@ import org.springframework.stereotype.Component;
 @Component
 class Escalation {
     private static final String SORRY =
-            "Sorry, this needs the support team. I have written the ticket for you, so you do not have to type it again.";
+            "Sorry, this needs the support team. I have written the ticket for you, so you do not have "
+                    + "to type it again.";
     private static final String DEFAULT_CHECKLIST = "Screen name, error screenshot";
 
     private final ConversationRepository conversations;

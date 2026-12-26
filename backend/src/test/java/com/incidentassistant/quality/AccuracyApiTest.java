@@ -41,8 +41,10 @@ class AccuracyApiTest extends ApiTest {
         jdbc.sql("insert into accuracy_runs(accuracy, report, run_by) values (84, cast(:r as jsonb), 'old')")
                 .param(
                         "r",
-                        "{\"accuracy\":84,\"relevance\":78,\"total\":1,\"correct\":1,\"offered\":0,\"missed\":0,\"wrong\":0,\"aiUsed\":true,\"answers\":["
-                                + "{\"question\":\"a\",\"expected\":\"b\",\"answered\":[\"b\"],\"outcome\":\"CORRECT\",\"relevance\":80}]}")
+                        "{\"accuracy\":84,\"relevance\":78,\"total\":1,\"correct\":1,\"offered\":0,\"missed\":0,"
+                                + "\"wrong\":0,\"aiUsed\":true,\"answers\":["
+                                + "{\"question\":\"a\",\"expected\":\"b\",\"answered\":[\"b\"],\"outcome\":\"CORRECT\","
+                                + "\"relevance\":80}]}")
                 .update();
         var page = call("team", HttpMethod.GET, URL, null);
         jdbc.sql("delete from accuracy_runs where run_by = 'old'").update();
@@ -57,8 +59,8 @@ class AccuracyApiTest extends ApiTest {
         assertThat(live.get("stepsChecked").asInt())
                 .isPositive()
                 .isEqualTo(live.get("stepsGrounded").asInt());
-        jdbc.sql(
-                        "update messages set payload = jsonb_set(payload, '{step,instruction}', '\"Invented step\"') where payload->>'kind' = 'STEP' and conversation_id = ?::uuid")
+        jdbc.sql("update messages set payload = jsonb_set(payload, '{step,instruction}', '\"Invented "
+                        + "step\"') where payload->>'kind' = 'STEP' and conversation_id = ?::uuid")
                 .param(r.id())
                 .update();
         live = call("team", HttpMethod.GET, URL, null).body().get("live");

@@ -61,7 +61,8 @@ class StepGuide {
                                 () -> conversations.add(
                                         c.id,
                                         Message.bot(
-                                                "This is the first step. Please select one of these, or type your problem again.",
+                                                "This is the first step. Please select one of these,"
+                                                        + " or type your problem again.",
                                                 optionButtons(step)))));
     }
 

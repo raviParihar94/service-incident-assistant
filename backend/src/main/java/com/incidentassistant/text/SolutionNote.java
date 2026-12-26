@@ -13,7 +13,8 @@ public final class SolutionNote {
     /** Words about closing a ticket, not about the work. */
     private static final Set<String> CLOSING_TALK = Set.copyOf(List.of("""
         issue issues problem incident ticket case request query complaint call calls
-        resolved resolve solved solve fixed fix closed close closing completed complete done sorted rectified attended successfully
+        resolved resolve solved solve fixed fix closed close closing completed complete done sorted rectified
+        attended successfully
         a an the is are was were has have had been be it its this that these i we he she they our their my your
         as per by to from with of for on in at over so hence thus therefore now and or but no not any none
         user users customer client dealer party team support side end

@@ -24,11 +24,20 @@ public class ProblemMatcher {
     private static final double SAME_MEANING = 0.55;
     private static final double SAME_TYPE = 0.7;
     private static final double TYPE_GAP = 0.06;
-    /** From here on a type without a fix is offered. Most off-topic questions on the TUNE list are near or below this. */
+    /**
+     * From here on a type without a fix is offered. Most off-topic questions on the TUNE list are near or below
+     * this.
+     */
     private static final double KNOWN_TYPE = 0.58;
-    /** An option this much further away in meaning than the best one is noise. The right one was never lost on the TUNE questions. */
+    /**
+     * An option this much further away in meaning than the best one is noise. The right one was never lost on the
+     * TUNE questions.
+     */
     private static final double OPTION_GAP = 0.08;
-    /** A problem with a fix helps the user more than a type without one, so the best one may be a little further away. */
+    /**
+     * A problem with a fix helps the user more than a type without one, so the best one may be a little further
+     * away.
+     */
     private static final double FIX_GAP = 0.1;
 
     private static final int MAX_CHOICES = 3;
@@ -71,7 +80,10 @@ public class ProblemMatcher {
         return options.isEmpty() ? new MatchResult.Unknown() : new MatchResult.Choices(options);
     }
 
-    /** Tells whether the user typed a new problem in the middle of a conversation. running: the problem that does not count as new, or null. */
+    /**
+     * Tells whether the user typed a new problem in the middle of a conversation. running: the problem that does
+     * not count as new, or null.
+     */
     public boolean looksLikeNewProblem(String text, String running, boolean internal, double atLeast) {
         List<Candidate> ranked = words.rank(normalizer.normalize(text), internal);
         return best(ranked) >= atLeast && !ranked.getFirst().problem().equals(running)
@@ -96,7 +108,10 @@ public class ProblemMatcher {
         return best(ranked) >= CLEAR && best(ranked) - second >= CLEAR_GAP;
     }
 
-    /** A ticket of this type can be written without asking: past tickets match well and no other type or problem is nearly as close. */
+    /**
+     * A ticket of this type can be written without asking: past tickets match well and no other type or problem is
+     * nearly as close.
+     */
     static Optional<TypeCandidate> typeWithoutFix(Meanings meaning) {
         List<TypeCandidate> types = meaning.noFixTypes();
         double next = Math.max(
@@ -109,7 +124,8 @@ public class ProblemMatcher {
     }
 
     /**
-     * The closest by meaning, then the best by words, then the rest. Unrelated options make a user doubt the right one, so only
+     * The closest by meaning, then the best by words, then the rest. Unrelated options make a user doubt the right
+     * one, so only
      * those close to the best meaning stay. byWords: may be null.
      */
     static List<Choice> options(Meanings meaning, String byWords) {

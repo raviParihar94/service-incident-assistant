@@ -131,7 +131,7 @@ Open a new PowerShell window between the two commands, and restart the app after
 
 - All checks, with Docker running: `powershell -ExecutionPolicy Bypass -File scripts\check.ps1`. See [CONTRIBUTING](../CONTRIBUTING.md) for the way of working.
 - Backend tests only: `.\backend\mvnw.cmd -f backend/pom.xml test`
-- Frontend tests, with Node 22 or newer: `npm test` in `frontend`. There is nothing to install.
+- Frontend tests, with Node 22 or newer: `npm test` in `frontend`. The tests need nothing else. `npm ci` installs ESLint for `npm run lint`. The app itself uses no npm packages.
 - From an IDE: run `App.java` with the project folder as the working directory.
 
 | Folder in `frontend/src` | Contents |

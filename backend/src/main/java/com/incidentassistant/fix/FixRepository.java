@@ -76,8 +76,10 @@ public class FixRepository {
     Fix insert(FixDraft draft, String user) {
         long screenId = idOf("screens", draft.screen());
         long id = jdbc.sql("""
-                insert into fixes(category_id, screen_id, problem, phrases, search_phrases, likely_cause, checklist, audience, status, created_by, changed_by)
-                values (:category, :screen, :problem, :phrases, :search, :cause, :checklist, :audience, 'DRAFT', :user, :user) returning id""")
+                insert into fixes(category_id, screen_id, problem, phrases, search_phrases, likely_cause,
+                  checklist, audience, status, created_by, changed_by)
+                values (:category, :screen, :problem, :phrases, :search, :cause, :checklist, :audience, 'DRAFT',
+                  :user, :user) returning id""")
                 .params(columns(draft, screenId))
                 .param("user", user)
                 .query(Long.class)
@@ -89,7 +91,8 @@ public class FixRepository {
     Fix update(long id, FixDraft draft, String user) {
         long screenId = idOf("screens", draft.screen());
         jdbc.sql("""
-                update fixes set category_id = :category, screen_id = :screen, problem = :problem, phrases = :phrases, search_phrases = :search,
+                update fixes set category_id = :category, screen_id = :screen, problem = :problem, phrases =
+                  :phrases, search_phrases = :search,
                   likely_cause = :cause, checklist = :checklist, audience = :audience, changed_by = :user,
                   version = version + 1 where id = :id""")
                 .params(columns(draft, screenId))

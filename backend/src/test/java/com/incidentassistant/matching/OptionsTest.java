@@ -7,9 +7,9 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class OptionsTest {
-    private static final Candidate RECEIPT = new Candidate("Receipt", 0.80),
-            IRN = new Candidate("IRN", 0.75),
-            STOCK = new Candidate("Stock", 0.60);
+    private static final Candidate RECEIPT = new Candidate("Receipt", 0.80);
+    private static final Candidate IRN = new Candidate("IRN", 0.75);
+    private static final Candidate STOCK = new Candidate("Stock", 0.60);
 
     private static List<String> options(Meanings meaning, String byWords) {
         return ProblemMatcher.options(meaning, byWords).stream()

@@ -128,8 +128,8 @@ class ChatApiTest extends ApiTest {
     void personalDataIsNeverStored() {
         Reply r = ask("dealer", "irn not generated call 9000000000");
         assertThat(r.body().toString()).contains("[PHONE]").doesNotContain("9000000000");
-        assertThat(jdbc.sql(
-                                "select count(*) from messages where payload::text like '%9000000000%' or masked_text like '%9000000000%'")
+        assertThat(jdbc.sql("select count(*) from messages where payload::text like '%9000000000%' or masked_text like "
+                                + "'%9000000000%'")
                         .query(Long.class)
                         .single())
                 .isZero();
@@ -236,8 +236,9 @@ class ChatApiTest extends ApiTest {
     /** The demo data ends on 27 November. The list covers the 30 days that end with the newest ticket. */
     @Test
     void aNewMonthDoesNotEmptyTheTop15() {
-        String add =
-                "insert into tickets(ticket_no, category_id, title, clean_text, status, created_at, source) select 'TOP-' || ?, id, 'Top test', 'top test', 'Closed', ?::date, 'SYNTHETIC' from categories where name = 'Reports'";
+        String add = "insert into tickets(ticket_no, category_id, title, clean_text, status, created_at, source) "
+                + "select 'TOP-' || ?, id, 'Top test', 'top test', 'Closed', ?::date, 'SYNTHETIC' from "
+                + "categories where name = 'Reports'";
         int before = countOf("Reports");
         jdbc.sql(add).params(1, "2026-12-01").update();
         jdbc.sql(add).params(2, "2026-11-02").update();

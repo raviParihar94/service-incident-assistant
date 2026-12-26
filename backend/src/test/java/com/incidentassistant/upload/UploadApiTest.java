@@ -33,8 +33,8 @@ class UploadApiTest extends ApiTest {
     }
 
     Map<String, Object> saved(String ticketNo) {
-        return jdbc.sql(
-                        "select t.*, t.created_at::text as day, c.name as type from tickets t join categories c on c.id = t.category_id where ticket_no = ?")
+        return jdbc.sql("select t.*, t.created_at::text as day, c.name as type from tickets t join categories c on "
+                        + "c.id = t.category_id where ticket_no = ?")
                 .param(ticketNo)
                 .query()
                 .singleRow();

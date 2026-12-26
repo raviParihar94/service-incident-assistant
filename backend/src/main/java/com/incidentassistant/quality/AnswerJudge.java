@@ -21,7 +21,10 @@ final class AnswerJudge {
         };
     }
 
-    /** How much of the answer is about the question, in percent. One right option among three unrelated ones counts as a third. */
+    /**
+     * How much of the answer is about the question, in percent. One right option among three unrelated ones counts
+     * as a third.
+     */
     static int relevance(TestQuestion question, MatchResult result) {
         return switch (judge(question, result)) {
             case CORRECT -> 100;

@@ -223,8 +223,8 @@ class LocalAiTest extends ApiTest {
 
     /** After a failure the app encodes again when the next unclear question arrives, so waiting alone is not enough. */
     void waitForTicketVectors() throws InterruptedException {
-        String missing =
-                "select count(*) from tickets t where not exists (select 1 from phrase_vectors v where v.phrase = t.clean_text)";
+        String missing = "select count(*) from tickets t where not exists (select 1 from phrase_vectors v where "
+                + "v.phrase = t.clean_text)";
         for (int i = 0; i < 100 && jdbc.sql(missing).query(Integer.class).single() > 0; i++) {
             if (i % 10 == 0) ask("dealer", "qwxz vvkk");
             Thread.sleep(100);
@@ -243,12 +243,13 @@ class LocalAiTest extends ApiTest {
 
     @Test
     void simpleWordsAreAddedAfterApprovedExplanationWithSameButtons() {
-        Reply before = explained(), r = explain(before);
+        Reply before = explained();
+        Reply r = explain(before);
         assertThat(r.last().get("kind").asString()).isEqualTo("AI");
         assertThat(r.last().get("text").asString()).isEqualTo(reply);
         assertThat(r.last().get("buttons")).isEqualTo(before.last().get("buttons"));
-        assertThat(jdbc.sql(
-                                "select count(*) from messages where conversation_id = ?::uuid and model_version is not null")
+        assertThat(jdbc.sql("select count(*) from messages where conversation_id = ?::uuid"
+                                + " and model_version is not null")
                         .param(r.id())
                         .query(Long.class)
                         .single())

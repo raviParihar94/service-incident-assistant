@@ -19,8 +19,10 @@ class IncidentApiTest extends ApiTest {
 
     void add(String ticketNo, String status, String steps, String solution) {
         jdbc.sql("""
-                insert into tickets(ticket_no, category_id, title, clean_text, status, steps, resolution_notes, created_at, source)
-                select ?, id, 'Slip missing', 'slip missing', ?, ?, ?, date '2026-11-05', 'SYNTHETIC' from categories where name = 'Job card'""").params(ticketNo, status, steps, solution).update();
+                insert into tickets(ticket_no, category_id, title, clean_text, status, steps, resolution_notes,
+                  created_at, source)
+                select ?, id, 'Slip missing', 'slip missing', ?, ?, ?, date '2026-11-05', 'SYNTHETIC' from
+                  categories where name = 'Job card'""").params(ticketNo, status, steps, solution).update();
     }
 
     @Test
@@ -55,8 +57,8 @@ class IncidentApiTest extends ApiTest {
 
     @Test
     void everyDemoSolutionSaysHow() {
-        assertThat(jdbc.sql(
-                                "select distinct resolution_notes from tickets where ticket_no like 'DEMO-%' and resolution_notes is not null")
+        assertThat(jdbc.sql("select distinct resolution_notes from tickets where ticket_no like 'DEMO-%' and "
+                                + "resolution_notes is not null")
                         .query(String.class)
                         .list())
                 .allMatch(com.incidentassistant.text.SolutionNote::saysHow);
@@ -71,8 +73,8 @@ class IncidentApiTest extends ApiTest {
 
     @Test
     void everyDemoIncidentWithASolutionHasWrittenSteps() {
-        assertThat(jdbc.sql(
-                                "select count(*) from tickets where ticket_no like 'DEMO-%' and resolution_notes is not null and steps is null")
+        assertThat(jdbc.sql("select count(*) from tickets where ticket_no like 'DEMO-%' and resolution_notes is not "
+                                + "null and steps is null")
                         .query(Integer.class)
                         .single())
                 .isZero();

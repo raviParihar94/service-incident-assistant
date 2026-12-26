@@ -8,7 +8,10 @@ import java.util.regex.Pattern;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 
-/** Replaces different words for the same thing, such as "bill" and "invoice". The words come from the glossary table. */
+/**
+ * Replaces different words for the same thing, such as "bill" and "invoice". The words come from the glossary
+ * table.
+ */
 @Component
 public class TextNormalizer {
     private static final Pattern WORD = Pattern.compile("[a-z]+");

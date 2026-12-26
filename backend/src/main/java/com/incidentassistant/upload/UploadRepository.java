@@ -43,7 +43,8 @@ class UploadRepository {
     /** false: someone else added the same ticket in the meantime. */
     boolean add(NewIncident incident, String searchText, Source source, long uploadId) {
         return jdbc.sql("""
-                insert into tickets(ticket_no, category_id, title, clean_text, status, resolution_notes, steps, created_at, source, upload_id)
+                insert into tickets(ticket_no, category_id, title, clean_text, status, resolution_notes, steps,
+                  created_at, source, upload_id)
                 select :ticketNo, id, :title, :searchText, :status, :solution, :steps, :date, :source, :uploadId
                 from categories where lower(name) = lower(:type)
                 on conflict (ticket_no) do nothing""")

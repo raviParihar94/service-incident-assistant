@@ -75,14 +75,15 @@ class TypedRepliesTest extends ApiTest {
 
     @Test
     void yesIsBadNewsWhenTheQuestionAsksForTheTrouble() {
-        String where = " where question = 'Can you see the IRN now?'",
-                options = "select options::text from fix_steps" + where,
-                set = "update fix_steps set question = ?, options = ?::jsonb where question = ?";
+        String where = " where question = 'Can you see the IRN now?'";
+        String options = "select options::text from fix_steps" + where;
+        String set = "update fix_steps set question = ?, options = ?::jsonb where question = ?";
         String before = jdbc.sql(options).query(String.class).single();
         jdbc.sql(set)
                 .params(
                         "Is the IRN still missing?",
-                        "[{\"label\":\"Yes, missing\",\"next\":\"FAIL\"},{\"label\":\"No, it is there\",\"next\":\"DONE\"}]",
+                        "[{\"label\":\"Yes, missing\",\"next\":\"FAIL\"},{\"label\":\"No, it is there\","
+                                + "\"next\":\"DONE\"}]",
                         "Can you see the IRN now?")
                 .update();
         try {

@@ -16,7 +16,8 @@ import org.springframework.transaction.event.TransactionalEventListener;
 class PhraseVectors {
     private static final int BATCH = 50;
     private static final String FIX_PHRASES =
-            "select distinct p as phrase from fixes f cross join lateral unnest(f.search_phrases) p where f.status = 'APPROVED'";
+            "select distinct p as phrase from fixes f cross join lateral unnest(f.search_phrases) p "
+                    + "where f.status = 'APPROVED'";
     private static final String TICKETS = "select distinct clean_text as phrase from tickets";
 
     private final JdbcClient jdbc;

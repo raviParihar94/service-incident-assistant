@@ -27,8 +27,8 @@ class ConversationRepository {
     }
 
     UUID create(String user, Long helpScreenId) {
-        return jdbc.sql(
-                        "insert into conversations(user_ref, state, help_screen_id) values (:user, 'NEW', :screen) returning id")
+        return jdbc.sql("insert into conversations(user_ref, state, help_screen_id) values (:user, 'NEW', :screen) "
+                        + "returning id")
                 .param("user", user)
                 .param("screen", helpScreenId)
                 .query(UUID.class)
@@ -62,9 +62,11 @@ class ConversationRepository {
         columns.put("misses", c.misses);
         columns.put("tried", json.writeValueAsString(c.tried));
         jdbc.sql("""
-            update conversations set state = :state, problem_text = :text, problem = :problem, error_code = :code, confidence = :confidence,
+            update conversations set state = :state, problem_text = :text, problem = :problem, error_code = :code,
+              confidence = :confidence,
               category_id = :category, screen_id = :screen, screen_sure = :sure, fix_id = :fix, fix_version = :version,
-              current_step = :step, steps_shown = :shown, misses = :misses, tried = cast(:tried as jsonb) where id = :id""").params(columns).update();
+              current_step = :step, steps_shown = :shown, misses = :misses, tried = cast(:tried as jsonb) where id
+                = :id""").params(columns).update();
     }
 
     void add(UUID id, Message message) {

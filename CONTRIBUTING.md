@@ -12,6 +12,20 @@ Every change follows the same path. No commit goes straight to `main`.
 8. **Merge.** The owner merges after reading it.
 9. **Release.** Tag a version when users would notice the change, and say what changed.
 
+## Coding standard
+
+| Code | Standard | Checked by |
+|---|---|---|
+| Java layout | Google Java Style, with 4 spaces and 120 characters instead of 2 and 100 | Spotless with Palantir Java Format |
+| Java names, size, common mistakes | Google Java Style names, and the limits in [checkstyle.xml](backend/config/checkstyle.xml): 40 lines and 10 decisions in a method | Checkstyle |
+| JavaScript | The recommended rules of ESLint, and the limits in [eslint.config.js](frontend/eslint.config.js) | ESLint |
+
+Two habits differ from Google Java Style on purpose: a short `if` may have no braces, and not every public class has a comment.
+
+`.\backend\mvnw.cmd -f backend/pom.xml spotless:apply` formats the Java code. `check.ps1` fails if a rule is broken. Do not switch a rule off for one place. Change the code, or change the rule for everybody and say why.
+
+After the tests, `backend/target/site/jacoco/index.html` shows which lines they ran.
+
 ## Rules
 
 - Code, comments, commit messages and documents are in English.

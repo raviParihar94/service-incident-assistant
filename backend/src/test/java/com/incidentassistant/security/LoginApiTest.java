@@ -11,7 +11,9 @@ import org.springframework.test.web.servlet.MvcResult;
 
 /** Every test uses its own computer address, because the app counts wrong passwords by name and address. */
 class LoginApiTest extends ApiTest {
-    private static final String IN = "302 /", WRONG = "302 /login?error", LOCKED = "429 null";
+    private static final String IN = "302 /";
+    private static final String WRONG = "302 /login?error";
+    private static final String LOCKED = "429 null";
 
     private MvcResult login(String address, String name, String password) {
         try {

@@ -30,7 +30,8 @@ class SampleFile {
                     "Resolved",
                     LocalDate.of(2026, 11, 20),
                     "Selected the correct printer and printed again.",
-                    "Opened the receipt from the receipt list\nFound that another printer was selected\nSelected the correct printer\nPrinted again");
+                    "Opened the receipt from the receipt list\nFound that another printer was "
+                            + "selected\nSelected the correct printer\nPrinted again");
             fill(
                     sheet.createRow(2),
                     day,
@@ -47,21 +48,16 @@ class SampleFile {
         }
     }
 
-    private static void fill(
-            Row row,
-            CellStyle day,
-            String ticketNo,
-            String title,
-            String type,
-            String status,
-            LocalDate date,
-            String solution,
-            String steps) {
-        String[] texts = {ticketNo, title, type, status, null, solution, steps};
-        for (int i = 0; i < texts.length; i++)
-            if (texts[i] != null) row.createCell(i).setCellValue(texts[i]);
-        Cell created = row.createCell(Column.CREATED.ordinal());
-        created.setCellValue(date);
-        created.setCellStyle(day);
+    /** values: in the order of the columns. */
+    private static void fill(Row row, CellStyle day, Object... values) {
+        for (int i = 0; i < values.length; i++) {
+            if (values[i] instanceof LocalDate date) {
+                Cell cell = row.createCell(i);
+                cell.setCellValue(date);
+                cell.setCellStyle(day);
+            } else if (values[i] != null) {
+                row.createCell(i).setCellValue(values[i].toString());
+            }
+        }
     }
 }
