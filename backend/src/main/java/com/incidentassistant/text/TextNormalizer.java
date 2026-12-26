@@ -25,12 +25,13 @@ public class TextNormalizer {
 
     static String normalize(String text, Map<String, String> glossary) {
         return WORD.matcher(text.toLowerCase(Locale.ROOT))
-            .replaceAll(m -> Matcher.quoteReplacement(glossary.getOrDefault(m.group(), m.group())));
+                .replaceAll(m -> Matcher.quoteReplacement(glossary.getOrDefault(m.group(), m.group())));
     }
 
     /** For matching whole words: " err-200 on invoice " */
     public static String flat(String text) {
-        return " " + text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9-]+", " ").strip() + " ";
+        return " "
+                + text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9-]+", " ").strip() + " ";
     }
 
     private Map<String, String> glossary() {

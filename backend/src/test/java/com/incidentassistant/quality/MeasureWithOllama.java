@@ -11,15 +11,26 @@ import org.springframework.test.context.TestPropertySource;
  */
 @TestPropertySource(properties = "app.ai.enabled=true")
 class MeasureWithOllama extends ApiTest {
-    @Autowired AccuracyService accuracy;
+    @Autowired
+    AccuracyService accuracy;
 
     @Test
     void printTuneQuestions() throws InterruptedException {
-        String missing = "select count(*) from tickets t where not exists (select 1 from phrase_vectors v where v.phrase = t.clean_text)";
+        String missing =
+                "select count(*) from tickets t where not exists (select 1 from phrase_vectors v where v.phrase = t.clean_text)";
         for (int i = 0; i < 300 && jdbc.sql(missing).query(Integer.class).single() > 0; i++) Thread.sleep(100);
         AccuracyReport report = accuracy.measure(QuestionSet.TUNE);
-        report.answers().forEach(a -> System.out.printf("MEASURE %-8s %-26s %-45s %s%n", a.outcome(), a.expected(), a.question(), a.answered()));
-        System.out.printf("MEASURE accuracy=%d relevance=%d correct=%d offered=%d missed=%d wrong=%d ai=%s%n", report.accuracy(),
-            report.relevance(), report.correct(), report.offered(), report.missed(), report.wrong(), report.aiUsed());
+        report.answers()
+                .forEach(a -> System.out.printf(
+                        "MEASURE %-8s %-26s %-45s %s%n", a.outcome(), a.expected(), a.question(), a.answered()));
+        System.out.printf(
+                "MEASURE accuracy=%d relevance=%d correct=%d offered=%d missed=%d wrong=%d ai=%s%n",
+                report.accuracy(),
+                report.relevance(),
+                report.correct(),
+                report.offered(),
+                report.missed(),
+                report.wrong(),
+                report.aiUsed());
     }
 }

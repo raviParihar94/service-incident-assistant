@@ -24,7 +24,8 @@ class WorkbookReader {
     private static final long MAX_UNZIPPED = 50L * 1024 * 1024;
 
     static {
-        ZipSecureFile.setMaxEntrySize(MAX_UNZIPPED); // stops a small file with huge hidden content from filling the memory
+        ZipSecureFile.setMaxEntrySize(
+                MAX_UNZIPPED); // stops a small file with huge hidden content from filling the memory
     }
 
     List<SheetRow> read(InputStream file) {
@@ -40,12 +41,14 @@ class WorkbookReader {
         } catch (InvalidRequestException e) {
             throw e;
         } catch (IOException | RuntimeException e) { // POI throws many kinds of exceptions for a damaged file
-            throw new InvalidRequestException("This file could not be read. Save it as an Excel .xlsx file without a password and try again.");
+            throw new InvalidRequestException(
+                    "This file could not be read. Save it as an Excel .xlsx file without a password and try again.");
         }
     }
 
     static InvalidRequestException tooMany() {
-        return new InvalidRequestException("The file has more than " + MAX_ROWS + " incidents. Split it into smaller files.");
+        return new InvalidRequestException(
+                "The file has more than " + MAX_ROWS + " incidents. Split it into smaller files.");
     }
 
     private static List<String> cells(Row row) {
@@ -59,9 +62,12 @@ class WorkbookReader {
         CellType type = cell.getCellType() == CellType.FORMULA ? cell.getCachedFormulaResultType() : cell.getCellType();
         return switch (type) {
             case STRING -> cell.getStringCellValue().strip();
-            case NUMERIC -> DateUtil.isCellDateFormatted(cell)
-                ? cell.getLocalDateTimeCellValue().toLocalDate().toString()
-                : BigDecimal.valueOf(cell.getNumericCellValue()).stripTrailingZeros().toPlainString();
+            case NUMERIC ->
+                DateUtil.isCellDateFormatted(cell)
+                        ? cell.getLocalDateTimeCellValue().toLocalDate().toString()
+                        : BigDecimal.valueOf(cell.getNumericCellValue())
+                                .stripTrailingZeros()
+                                .toPlainString();
             default -> "";
         };
     }

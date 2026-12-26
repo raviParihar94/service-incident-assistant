@@ -16,7 +16,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 class PhraseVectors {
     private static final int BATCH = 50;
     private static final String FIX_PHRASES =
-        "select distinct p as phrase from fixes f cross join lateral unnest(f.search_phrases) p where f.status = 'APPROVED'";
+            "select distinct p as phrase from fixes f cross join lateral unnest(f.search_phrases) p where f.status = 'APPROVED'";
     private static final String TICKETS = "select distinct clean_text as phrase from tickets";
 
     private final JdbcClient jdbc;
@@ -69,12 +69,16 @@ class PhraseVectors {
     private boolean encodeMissing(String source) {
         while (true) {
             List<String> missing = jdbc.sql("select phrase from (" + source + ") s where not exists "
-                    + "(select 1 from phrase_vectors v where v.phrase = s.phrase and v.model = :model) limit " + BATCH)
-                .param("model", encoder.modelName()).query(String.class).list();
+                            + "(select 1 from phrase_vectors v where v.phrase = s.phrase and v.model = :model) limit "
+                            + BATCH)
+                    .param("model", encoder.modelName())
+                    .query(String.class)
+                    .list();
             if (missing.isEmpty()) return true;
             var vectors = encoder.encodePhrases(missing);
             if (vectors.isEmpty()) return false;
-            for (int i = 0; i < missing.size(); i++) save(missing.get(i), vectors.get().get(i));
+            for (int i = 0; i < missing.size(); i++)
+                save(missing.get(i), vectors.get().get(i));
         }
     }
 
@@ -82,6 +86,9 @@ class PhraseVectors {
         jdbc.sql("""
                 insert into phrase_vectors(phrase, model, embedding) values (:phrase, :model, cast(:vector as vector))
                 on conflict do nothing""")
-            .param("phrase", phrase).param("model", encoder.modelName()).param("vector", Arrays.toString(vector)).update();
+                .param("phrase", phrase)
+                .param("model", encoder.modelName())
+                .param("vector", Arrays.toString(vector))
+                .update();
     }
 }

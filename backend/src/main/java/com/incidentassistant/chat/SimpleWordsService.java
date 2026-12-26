@@ -24,8 +24,12 @@ class SimpleWordsService {
     private final ChatViewBuilder views;
     private final TransactionTemplate transaction;
 
-    SimpleWordsService(ConversationRepository conversations, CurrentFix currentFix, StepRewriter rewriter, ChatViewBuilder views,
-                       PlatformTransactionManager transactions) {
+    SimpleWordsService(
+            ConversationRepository conversations,
+            CurrentFix currentFix,
+            StepRewriter rewriter,
+            ChatViewBuilder views,
+            PlatformTransactionManager transactions) {
         this.conversations = conversations;
         this.currentFix = currentFix;
         this.rewriter = rewriter;
@@ -40,8 +44,9 @@ class SimpleWordsService {
         if (fix.isEmpty()) return Optional.empty();
         Step step = fix.get().step(c.currentStep);
         return rewriter.rewrite(step.instruction(), step.explanation(), lastQuestion(before))
-            .filter(text -> Boolean.TRUE.equals(transaction.execute(status -> saveIfStillThere(viewer, id, before, text))))
-            .map(text -> views.build(c));
+                .filter(text ->
+                        Boolean.TRUE.equals(transaction.execute(status -> saveIfStillThere(viewer, id, before, text))))
+                .map(text -> views.build(c));
     }
 
     private boolean saveIfStillThere(Viewer viewer, UUID id, List<Message> before, String text) {
@@ -53,7 +58,11 @@ class SimpleWordsService {
 
     /** What the user asked in their own words, or null if they only pressed the button. */
     private static String lastQuestion(List<Message> messages) {
-        return messages.reversed().stream().filter(Message::fromUser).findFirst().map(Message::text)
-            .filter(text -> !text.equals(Button.EXPLAIN_MORE.label())).orElse(null);
+        return messages.reversed().stream()
+                .filter(Message::fromUser)
+                .findFirst()
+                .map(Message::text)
+                .filter(text -> !text.equals(Button.EXPLAIN_MORE.label()))
+                .orElse(null);
     }
 }

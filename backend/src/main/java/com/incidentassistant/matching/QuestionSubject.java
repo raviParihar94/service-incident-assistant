@@ -17,6 +17,7 @@ final class QuestionSubject {
         not no cannot cant can unable dont doesnt didnt me
         work works working worked fail fails failed failing say says button
         error problem issue system software app application page screen""".split("\\s+")));
+
     private static final int SAME_START = 4;
     private static final double SAME_START_SHARE = 0.55;
 
@@ -25,15 +26,21 @@ final class QuestionSubject {
     /** Every subject word of the question must belong to the problem, and one whole phrase of the problem must be in the question. */
     static boolean fits(String question, List<String> phrases, List<String> screens) {
         List<String> asked = subjectWords(question);
-        List<String> known = Stream.concat(phrases.stream(), screens.stream()).flatMap(p -> subjectWords(p).stream()).distinct().toList();
+        List<String> known = Stream.concat(phrases.stream(), screens.stream())
+                .flatMap(p -> subjectWords(p).stream())
+                .distinct()
+                .toList();
         return asked.stream().allMatch(word -> containsLike(known, word))
-            && phrases.stream().map(QuestionSubject::subjectWords)
-                .anyMatch(phrase -> !phrase.isEmpty() && phrase.stream().allMatch(word -> containsLike(asked, word)));
+                && phrases.stream()
+                        .map(QuestionSubject::subjectWords)
+                        .anyMatch(phrase ->
+                                !phrase.isEmpty() && phrase.stream().allMatch(word -> containsLike(asked, word)));
     }
 
     private static List<String> subjectWords(String text) {
         return Stream.of(text.toLowerCase().replace("'", "").split("[^a-z0-9-]+"))
-            .filter(word -> word.length() > 1 && !FILLERS.contains(word)).toList();
+                .filter(word -> word.length() > 1 && !FILLERS.contains(word))
+                .toList();
     }
 
     private static boolean containsLike(List<String> words, String word) {

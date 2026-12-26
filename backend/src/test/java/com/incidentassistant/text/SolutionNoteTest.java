@@ -13,9 +13,15 @@ import org.springframework.core.io.ClassPathResource;
 
 class SolutionNoteTest {
     private static List<String> judgedWrong(String set, boolean saysHow) throws IOException {
-        return new ClassPathResource("solution-notes.txt").getContentAsString(StandardCharsets.UTF_8).lines()
-            .filter(l -> l.startsWith(set)).map(l -> l.split("\\s*\\|\\s*", 3)).filter(p -> p[1].equals("SAYS_HOW") == saysHow)
-            .map(p -> p[2]).filter(note -> SolutionNote.saysHow(note) != saysHow).toList();
+        return new ClassPathResource("solution-notes.txt")
+                .getContentAsString(StandardCharsets.UTF_8)
+                .lines()
+                .filter(l -> l.startsWith(set))
+                .map(l -> l.split("\\s*\\|\\s*", 3))
+                .filter(p -> p[1].equals("SAYS_HOW") == saysHow)
+                .map(p -> p[2])
+                .filter(note -> SolutionNote.saysHow(note) != saysHow)
+                .toList();
     }
 
     @Test

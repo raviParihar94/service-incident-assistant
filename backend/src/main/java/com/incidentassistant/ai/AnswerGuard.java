@@ -14,7 +14,9 @@ final class AnswerGuard {
     private AnswerGuard() {}
 
     static boolean isSafe(String answer, String source) {
-        if (answer.isBlank() || answer.length() > MAX_LENGTH || LINK.matcher(answer).find()) return false;
+        if (answer.isBlank()
+                || answer.length() > MAX_LENGTH
+                || LINK.matcher(answer).find()) return false;
         Set<String> known = new HashSet<>();
         NUMBER.matcher(source.toLowerCase(Locale.ROOT)).results().forEach(m -> known.add(m.group()));
         return NUMBER.matcher(answer.toLowerCase(Locale.ROOT)).results().allMatch(m -> known.contains(m.group()));

@@ -22,16 +22,30 @@ public final class SolutionNote {
         further action required needed necessary please kindly thanks thank you regards hi hello dear sir madam
         na nil n/a same above discussed discussion""".split("\\s+")));
     /** One of these is enough on its own: "Restarted." */
-    private static final Set<String> COMPLETE_ACTIONS =
-        Set.of("restarted", "restart", "rebooted", "reboot", "reinstalled", "refreshed", "reset", "unlocked", "reconnected");
+    private static final Set<String> COMPLETE_ACTIONS = Set.of(
+            "restarted",
+            "restart",
+            "rebooted",
+            "reboot",
+            "reinstalled",
+            "refreshed",
+            "reset",
+            "unlocked",
+            "reconnected");
 
     private SolutionNote() {}
 
     public static boolean saysHow(String note) {
         if (note == null) return false;
-        List<String> left = Stream.of(note.toLowerCase(Locale.ROOT).replaceAll("\\[[a-z]+]", " ").split("[^\\p{L}\\p{N}/]+"))
-            .filter(word -> word.length() > 1 && word.matches(".*\\p{L}.*") && !word.matches("[a-z]{2,4}\\d+") && !CLOSING_TALK.contains(word))
-            .distinct().toList();
+        List<String> left = Stream.of(note.toLowerCase(Locale.ROOT)
+                        .replaceAll("\\[[a-z]+]", " ")
+                        .split("[^\\p{L}\\p{N}/]+"))
+                .filter(word -> word.length() > 1
+                        && word.matches(".*\\p{L}.*")
+                        && !word.matches("[a-z]{2,4}\\d+")
+                        && !CLOSING_TALK.contains(word))
+                .distinct()
+                .toList();
         return left.size() > 1 || left.stream().anyMatch(COMPLETE_ACTIONS::contains);
     }
 

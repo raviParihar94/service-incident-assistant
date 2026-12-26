@@ -1,3 +1,6 @@
 package com.incidentassistant.fix;
 
-public enum Audience { ALL, INTERNAL }
+public enum Audience {
+    ALL,
+    INTERNAL
+}

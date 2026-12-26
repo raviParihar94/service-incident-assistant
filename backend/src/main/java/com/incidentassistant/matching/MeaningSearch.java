@@ -16,6 +16,7 @@ class MeaningSearch {
     private static final String TYPE_PROBLEMS = """
         select f.category_id, min(f.problem) as problem, count(distinct lower(f.problem)) as problems from fixes f
         where""" + FixRepository.VISIBLE + "group by f.category_id";
+
     private static final String SCORE = "max(1 - (v.embedding <=> cast(:vector as vector)))";
 
     private final JdbcClient jdbc;
@@ -30,8 +31,9 @@ class MeaningSearch {
 
     Optional<Meanings> find(String question, boolean internal) {
         if (!vectors.ready()) return Optional.empty();
-        return encoder.encodeQuestion(question).map(Arrays::toString)
-            .map(vector -> new Meanings(problems(vector, internal), noFixTypes(vector, internal)));
+        return encoder.encodeQuestion(question)
+                .map(Arrays::toString)
+                .map(vector -> new Meanings(problems(vector, internal), noFixTypes(vector, internal)));
     }
 
     /** The phrases of the fix itself, and the words of past tickets of the same type. */
@@ -43,19 +45,23 @@ class MeaningSearch {
                   select x.problem, t.clean_text from tickets t join (%s) x on x.category_id = t.category_id and x.problems = 1) s
                 join phrase_vectors v on v.phrase = s.phrase and v.model = :model
                 group by lower(s.problem) order by score desc, problem""".formatted(SCORE, FixRepository.VISIBLE, TYPE_PROBLEMS), vector, internal)
-            .query((rs, i) -> new Candidate(rs.getString("problem"), rs.getDouble("score"))).list();
+                .query((rs, i) -> new Candidate(rs.getString("problem"), rs.getDouble("score")))
+                .list();
     }
 
     private List<TypeCandidate> noFixTypes(String vector, boolean internal) {
         return search("""
                 select c.id, c.name, %s as score from tickets t join categories c on c.id = t.category_id
                 join phrase_vectors v on v.phrase = t.clean_text and v.model = :model
-                where c.id not in (select category_id from (%s) x) group by c.id, c.name order by score desc, c.name"""
-                .formatted(SCORE, TYPE_PROBLEMS), vector, internal)
-            .query((rs, i) -> new TypeCandidate(rs.getLong("id"), rs.getString("name"), rs.getDouble("score"))).list();
+                where c.id not in (select category_id from (%s) x) group by c.id, c.name order by score desc, c.name""".formatted(SCORE, TYPE_PROBLEMS), vector, internal)
+                .query((rs, i) -> new TypeCandidate(rs.getLong("id"), rs.getString("name"), rs.getDouble("score")))
+                .list();
     }
 
     private JdbcClient.StatementSpec search(String sql, String vector, boolean internal) {
-        return jdbc.sql(sql).param("vector", vector).param("model", encoder.modelName()).param("internal", internal);
+        return jdbc.sql(sql)
+                .param("vector", vector)
+                .param("model", encoder.modelName())
+                .param("internal", internal);
     }
 }

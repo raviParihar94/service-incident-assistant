@@ -46,6 +46,9 @@ class ChatController {
 
     @PostMapping("/conversations/{id}/simple-words")
     ResponseEntity<ChatView> simpleWords(@PathVariable UUID id, Authentication who) {
-        return simpleWords.addSimpleWords(Viewer.of(who), id).map(ResponseEntity::ok).orElse(ResponseEntity.noContent().build());
+        return simpleWords
+                .addSimpleWords(Viewer.of(who), id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.noContent().build());
     }
 }

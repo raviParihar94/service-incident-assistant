@@ -17,7 +17,10 @@ class UploadRepository {
 
     Set<String> savedTicketNos(Collection<String> ticketNos) {
         if (ticketNos.isEmpty()) return Set.of();
-        return new HashSet<>(jdbc.sql("select ticket_no from tickets where ticket_no in (:all)").param("all", ticketNos).query(String.class).list());
+        return new HashSet<>(jdbc.sql("select ticket_no from tickets where ticket_no in (:all)")
+                .param("all", ticketNos)
+                .query(String.class)
+                .list());
     }
 
     List<String> types() {
@@ -25,11 +28,16 @@ class UploadRepository {
     }
 
     long startUpload(String user) {
-        return jdbc.sql("insert into uploads(created_by) values (:user) returning id").param("user", user).query(Long.class).single();
+        return jdbc.sql("insert into uploads(created_by) values (:user) returning id")
+                .param("user", user)
+                .query(Long.class)
+                .single();
     }
 
     void addType(String name) {
-        jdbc.sql("insert into categories(name) values (:name) on conflict do nothing").param("name", name).update();
+        jdbc.sql("insert into categories(name) values (:name) on conflict do nothing")
+                .param("name", name)
+                .update();
     }
 
     /** false: someone else added the same ticket in the meantime. */
@@ -39,8 +47,17 @@ class UploadRepository {
                 select :ticketNo, id, :title, :searchText, :status, :solution, :steps, :date, :source, :uploadId
                 from categories where lower(name) = lower(:type)
                 on conflict (ticket_no) do nothing""")
-            .param("ticketNo", incident.ticketNo()).param("title", incident.title()).param("searchText", searchText)
-            .param("status", incident.status()).param("solution", incident.solution()).param("steps", incident.steps()).param("date", incident.date())
-            .param("source", source.name()).param("uploadId", uploadId).param("type", incident.type()).update() == 1;
+                        .param("ticketNo", incident.ticketNo())
+                        .param("title", incident.title())
+                        .param("searchText", searchText)
+                        .param("status", incident.status())
+                        .param("solution", incident.solution())
+                        .param("steps", incident.steps())
+                        .param("date", incident.date())
+                        .param("source", source.name())
+                        .param("uploadId", uploadId)
+                        .param("type", incident.type())
+                        .update()
+                == 1;
     }
 }

@@ -12,9 +12,14 @@ import java.util.stream.Stream;
 
 /** A date written as text. Day first, as in India: 05/11/2026 is 5 November. */
 final class DateReader {
-    private static final List<DateTimeFormatter> FORMATS = Stream.of("uuuu-M-d", "d/M/uuuu", "d-M-uuuu", "d.M.uuuu", "d-MMM-uuuu", "d MMM uuuu")
-        .map(p -> new DateTimeFormatterBuilder().parseCaseInsensitive().appendPattern(p).toFormatter(Locale.ENGLISH)
-            .withResolverStyle(ResolverStyle.STRICT)).toList();
+    private static final List<DateTimeFormatter> FORMATS = Stream.of(
+                    "uuuu-M-d", "d/M/uuuu", "d-M-uuuu", "d.M.uuuu", "d-MMM-uuuu", "d MMM uuuu")
+            .map(p -> new DateTimeFormatterBuilder()
+                    .parseCaseInsensitive()
+                    .appendPattern(p)
+                    .toFormatter(Locale.ENGLISH)
+                    .withResolverStyle(ResolverStyle.STRICT))
+            .toList();
 
     private DateReader() {}
 

@@ -12,14 +12,20 @@ import org.springframework.core.io.ClassPathResource;
 
 /** Sharing words with a known problem is not enough to start its fix. The question must be about the same thing. */
 class SimilarQuestionsTest extends ApiTest {
-    @Autowired ProblemMatcher matcher;
+    @Autowired
+    ProblemMatcher matcher;
 
     private record Question(String set, String expected, String text) {}
 
     private static List<Question> questions(String set, boolean hasFix) throws IOException {
-        return new ClassPathResource("similar-questions.txt").getContentAsString(StandardCharsets.UTF_8).lines()
-            .filter(l -> !l.startsWith("#")).map(l -> l.split("\\s*\\|\\s*"))
-            .map(p -> new Question(p[0], p[1], p[2])).filter(q -> q.set().equals(set) && q.expected().equals("NONE") != hasFix).toList();
+        return new ClassPathResource("similar-questions.txt")
+                .getContentAsString(StandardCharsets.UTF_8)
+                .lines()
+                .filter(l -> !l.startsWith("#"))
+                .map(l -> l.split("\\s*\\|\\s*"))
+                .map(p -> new Question(p[0], p[1], p[2]))
+                .filter(q -> q.set().equals(set) && q.expected().equals("NONE") != hasFix)
+                .toList();
     }
 
     private String started(Question question) {
@@ -27,7 +33,10 @@ class SimilarQuestionsTest extends ApiTest {
     }
 
     private List<String> wrong(String set) throws IOException {
-        return questions(set, false).stream().filter(q -> started(q) != null).map(q -> q.text() + " -> " + started(q)).toList();
+        return questions(set, false).stream()
+                .filter(q -> started(q) != null)
+                .map(q -> q.text() + " -> " + started(q))
+                .toList();
     }
 
     @Test
@@ -44,6 +53,7 @@ class SimilarQuestionsTest extends ApiTest {
     void normalQuestionsStillStartTheRightFix() throws IOException {
         List<Question> all = questions("CHECK", true);
         assertThat(all.stream().filter(q -> q.expected().equals(started(q)))).hasSizeGreaterThanOrEqualTo(27);
-        assertThat(all.stream().filter(q -> started(q) != null && !q.expected().equals(started(q)))).isEmpty();
+        assertThat(all.stream().filter(q -> started(q) != null && !q.expected().equals(started(q))))
+                .isEmpty();
     }
 }

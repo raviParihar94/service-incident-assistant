@@ -33,12 +33,13 @@ class OllamaStepRewriter implements StepRewriter {
         if (!settings.simpleWords()) return Optional.empty();
         String source = instruction + "\n" + explanation;
         String asked = question == null ? "" : "\n\nUser asked: " + question;
-        var request = OllamaApi.ChatRequest.builder(settings.chatModel()).stream(false).keepAlive("30m")
-            .options(Map.of("temperature", 0, "num_ctx", 2048, "num_predict", 120))
-            .messages(List.of(
-                message(OllamaApi.Message.Role.SYSTEM, RULES),
-                message(OllamaApi.Message.Role.USER, "Approved step:\n" + source + asked)))
-            .build();
+        var request = OllamaApi.ChatRequest.builder(settings.chatModel()).stream(false)
+                .keepAlive("30m")
+                .options(Map.of("temperature", 0, "num_ctx", 2048, "num_predict", 120))
+                .messages(List.of(
+                        message(OllamaApi.Message.Role.SYSTEM, RULES),
+                        message(OllamaApi.Message.Role.USER, "Approved step:\n" + source + asked)))
+                .build();
         return ollama.chat(request).map(String::strip).filter(answer -> AnswerGuard.isSafe(answer, source));
     }
 

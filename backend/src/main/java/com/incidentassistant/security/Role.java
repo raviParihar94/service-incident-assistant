@@ -1,3 +1,7 @@
 package com.incidentassistant.security;
 
-public enum Role { DEALER, TEAM, APPROVER }
+public enum Role {
+    DEALER,
+    TEAM,
+    APPROVER
+}

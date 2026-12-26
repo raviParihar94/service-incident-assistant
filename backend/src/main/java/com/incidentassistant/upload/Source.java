@@ -1,3 +1,6 @@
 package com.incidentassistant.upload;
 
-enum Source { SYNTHETIC, REAL }
+enum Source {
+    SYNTHETIC,
+    REAL
+}

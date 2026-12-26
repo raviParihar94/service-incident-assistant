@@ -22,7 +22,8 @@ class LoginLimitFilter extends OncePerRequestFilter {
         <h1>Please wait</h1><p>Too many wrong passwords. Please wait %d minutes.</p><p><a href="/login">Back to the login</a></p></body></html>
         """.formatted(LoginAttempts.WAIT.toMinutes());
 
-    private static final RequestMatcher LOGIN = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/login");
+    private static final RequestMatcher LOGIN =
+            PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/login");
 
     private final LoginAttempts attempts;
 
@@ -36,7 +37,8 @@ class LoginLimitFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
         String name = request.getParameter(UsernamePasswordAuthenticationFilter.SPRING_SECURITY_FORM_USERNAME_KEY);
         if (attempts.allow(name, request.getRemoteAddr())) chain.doFilter(request, response);
         else refuse(response);

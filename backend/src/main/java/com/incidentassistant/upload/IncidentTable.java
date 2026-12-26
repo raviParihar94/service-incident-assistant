@@ -22,9 +22,13 @@ record IncidentTable(Map<Column, Integer> places, List<String> ignoredColumns, L
             var column = Column.of(names.get(i));
             if (column.isEmpty() || places.putIfAbsent(column.get(), i) != null) ignored.add(names.get(i));
         }
-        String missing = Arrays.stream(Column.values()).filter(c -> c.required && !places.containsKey(c))
-            .map(c -> c.label).collect(Collectors.joining(", "));
-        if (!missing.isEmpty()) throw new InvalidRequestException("These columns are missing: " + missing + ". Download the sample file to see the format.");
+        String missing = Arrays.stream(Column.values())
+                .filter(c -> c.required && !places.containsKey(c))
+                .map(c -> c.label)
+                .collect(Collectors.joining(", "));
+        if (!missing.isEmpty())
+            throw new InvalidRequestException(
+                    "These columns are missing: " + missing + ". Download the sample file to see the format.");
         List<SheetRow> rows = sheet.subList(heading + 1, sheet.size());
         if (rows.size() > WorkbookReader.MAX_ROWS) throw WorkbookReader.tooMany();
         return new IncidentTable(places, ignored, rows);
@@ -37,7 +41,11 @@ record IncidentTable(Map<Column, Integer> places, List<String> ignoredColumns, L
 
     private static int headingRow(List<SheetRow> sheet) {
         for (int i = 0; i < Math.min(sheet.size(), LOOK_IN_FIRST); i++)
-            if (sheet.get(i).cells().stream().filter(name -> Column.of(name).isPresent()).count() >= 2) return i;
-        throw new InvalidRequestException("No column headings were found on the first sheet. Download the sample file to see the format.");
+            if (sheet.get(i).cells().stream()
+                            .filter(name -> Column.of(name).isPresent())
+                            .count()
+                    >= 2) return i;
+        throw new InvalidRequestException(
+                "No column headings were found on the first sheet. Download the sample file to see the format.");
     }
 }
