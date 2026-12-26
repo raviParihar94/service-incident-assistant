@@ -6,7 +6,7 @@ spring:
     username: incidents
     password: ${DB_PASSWORD:}
   servlet.multipart: { max-file-size: 5MB, max-request-size: 6MB }   # Excel upload
-  flyway.locations: classpath:db/migration,classpath:db/demo   # remove db/demo before using real data
+  flyway.locations: classpath:db/migration,classpath:db/demo,classpath:db/practice   # keep only db/migration for real data
 server:
   address: 127.0.0.1
   port: 8080

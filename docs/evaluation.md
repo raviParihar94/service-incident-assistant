@@ -6,6 +6,26 @@ How good is the bot, where does it fail, and what would fix it?
 
 > **The questions changed on 25 December 2026.** Users of this bot write in broken English and no other language. Before that date, 12 of the 64 built-in questions and 27 of the 75 questions in part 2 were in mixed language. They were replaced by broken English with the same meaning. Numbers marked "old questions" were measured before the change. Higher numbers after it come from easier questions, not from a better bot.
 
+## 0. The number that matters: does the search find the same problem?
+
+A user needs a past incident with the **same problem**. "IRN cancel not working" does not help with "IRN not generated", although both have the type IRN. The parts below count types only, so they look better than the search is.
+
+This measurement uses 505 incidents: 101 problems of 36 types, each reported in 5 different ways. The [data](../backend/src/main/resources/practice/) has 2 questions for each problem, which avoid the words of the incidents on purpose. `T` may be used to improve the search, `C` is only for measuring. All of it was written before the first measurement.
+
+| Search on 26 December 2026, set `C` | First incident is the same problem | Same problem in the top 5 | Share of the top 5 with the same problem | Same type |
+|---|---|---|---|---|
+| By words only | 12% | 21% | 5% | 8% |
+| By meaning only | 37% | 67% | 24% | 34% |
+| **As in the chat** | **37%** | **67%** | **24%** | **35%** |
+
+Set `T` gives 34% and 74% for the chat.
+
+- For 1 of 3 questions, none of the five incidents helps.
+- Meaning is much better than words here, because the questions use other words. With questions close to the incidents the difference is smaller.
+- The search compares a question only with the **title** of an incident. The solution and the steps are stored but not searched.
+
+Repeat it with Ollama running: `.\backend\mvnw.cmd -f backend/pom.xml test -Dtest=MeasureSearch`
+
 ## 1. The check built into the app
 
 The Accuracy page runs 32 fixed questions through the same code as the chat. Questions live in [`questions.txt`](../backend/src/main/resources/quality/questions.txt) in two groups: `TUNE` may be used to improve the search, `CHECK` is only for measuring.
@@ -152,9 +172,9 @@ The third and fourth rows are the honest ones, because I had seen the results of
 
 ## 7. Next steps
 
-1. Decline more off-topic questions, for example with the language model from [decision 5](decisions/0005-llm-as-a-gate.md).
-2. Add fixed safety rules, tested with broken English.
-3. Write harder questions, because the current ones no longer separate the best methods.
+1. Raise the numbers of part 0. First idea: search the solution and the steps too, not only the title.
+2. Decline more off-topic questions, for example with the language model from [decision 5](decisions/0005-llm-as-a-gate.md).
+3. Add fixed safety rules, tested with broken English.
 4. Repeat everything with real questions, labelled by two people, after written permission.
 
 The comparison in part 2 was done with separate scripts that are not in this repository yet. The questions are.
