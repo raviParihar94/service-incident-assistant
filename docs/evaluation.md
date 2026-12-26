@@ -12,17 +12,29 @@ A user needs a past incident with the **same problem**. "IRN cancel not working"
 
 This measurement uses 505 incidents: 101 problems of 36 types, each reported in 5 different ways. The [data](../backend/src/main/resources/practice/) has 2 questions for each problem, which avoid the words of the incidents on purpose. `T` may be used to improve the search, `C` is only for measuring. All of it was written before the first measurement.
 
-| Search on 26 December 2026, set `C` | First incident is the same problem | Same problem in the top 5 | Share of the top 5 with the same problem | Same type |
+| Set `C` | First incident is the same problem | Same problem in the top 5 | Share of the top 5 with the same problem | Same type |
 |---|---|---|---|---|
 | By words only | 12% | 21% | 5% | 8% |
-| By meaning only | 37% | 67% | 24% | 34% |
-| **As in the chat** | **37%** | **67%** | **24%** | **35%** |
+| Before: meaning of the title | 37% | 67% | 24% | 35% |
+| **Now: meaning of the title and of the whole incident** | **47%** | **69%** | **29%** | **41%** |
 
-Set `T` gives 34% and 74% for the chat.
+Set `T` went from 34% to 45% for the first incident, and from 74% to 72% for the top 5.
 
-- For 1 of 3 questions, none of the five incidents helps.
-- Meaning is much better than words here, because the questions use other words. With questions close to the incidents the difference is smaller.
-- The search compares a question only with the **title** of an incident. The solution and the steps are stored but not searched.
+**What changed.** Half of the similarity comes from the title, half from title, solution and steps together. Users often use the words of the solution. Closing notes that say nothing are left out.
+
+**What did not help.** Tried on `T` only, with a separate script that starts at 35% and 75% for the title alone:
+
+| Idea | First incident | Top 5 |
+|---|---|---|
+| Title and whole incident, half each | **47%** | **76%** |
+| The same, one row for each different solution | 47% | 77% |
+| Whole incident only | 44% | 67% |
+| Extra weight for rare words | 42% or less | 77% or less |
+| `llama3.2` (3B) sorts the best 12 again, 1.2 s | 6% | 31% |
+| `llama3` (8B) sorts the best 12 again, 1.5 s | 35% | 72% |
+| `llama3.2` writes the question again in better words, 1.4 s | 45% | 76% |
+
+**What limits the search now.** The right incident is among the first 20 different solutions for 94% of the questions in set `T`, but only for 77% among the first 5. It is found, but not placed well. A better embedding model or a model made for sorting search results is the next thing to try.
 
 Repeat it with Ollama running: `.\backend\mvnw.cmd -f backend/pom.xml test -Dtest=MeasureSearch`
 
@@ -172,7 +184,7 @@ The third and fourth rows are the honest ones, because I had seen the results of
 
 ## 7. Next steps
 
-1. Raise the numbers of part 0. First idea: search the solution and the steps too, not only the title.
+1. Raise the numbers of part 0: compare other embedding models, and a model made for sorting search results.
 2. Decline more off-topic questions, for example with the language model from [decision 5](decisions/0005-llm-as-a-gate.md).
 3. Add fixed safety rules, tested with broken English.
 4. Repeat everything with real questions, labelled by two people, after written permission.

@@ -74,6 +74,10 @@ class LocalAiTest extends ApiTest {
     /** "cash paper" gets the same meaning as receipt. Everything else points another way. */
     static float[] vector(String text) {
         var v = new float[768];
+        if (text.contains("rare key")) {
+            v[5] = 1;
+            return v;
+        }
         if (text.contains("calendar entry")) { // near an appointment, but not sure
             v[3] = 0.65f;
             v[4] = 0.76f;
@@ -188,6 +192,25 @@ class LocalAiTest extends ApiTest {
         assertThat(closest.get(0).get("similarity").asInt()).isEqualTo(100);
     }
 
+    /** The title says nothing about it, only the solution does. */
+    @Test
+    void anIncidentIsFoundByItsSolution() throws InterruptedException {
+        byte[] file = Workbooks.of(
+                Workbooks.HEADINGS,
+                List.of("UP-AI", "Screen does not open", "Reports", "Closed", "2026-12-01", "Used the rare key."));
+        try {
+            assertThat(upload("approver", "/api/admin/incidents?source=SYNTHETIC", file)
+                            .status())
+                    .isEqualTo(200);
+            waitForTicketVectors();
+            var closest = ask("dealer", "rare key vanished").body().get("matches");
+            assertThat(closest.size()).isEqualTo(1);
+            assertThat(closest.get(0).get("ticketNo").asString()).isEqualTo("UP-AI");
+        } finally {
+            jdbc.sql("delete from tickets where ticket_no = 'UP-AI'").update();
+        }
+    }
+
     @Test
     void uploadedIncidentsReachMeaningSearchWithoutRestart() throws InterruptedException {
         waitForTicketVectors();
@@ -228,8 +251,8 @@ class LocalAiTest extends ApiTest {
 
     /** After a failure the app encodes again when the next unclear question arrives, so waiting alone is not enough. */
     void waitForTicketVectors() throws InterruptedException {
-        String missing = "select count(*) from tickets t where not exists (select 1 from phrase_vectors v where "
-                + "v.phrase = t.clean_text)";
+        String missing = "select count(*) from tickets t where 2 > (select count(*) from phrase_vectors v"
+                + " where v.phrase in (t.clean_text, t.full_text)) and t.full_text is distinct from t.clean_text";
         for (int i = 0; i < 100 && jdbc.sql(missing).query(Integer.class).single() > 0; i++) {
             if (i % 10 == 0) ask("dealer", "qwxz vvkk");
             Thread.sleep(100);
