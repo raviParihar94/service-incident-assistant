@@ -1,0 +1,402 @@
+# Made-up incidents of a vehicle service centre, in broken English. The problems follow the usual functions of dealership
+# software and public GST rules. No real ticket, customer or product is in here.
+# @ type | screen | solution
+# > steps, separated by ;
+# - titles of five incidents with the same problem
+# ? questions. T: may be used to improve the search. C: only for measuring. Written before any measurement.
+@ IRN / e-invoice | Create invoice | Corrected the customer GSTIN in the customer master and generated the IRN again.
+> Opened the invoice; Saw the message that the GSTIN is not valid; Checked the GSTIN on the certificate of the customer; Corrected it in the customer master; Generated the IRN again
+- irn not generated gstin invalid message
+- e-invoice failed because customer gst number is wrong
+- invalid gstin error while making irn
+- irn error 3028 gstin not present
+- customer gstin inactive so e invoice not created
+? T government portal says party tax number is not correct
+? C e invoice rejected for fleet customer due to gst no mistake
+@ IRN / e-invoice | Create invoice | Entered the missing address and pin code of the customer and generated the IRN again.
+> Opened the invoice; Saw that address and pin code are required; Entered them in the customer master; Generated the IRN again
+- irn not made pin code missing
+- e-invoice error address of buyer is required
+- irn failed customer address is blank
+- pin code and state not matching in e-invoice
+- irn not coming because party address incomplete
+? T e invoice asking for postal code of customer
+? C irn stopped as place details of buyer not filled
+@ IRN / e-invoice | E-invoice list | Fetched the existing IRN from the portal instead of generating a new one.
+> Opened the e-invoice list; Saw the message duplicate IRN; Selected Get IRN by document number; Saved the number on the invoice
+- duplicate irn error 2150
+- irn already generated but not showing in our invoice
+- portal says irn exists but bill has no number
+- pressed generate two times now duplicate irn message
+- irn is made on portal but not updated in system
+? T portal has the number already but our bill is blank
+? C clicked twice for e invoice and now it says already registered
+@ IRN / e-invoice | E-invoice list | Made a credit note, because the 24 hours for a cancellation were over.
+> Opened the e-invoice list; Tried to cancel the IRN; Saw that 24 hours are over; Made a credit note for the full amount; Made a new invoice
+- irn cancel not happening after one day
+- unable to cancel e-invoice time limit over
+- irn cancel button disabled for yesterday bill
+- want to cancel irn 24 hours crossed
+- e-invoice cancellation rejected by portal
+? T wrong bill with irn from day before yesterday how to remove
+? C portal not allow to delete old e invoice number
+@ IRN / e-invoice | Print invoice | Opened the invoice again and printed it with the e-invoice format, which has the QR code.
+> Opened print invoice; Saw that the old print format was selected; Selected the e-invoice format; Printed again
+- qr code not printing on invoice
+- irn is there but qr missing in print
+- e-invoice print has no qr code
+- signed qr not coming on customer copy
+- barcode of e-invoice is not visible in bill print
+? T square code is absent on the printed bill
+? C customer cannot scan bill as no code is printed
+@ IRN / e-invoice | Create invoice | Entered the correct HSN code for the part and generated the IRN again.
+> Opened the invoice; Saw the message invalid HSN code; Opened the item master; Entered the correct HSN code; Generated the IRN again
+- irn error hsn code not valid
+- e-invoice failed hsn missing for one part
+- invalid hsn message in e invoice
+- irn not generated because labour sac code is wrong
+- hsn code of item has less digits irn rejected
+? T e invoice stops due to wrong item tax classification code
+? C one spare has bad hsn so government number not coming
+@ IRN / e-invoice | E-invoice settings | Entered the new password of the e-invoice user in the settings.
+> Opened e-invoice settings; Saw that the portal login failed; Entered the new API password; Tested the connection; Generated the pending IRN
+- irn not generating for any bill today
+- e-invoice portal login failed
+- all e invoices are pending since morning
+- irn token expired error
+- e-invoice connection authentication failed
+? T no bill is getting government number since password changed
+? C every invoice is stuck in e invoice queue from today
+@ E-way bill | E-way bill | Entered the vehicle number without spaces and generated the e-way bill again.
+> Opened the e-way bill screen; Saw that the vehicle number format is wrong; Entered it without spaces; Generated it again
+- eway bill error vehicle number format invalid
+- e-way bill not generated vehicle no wrong
+- transport vehicle number not accepting in eway bill
+- e way bill rejecting truck number
+- vehicle no invalid for e-way bill of parts transfer
+? T road permit not made because lorry registration not accepted
+? C truck no typed with gap and way bill failed
+@ E-way bill | E-way bill | Entered the actual distance between the two pin codes and generated the e-way bill again.
+> Opened the e-way bill screen; Saw the message about the distance; Checked the pin codes of both branches; Entered the actual distance; Generated it again
+- eway bill distance error between pin codes
+- e-way bill not generated distance is zero
+- distance not matching in eway bill
+- e way bill says distance is more than allowed
+- approx distance required error in eway bill
+? T kilometre between two places wrong in way bill
+? C way bill asks how far the other branch is
+@ E-way bill | E-way bill | Extended the validity with the reason and the present place of the vehicle.
+> Opened the e-way bill; Saw that it expires today; Selected Extend validity; Entered reason and present place; Printed the new one
+- eway bill expired while vehicle on road
+- how to extend e-way bill validity
+- e-way bill date over but parts not reached
+- way bill validity finished due to breakdown
+- need more days in eway bill
+? T truck is late and permit is going to end
+? C goods still in transit and the bill for transport lapsed
+@ Job card | Job card | Completed the open labour line and closed the job card.
+> Opened the job card; Checked the labour lines; Found one line in progress; Completed it; Closed the job card
+- job card not closing labour open
+- job card close error labour line pending
+- unable to close job card work is completed
+- jobcard says one labour is still in progress
+- job card closing blocked by open operation
+? T finished the car but system says some work is still running
+? C repair order will not complete because one task is active
+@ Job card | Job card | Returned the part that was issued but not used and closed the job card.
+> Opened the job card; Checked the parts lines; Found a part that was issued and not used; Returned it to the store; Closed the job card
+- job card not closing part issued but not used
+- extra part in job card cannot close
+- job card pending due to unused part
+- issued part not fitted still showing in job card
+- unable to close job card because of balance part
+? T spare taken from store was not fitted and card remains open
+? C leftover item blocks completion of the repair order
+@ Job card | Job card | Asked an approver to open the closed job card again and added the work.
+> Opened the job card; Saw that it is closed; Asked an approver to reopen it; Added the missing work; Closed it again
+- closed job card need to reopen
+- want to add labour after job card is closed
+- job card closed by mistake
+- how to open closed job card again
+- need to edit job card after closing
+? T finished the repair order too early and must add one more job
+? C completed card has to be changed again
+@ Job card | Job card | Closed the older open job card of the same vehicle and opened a new one.
+> Searched the vehicle; Found an older open job card; Closed the old one; Opened the new job card
+- cannot open new job card vehicle already has open job card
+- duplicate job card not allowed for same vehicle
+- job card already exists error
+- new jobcard not creating old one is pending
+- system says vehicle is already in workshop
+? T car came again but system shows it never left last time
+? C not able to start a repair order because an earlier one is there
+@ Job card | Job card | Selected the correct service type, so that the standard labour was added.
+> Opened the job card; Saw that the service type was general repair; Changed it to paid service; Saw that the standard labour was added
+- labour not coming automatically in job card
+- standard labour missing in paid service
+- wrong service type selected in job card
+- periodic service labour not added in jobcard
+- job card shows no labour for 20000 km service
+? T regular maintenance chosen but no work lines are filled
+? C list of default jobs stays empty for scheduled service
+@ Job card | Job card | Printed the job card again after setting the printer to A4.
+> Opened the job card; Selected Print; Saw that the page size was wrong; Set it to A4; Printed again
+- job card print is cut from side
+- jobcard print half page coming
+- job card print alignment not proper
+- job card printing on two pages
+- customer copy of job card not printing full
+? T paper of repair order comes out with missing right part
+? C the sheet for the customer signature is not complete in print
+@ Job card | Job card | Entered the promised delivery time, which is required before saving.
+> Opened the job card; Saw that the delivery time was empty; Entered the promised time; Saved the job card
+- job card not saving promised time required
+- job card save error delivery date missing
+- mandatory field missing in job card
+- expected delivery time blank job card not saved
+- unable to save new job card
+? T system does not store repair order without ready time
+? C cannot save card since it wants when the car will be ready
+@ Vehicle check-in | Vehicle check-in | Checked the odometer and entered the reading, which must be higher than at the last visit.
+> Opened vehicle check-in; Saw that the reading is lower than the last one; Checked the odometer; Entered the correct reading; Saved
+- km reading less than previous visit error
+- odometer reading not accepted
+- kilometer entry showing error in check in
+- current km lower than last service
+- meter changed so km not accepting
+? T running distance typed is smaller than old one and system refuses
+? C speedometer was replaced and entry at gate fails
+@ Vehicle check-in | Vehicle check-in | Searched the vehicle by chassis number, because the registration number was new.
+> Opened vehicle check-in; Searched the registration number and found nothing; Searched the chassis number; Updated the registration number
+- vehicle not found by registration number
+- car number not coming in check in search
+- new number plate vehicle not showing
+- registration number changed vehicle not found
+- vehicle search gives no result
+? T old temporary plate in system and new plate gives nothing
+? C cannot find the car when i type its number
+@ Vehicle check-in | Vehicle photos | Made the photos smaller and uploaded them again.
+> Opened vehicle photos; Saw that the file is too big; Changed the camera size in the tablet; Took the photos again; Uploaded them
+- vehicle photo not uploading in check in
+- car photos failing at reception
+- image upload error size too large
+- dent photos not getting attached
+- tablet photo upload stuck
+? T pictures of scratches do not go into the system
+? C snap taken by advisor is too heavy to attach
+@ Vehicle check-in | Vehicle check-in | Entered the customer's items in the inventory list, which is required before check-in.
+> Opened vehicle check-in; Saw that the inventory list was empty; Entered the items in the car; Took the signature; Saved
+- check in not completing inventory list pending
+- accessories list mandatory at check in
+- vehicle inventory not filled error
+- customer belongings list not saving
+- signature required for vehicle inventory
+? T cannot receive the car as list of things inside is empty
+? C system wants tool kit and spare wheel tick before going ahead
+@ Appointment | Appointment calendar | Changed the calendar to the correct branch, where the appointment was visible.
+> Opened the appointment calendar; Saw that another branch was selected; Selected the correct branch; Found the appointment
+- appointment not visible in calendar
+- booked appointment missing in list
+- customer has booking but calendar is empty
+- appointment made from app not showing at branch
+- cannot see today appointments
+? T customer says slot is confirmed but advisor sees nothing
+? C bookings of today are absent on my screen
+@ Appointment | Appointment calendar | Increased the number of bays for the day and booked the slot.
+> Opened the appointment calendar; Saw that the slot was full; Opened the capacity settings; Added a bay for the day; Booked the slot
+- no slot available for appointment
+- appointment slot full but bay is empty
+- unable to book appointment capacity over
+- calendar shows fully booked
+- slot not opening for saturday
+? T system refuses booking although workshop has free space
+? C all times are blocked for the weekend
+@ Appointment | Appointment | Moved the appointment to the new date instead of making a second one.
+> Opened the appointment; Selected Reschedule; Chose the new date; Saved it; Sent the message to the customer
+- how to change appointment date
+- appointment reschedule not saving
+- customer wants another day for service booking
+- two appointments for same car after date change
+- postpone appointment option not working
+? T client will come friday instead of wednesday
+? C shift the booking to next week
+@ Appointment | Appointment | Entered the reason and marked the appointment as not arrived.
+> Opened the appointment; Selected Not arrived; Entered the reason; Saved, so that the slot became free
+- customer did not come how to close appointment
+- old appointment still open
+- no show appointment not getting closed
+- appointment pending from last week
+- cannot cancel appointment of yesterday
+? T person never turned up and booking remains
+? C clear bookings where nobody came
+@ Technician work | Work allocation | Added the technician to the shift of the day, so that the name was in the list.
+> Opened work allocation; Saw that the technician was missing; Opened the shift plan; Added the technician; Allocated the work
+- technician name not showing in allocation
+- mechanic not coming in work list
+- cannot assign job to technician
+- technician missing in dropdown
+- new mechanic name not available for allocation
+? T want to give work to my helper but he is not in selection
+? C my worker does not appear when i distribute jobs
+@ Technician work | Time booking | Stopped the time booking that was still running on the last job.
+> Opened time booking; Found a booking still running on another job; Stopped it with the correct time; Started the new job
+- technician cannot start job clock already running
+- time booking not stopping
+- mechanic clocked on two jobs
+- work start button disabled technician busy
+- previous job time still running
+? T worker is shown as busy with yesterday car
+? C timer of old task prevents start of next one
+@ Technician work | Time booking | An approver corrected the wrong times of the technician.
+> Opened time booking; Found the wrong end time; Asked an approver; Corrected the time with a reason; Saved
+- wrong time booked for technician
+- technician hours showing 14 hours for one job
+- need to correct clock out time
+- mechanic forgot to stop time
+- efficiency wrong due to wrong time booking
+? T worker did not punch out and hours are too many
+? C actual hours of the job are far too high
+@ Parts issue | Parts issue | Changed the store location to the one where the part was in stock and issued it.
+> Opened parts issue; Saw stock zero in the main store; Checked the other locations; Selected the correct location; Issued the part
+- part not issuing to job card stock in other location
+- parts issue error insufficient stock
+- cannot issue part but it is in rack
+- part available but system not issuing
+- wrong store location in parts issue
+? T item is physically here but system refuses to give it out
+? C bin of the second store has it and issue fails
+@ Parts issue | Parts issue | Approved the parts request in the store screen, then issued the part.
+> Opened the parts requests; Found the request waiting; Approved it; Issued the part to the job card
+- parts request not reaching store
+- requisition pending for approval
+- part request raised but store cannot see
+- parts requisition stuck
+- advisor requested part not coming in issue list
+? T workshop asked for spare and counter has no message
+? C demand from bay waits and nobody gets it
+@ Parts issue | Parts issue | Issued the new part number that replaces the old one.
+> Opened parts issue; Saw that the old part number was replaced; Opened the replacement chain; Selected the new number; Issued it
+- old part number replaced by new number not issuing
+- superseded part number error
+- part number not valid any more
+- alternate part not coming in system
+- part number changed by company
+? T number on box is different from number in catalogue
+? C substitute item is not offered for discontinued one
+@ Parts issue | Parts return | Returned the wrong part from the job card and issued the correct one.
+> Opened parts return; Selected the job card; Returned the wrong part; Issued the correct part
+- wrong part issued to job card
+- how to return part from job card
+- part issued by mistake to other job
+- need to remove part from jobcard
+- parts return from workshop not saving
+? T gave oil filter of another model and must take it back
+? C spare went on the wrong repair order
+@ Parts / stock | Goods receipt | Posted the pending goods receipt, so that the stock increased.
+> Opened goods receipts; Found the receipt in draft; Checked the quantity; Posted it; Checked the stock again
+- stock not increased after receiving parts
+- part received but stock showing zero
+- goods receipt pending so stock not updated
+- grn done but quantity not showing
+- parts came from supplier still zero in system
+? T boxes are unpacked but computer count did not go up
+? C material inward made yet nothing on hand
+@ Parts / stock | Stock enquiry | Released the reservation of an old job card, so that the part was free again.
+> Opened stock enquiry; Saw that the quantity was reserved; Opened the old job card; Released the reservation; Checked the free stock
+- stock is there but showing reserved
+- part blocked for other job card
+- free stock zero but total stock available
+- reserved quantity not releasing
+- part reserved for cancelled job
+? T item is held for a car that is gone already
+? C quantity exists but locked by somebody else
+@ Parts / stock | Stock enquiry | Selected the correct branch in the stock enquiry.
+> Opened stock enquiry; Saw that another branch was selected; Selected the own branch; Saw the correct quantity
+- stock enquiry showing other branch quantity
+- wrong stock because branch is wrong
+- part stock different on two computers
+- stock showing zero wrong branch selected
+- quantity of head office coming instead of ours
+? T numbers on screen belong to another workshop
+? C my colleague sees 5 pieces and i see none
+@ Parts / stock | Item master | Updated the price list, so that the new price was used.
+> Opened the item master; Saw the old price; Imported the new price list; Opened the bill again; Checked the price
+- old price coming for part
+- mrp not updated in system
+- part price different from price list
+- new price list not reflecting
+- part rate showing wrong
+? T box has higher mrp than computer
+? C revised rates of spares not used
+@ Parts / stock | Item master | Created the part in the item master with HSN code and tax rate.
+> Searched the part number and found nothing; Opened the item master; Entered name, HSN code and tax rate; Saved the part
+- part number not found in system
+- new part not in item master
+- part code does not exist error
+- how to add new spare part
+- accessory item not available in list
+? T this spare was never entered in the software
+? C system does not know the item i am typing
+@ Parts order | Parts order | Sent the order again after the connection to the supplier was back.
+> Opened the parts order; Saw the status not sent; Checked the supplier connection; Sent the order again; Saw the order number
+- parts order not going to supplier
+- order status not sent
+- purchase order stuck in draft
+- supplier did not receive our order
+- parts order submit error
+? T we ordered spares and vendor says nothing arrived with him
+? C indent remains here and does not leave
+@ Parts order | Back order list | Refreshed the back order and told the customer the new date.
+> Opened the back order list; Selected the part; Refreshed the supplier status; Saw the new date; Told the customer
+- back order part date not showing
+- when will back order part come
+- expected date of ordered part blank
+- part on back order from long time
+- supplier status not updated for pending part
+? T customer asks arrival of missing spare and system tells nothing
+? C no eta for item that is short at vendor
+@ Parts order | Goods receipt | Received the quantity that came and left the rest open.
+> Opened the goods receipt; Compared it with the supplier invoice; Entered the quantity that came; Left the rest open; Posted it
+- received less quantity than ordered
+- short supply from supplier
+- supplier invoice shows 10 but got 8
+- partial receipt not possible
+- quantity mismatch in goods receipt
+? T box had fewer pieces than bill of vendor
+? C two items missing in the delivery how to enter
+@ Parts order | Parts order | Cancelled the double order before the supplier confirmed it.
+> Opened the parts orders; Found two orders for the same part; Checked that the second was not confirmed; Cancelled it
+- same part ordered two times
+- duplicate parts order
+- cancel purchase order not working
+- wrong part ordered need to cancel
+- order cancel option not coming
+? T by error we asked vendor twice for one item
+? C stop an indent that is not needed
+@ Stock transfer | Stock transfer | Posted the transfer at the sending branch.
+> Opened the transfer list; Found the transfer in draft at the sending branch; Posted it there; Saw it at the receiving branch
+- stock transfer not received at branch
+- transfer from other branch not visible
+- branch transfer not showing for receiving
+- sent part to branch but they cannot see
+- transfer document in draft
+? T other workshop dispatched and our list is empty
+? C receiving side has no entry for the material
+@ Stock transfer | Stock transfer | Received the transfer at the receiving branch, so that the status changed.
+> Opened the transfer list; Found the transfer in transit; Checked the parts; Selected Receive; Saw the stock increase
+- stock transfer in transit since many days
+- transfer part arrived but status in transit
+- how to receive transfer
+- in transit quantity not coming in stock
+- transfer receive button not pressed
+? T spares are here from sister branch but still shown as on the way
+? C material reached and system thinks it is travelling
+@ Stock transfer | Stock transfer | Rejected the damaged part with a reason, so that it went back to the sending branch.
+> Opened the transfer; Found one part damaged; Entered the rejected quantity and the reason; Received the rest
+- damaged part received in transfer
+- how to reject part in stock transfer
+- transfer came with broken item
+- wrong part came from other branch
+- transfer return to sending branch
+? T sister branch sent broken headlamp
+? C one of the pieces from other location is not usable

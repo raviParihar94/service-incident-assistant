@@ -143,6 +143,8 @@ Open a new PowerShell window between the two commands, and restart the app after
 
 **Changing the search.** Measure with `.\backend\mvnw.cmd -f backend/pom.xml test -Dtest=MeasureWithOllama` while Ollama is running. It uses only the `TUNE` questions. Do not use the `CHECK` questions to make changes.
 
+**Practice incidents.** The 505 made-up incidents are in `backend/src/main/resources/practice`. After a change run `node scripts/make-practice-data.mjs`. For real data, keep only `classpath:db/migration` in `spring.flyway.locations`.
+
 **Docker image.** After building the jar, run `docker build -t app .` and then `bash scripts/smoke-test.sh app`. Behind a reverse proxy, set `TRUSTED_PROXIES` to a pattern that matches only the address of the proxy, for example `172\.18\.0\.2`. Without it the app ignores `X-Forwarded-*` headers: redirects do not use HTTPS, and all users share one address for the login limit. The image needs `DB_URL`, `DB_PASSWORD`, the three login passwords, and either `OLLAMA_URL` or `AI_ENABLED=false`.
 
 **GitHub Actions.** A workflow file exists, but it is switched off. Checks run locally with `scripts/check.ps1`.
