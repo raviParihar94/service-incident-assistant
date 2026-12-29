@@ -36,15 +36,17 @@ class FullTexts {
                 .list();
         for (Incident incident : missing)
             jdbc.sql("update tickets set full_text = :text where id = :id")
-                    .param("text", normalizer.normalize(textOf(incident)))
+                    .param("text", normalizer.normalize(join(incident.title(), incident.solution(), incident.steps())))
                     .param("id", incident.id())
                     .update();
     }
 
-    private static String textOf(Incident incident) {
-        String steps = incident.steps() == null ? null : incident.steps().replace("\n", ". ");
-        return Stream.of(incident.title(), SolutionNote.usefulOrNull(incident.solution()), steps)
+    static String join(String title, String solution, String steps) {
+        return Stream.of(title, SolutionNote.usefulOrNull(solution), steps)
                 .filter(Objects::nonNull)
+                .flatMap(String::lines)
+                .map(sentence -> sentence.strip().replaceAll("[. ]+$", ""))
+                .filter(sentence -> !sentence.isEmpty())
                 .collect(Collectors.joining(". "));
     }
 }
