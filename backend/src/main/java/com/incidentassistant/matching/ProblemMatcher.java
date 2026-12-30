@@ -3,6 +3,8 @@ package com.incidentassistant.matching;
 import com.incidentassistant.fix.Fix;
 import com.incidentassistant.fix.FixRepository;
 import com.incidentassistant.matching.Meanings.TypeCandidate;
+import com.incidentassistant.rules.Rules;
+import com.incidentassistant.rules.SearchRules;
 import com.incidentassistant.text.TextNormalizer;
 import java.util.Comparator;
 import java.util.List;
@@ -13,29 +15,7 @@ import org.springframework.stereotype.Component;
 /** Decides from the user's words which problem it is and how sure that is. */
 @Component
 public class ProblemMatcher {
-    // These limits were chosen on made-up data. Check the Accuracy page and adjust them with real data.
-    private static final double CLEAR = 0.4;
-    private static final double CLEAR_GAP = 0.08;
-    /** Without AI, this much word similarity is enough to offer options. */
-    private static final double SOME_WORDS = 0.12;
-    /** With AI on and no match by meaning, words must be at least this similar. */
-    private static final double MANY_WORDS = 0.25;
-    // The limits below are for embeddinggemma. Measure again after changing the model.
-    private static final double SAME_MEANING = 0.5;
-    private static final double SAME_TYPE = 0.65;
-    private static final double TYPE_GAP = 0.08;
-    /** From here on a type without a fix is offered. All real TUNE questions are above it, all off-topic ones below. */
-    private static final double KNOWN_TYPE = 0.5;
-    /**
-     * An option this much further away in meaning than the best one is noise. The right one was never lost on the
-     * TUNE questions.
-     */
-    private static final double OPTION_GAP = 0.08;
-    /**
-     * A problem with a fix helps the user more than a type without one, so the best one may be a little further
-     * away.
-     */
-    private static final double FIX_GAP = 0.1;
+    private static final SearchRules.Limits LIMITS = Rules.get().search().limits();
 
     private static final int MAX_CHOICES = 3;
 
@@ -65,7 +45,7 @@ public class ProblemMatcher {
         if (noFix.isPresent())
             return new MatchResult.NoFix(noFix.get().categoryId(), noFix.get().type());
 
-        boolean wordsHelp = best(byWords) >= (meaning.isPresent() ? MANY_WORDS : SOME_WORDS);
+        boolean wordsHelp = best(byWords) >= (meaning.isPresent() ? LIMITS.manyWords() : LIMITS.someWords());
         List<Choice> options = meaning.map(
                         m -> options(m, wordsHelp ? byWords.getFirst().problem() : null))
                 .orElseGet(() -> wordsHelp
@@ -81,9 +61,10 @@ public class ProblemMatcher {
      * Tells whether the user typed a new problem in the middle of a conversation. running: the problem that does
      * not count as new, or null.
      */
-    public boolean looksLikeNewProblem(String text, String running, boolean internal, double atLeast) {
+    public boolean looksLikeNewProblem(String text, String running, boolean internal) {
         List<Candidate> ranked = words.rank(normalizer.normalize(text), internal);
-        return best(ranked) >= atLeast && !ranked.getFirst().problem().equals(running)
+        return best(ranked) >= LIMITS.newProblem()
+                        && !ranked.getFirst().problem().equals(running)
                 || fixes.approvedByErrorCode(text, internal).isPresent();
     }
 
@@ -102,18 +83,20 @@ public class ProblemMatcher {
 
     private static boolean isClear(List<Candidate> ranked) {
         double second = ranked.size() < 2 ? 0 : ranked.get(1).score();
-        return best(ranked) >= CLEAR && best(ranked) - second >= CLEAR_GAP;
+        return best(ranked) >= LIMITS.clear() && best(ranked) - second >= LIMITS.clearGap();
     }
 
     /**
-     * A ticket of this type can be written without asking: past tickets match well and no other type or problem is
+     * The bot can name this type without asking: past tickets match well and no other type or problem is
      * nearly as close.
      */
     static Optional<TypeCandidate> typeWithoutFix(Meanings meaning) {
         List<TypeCandidate> types = meaning.noFixTypes();
         double next = Math.max(
                 best(meaning.problems()), types.size() < 2 ? 0 : types.get(1).score());
-        return types.stream().findFirst().filter(t -> t.score() >= SAME_TYPE && t.score() - next >= TYPE_GAP);
+        return types.stream()
+                .findFirst()
+                .filter(t -> t.score() >= LIMITS.sameType() && t.score() - next >= LIMITS.typeGap());
     }
 
     private static double best(List<Candidate> ranked) {
@@ -133,9 +116,10 @@ public class ProblemMatcher {
                                 .map(t -> new Scored(Choice.type(t.categoryId(), t.type()), t.score())))
                 .sorted(Comparator.comparingDouble(Scored::score).reversed())
                 .toList();
-        double enough = all.isEmpty() ? 0 : all.getFirst().score() - OPTION_GAP;
+        double enough = all.isEmpty() ? 0 : all.getFirst().score() - LIMITS.optionGap();
         List<Choice> close = all.stream()
-                .filter(o -> o.score() >= enough && o.score() >= (o.choice().hasFix() ? SAME_MEANING : KNOWN_TYPE))
+                .filter(o -> o.score() >= enough
+                        && o.score() >= (o.choice().hasFix() ? LIMITS.sameMeaning() : LIMITS.knownType()))
                 .map(Scored::choice)
                 .toList();
         Optional<Choice> words = Optional.ofNullable(byWords).map(Choice::problem);
@@ -149,8 +133,8 @@ public class ProblemMatcher {
         Optional<Choice> bestFix = all.stream()
                 .filter(o -> o.choice().hasFix())
                 .findFirst()
-                .filter(o ->
-                        o.score() >= SAME_MEANING && o.score() >= all.getFirst().score() - FIX_GAP)
+                .filter(o -> o.score() >= LIMITS.sameMeaning()
+                        && o.score() >= all.getFirst().score() - LIMITS.fixGap())
                 .map(Scored::choice);
         return withBestFix(ordered, bestFix);
     }

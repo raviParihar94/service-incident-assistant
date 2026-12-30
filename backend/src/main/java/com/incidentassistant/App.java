@@ -1,5 +1,6 @@
 package com.incidentassistant;
 
+import com.incidentassistant.rules.Rules;
 import java.util.TimeZone;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -17,6 +18,7 @@ public class App {
         if (System.getProperty("os.name").startsWith("Windows")
                 && System.getProperty("jdk.net.unixdomain.tmpdir") == null)
             System.setProperty("jdk.net.unixdomain.tmpdir", System.getProperty("user.home"));
+        Rules.get(); // a mistake in rules.yml stops the start here, with a clear message
         SpringApplication.run(App.class, args);
     }
 }

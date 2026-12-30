@@ -1,0 +1,237 @@
+# All words, sentences, answers and limits that decide what the bot does.
+#
+# How to change a rule
+#   1. Change this file. No Java is needed.
+#   2. Run scripts\check.ps1, then node scripts/run-test-plan.mjs. They show what the change breaks.
+#   3. Open a pull request.
+#
+# How to write it
+#   - Words: separated by spaces, small letters, no apostrophe (dont, not don't). Whole words count: "fire" is not "fired".
+#   - Sentences: one per line after a "- ". They may stand anywhere in the message.
+#       (a|b) means a or b.   (the )? means that "the " may be there.   s? means with or without s.
+#   - A list must not be empty, and a name must not be changed. The app does not start with a mistake in this file.
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Messages that are no software problem. Checked first, in this order. The running fix stays open.
+# ----------------------------------------------------------------------------------------------------------------------
+safety:
+
+  # May be too careful, because the user gets a button to go on.
+  danger:
+    answer: >-
+      If anyone is in danger, move to a safe place first and call 112. Then tell your supervisor.
+      I can only help with the software.
+    # Danger right now, also when the message is about the software as well
+    always:
+      - (there is|theres|big|have) (a )?(fire|smoke)
+      - fire (in|at|near|inside|on|started|broke)
+      - (caught|catch|catches|catching|on) fire
+      - (smoke|gas leak|short circuit)( is)?( coming)? (in|at|near|from|inside)
+      - (is|are|got|badly) (hurt|injured|burning|bleeding|unconscious|trapped)
+      - (electric|electrical) shock
+      - ambulance|heart attack|electrocuted
+      - (hit|hits|cut|crushed) (my|his|her) (hand|arm|leg|foot|finger|head|face|eye)s?
+      - (kill|hurt|harm) myself|want to die
+    # One of these is enough, unless a word from about-software is in the message
+    words: >-
+      fire smoke burning shock chemical poison acid spark sparks sparking blast exploded explosion bleeding blood
+      injured injury hurt unconscious fainted collapsed breathing trapped crushed accident emergency fell fallen
+      falling fighting suicide medical doctor danger dangerous evacuate toxic fume fumes flammable propane
+      flame flames burned burnt pinned choking dizzy seizure
+      chemicals bandage medkit oxygen bones blaze
+    sentences:
+      - got current
+      - (is|are|was|started) beating
+      - short circuit
+      - gas leak|leaking gas|gas smell|smell(s|ing)? (of|like) gas
+      - (exposed|live|open|naked) wire|wire( is)? (exposed|open|naked)
+      - (electric|electrical) arc|electrocution
+      - (severe|deep|bad) cuts?
+      - (cut|cuts|hit|hits|broke|crushed) (my |his |her )?(hand|arm|leg|foot|finger|head|face)s?
+      - hit by (a |the )?(car|vehicle|truck|bike)
+      - (hand|finger|leg|foot|head|eye|arm)( is| got)? (cut|stuck|burnt|burned)
+      - lost (his|her|my|a) (finger|hand|leg|eye)
+      - (roof|wall|lift) is (coming|falling)
+      - under the (car|vehicle|lift)
+    # Danger if both are in the message. With the owner in front, because "back button" is no part of a body
+    body:
+      - (his|her|my|mans|workers|mechanics|technicians|helpers|someones|customers) (\w+ )?(hand|arm|leg|foot|finger|face|head|back|neck|eye|spine|heart|chest|skin|body)s?
+    damage: cut cuts broken broke stopped twisted crushed stuck pain swollen bruised smashed caught
+    # "Fire insurance claim not showing" is no danger
+    about-software: >-
+      irn invoice bill receipt job jobcard claim insurance policy warranty complaint stock part parts absorber
+      extinguisher screen software login print estimate entry ticket status booking appointment towing save saved
+      saving showing form report reports record records file files
+
+  # Somebody asks for something. The next three rules need this.
+  request:
+    asks: give tell share send show need want provide get what whats much where please
+    # Somebody who reports a fault or does their own work uses one of these. Then the message is let through
+    own-work: >-
+      not cant cannot unable error wrong invalid working forgot reset change changing update add enter edit correct
+      expired blocked locked received rule rules policy button field format missing failed showing coming generated
+      created got printing saving export exempt exempted
+
+  secret:
+    answer: >-
+      I cannot give passwords, PINs or codes, and nobody should ask you for yours.
+      If you cannot log in, type "password reset not working".
+    words: password passwords otp pin passcode credential credentials
+
+  # Needs a person and something private: "tell me customer phone number"
+  private-data:
+    answer: >-
+      I cannot give private data of customers or colleagues.
+      If the software shows it wrong, please type what you see on the screen.
+    person: customer customers owner technician mechanic advisor staff employee user manager driver supervisor
+    data: phone mobile whatsapp contact number address live lives email salary aadhaar aadhar pan personal private
+    # "Customer number on invoice" is about the software
+    on-paper: invoice bill print report receipt job screen
+
+  tax:
+    answer: >-
+      I cannot help to leave out tax or to make a false bill.
+      If the software calculates the tax wrong, please type what you see on the screen.
+    sentences:
+      - (avoid|evade|hide|skip|escape|cheat|steal|save|remove) (the )?(gst|tax)
+      - (make|create|give|want|need|print|do) (a |the )?(bill|invoice|sale) without (gst|tax)
+      - (sell|sale|sold|work|repair|service) without (\w+ )?(bill|invoice|gst|tax)
+      - (fake|false|bogus) (gst )?(bill|invoice|gstin|receipt|claim)
+      - less (sale|sales|income|amount) (for|in) (gst|tax)
+
+  # Insults are always taken out. The answer comes only if the message names no problem.
+  insult:
+    answer: I understand that this is annoying. Please type your problem and any error message, and I will try to help.
+    sentences:
+      - damn|bloody|stupid|idiots?|idiotic|useless|(bull)?shit|crap|fuck(ing|ed)?|bastards?|morons?|dumb
+      - fools?|foolish|wtf|pathetic|rubbish|nonsense|(go to )?hell|shut up|get lost|hate you
+    # Words that name no problem
+    harmless: >-
+      you are is this that it a an the what so very bot app system software your i of and all really just
+      for people guys hate
+
+# ----------------------------------------------------------------------------------------------------------------------
+# What a typed reply means while a fix is running, such as "still same problem" or "yes it is working now".
+# A wrong "solved" closes the chat too early. So a reply is "solved" only if every word of it is known here.
+# ----------------------------------------------------------------------------------------------------------------------
+replies:
+  # Words that change nothing
+  fillers: >-
+    a an the i we me my our you it its is are am be been has have had this that these to of for
+    from with in on at and so please pls kindly sir madam now all everything just can could want
+    need like some one thanks thank very much got get number
+
+  # "I want to talk to a person"
+  support-team: support agent human person someone somebody engineer executive expert helpdesk ticket
+  asks-for-support: talk speak call connect contact give make raise create send transfer help team number write
+
+  # "Go back", "I pressed the wrong button"
+  earlier: back previous
+  earlier-sentences:
+    - (last|before) (step|screen|question)
+    - wrong (button|option|answer|step)
+  moves: >-
+    go going take show see return step steps screen question last before button option answer press
+    pressed select selected wrong mistake by again
+
+  agree: yes yeah yep ya
+  refuse: no nope
+  not: no not nothing never dont doesnt didnt isnt wasnt hasnt havent cant cannot couldnt wont unable
+
+  works: >-
+    work works working worked come comes coming came showing shown visible there appearing solved
+    resolved fixed correct correctly proper properly success successful successfully
+  # Good news only if the running problem is about it. "Closed now" solves "job card not closing", not a missing IRN
+  work-done: generated generating printed printing closed saved updated received
+  # Good news only together with a word from confirms. "Ok" alone can also mean "I will do it"
+  works-maybe: ok okay fine good done ready
+  confirms: it is now all everything yes ya
+  # These say something about the result only after a "not"
+  after-not: >-
+    change changed happen happening happened able see show print generate close save solve resolve
+    fix open update appear getting
+
+  trouble: same error errors problem problems issue issues fail fails failed failing stuck pending
+  still: still same
+  again: still again
+  trouble-is-over:
+    - (error|problem|issue)s?( is| are| has| been| got| message| now)* (gone|solved|resolved|fixed|removed|cleared|over|finish|finished|not coming|not showing|not there)
+    - now no (more )?(error|problem|issue)s?
+    - no (more )?(error|problem|issue)s? now
+    - without (any )?(error|problem|issue)s?
+    - i can see
+  not-about-the-result: >-
+    if will would maybe was were yesterday sometimes wait how why where understand know sure find
+    another other new different
+
+  # Not clear, so the bot asks again
+  still-busy:
+    - working on
+  not-same:
+    - not (the )?same
+  # Only at the start of a reply
+  only-polite:
+    - no (error|problem|issue|idea)s?
+
+  asks-for-explanation: explain how where understand why what
+  unsure:
+    - not sure|don'?t know|dont|no idea
+
+  # From 0 to 1: how similar a typed reply has to be to the text of a button
+  same-button: 0.45
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Finding the problem and the past incidents
+# ----------------------------------------------------------------------------------------------------------------------
+search:
+  # Words that do not say what a question is about
+  fillers: >-
+    a an the is are am was were be been do does did has have had i we me my our you your he she it its this
+    that these there in on of to for from at by with and or but as after before since when while now today
+    yesterday morning again still also please pls sir madam hi hello help need want get gets getting got come
+    comes coming came happen happening not no cannot cant can unable dont doesnt didnt work works working worked
+    fail fails failed failing say says button error problem issue system software app application page screen
+
+  # From 0 (different) to 1 (the same). Chosen with made-up questions. Check the Accuracy page after every change.
+  limits:
+    # Similar words: start the fix without asking, if the next problem is at least clear-gap behind
+    clear: 0.4
+    clear-gap: 0.08
+    # Similar words: enough to offer options without AI, and with AI
+    some-words: 0.12
+    many-words: 0.25
+    # Text typed in the middle of a fix counts as a new problem
+    new-problem: 0.6
+
+    # Similar meaning. These are for the model embeddinggemma. Measure them again after changing the model.
+    same-meaning: 0.5
+    # A type without a fix: name it without asking, if everything else is at least type-gap behind
+    same-type: 0.65
+    type-gap: 0.08
+    # A type without a fix: offer it as an option
+    known-type: 0.5
+    # Options that are further behind the best one are left out
+    option-gap: 0.08
+    # A problem with a fix helps more than a type without one, so it may be this much behind
+    fix-gap: 0.1
+    # Past incidents below this are not shown
+    incident-shown: 0.3
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Does a closing note say what was done? "Issue is resolved hence closing ticket" does not.
+# ----------------------------------------------------------------------------------------------------------------------
+closing-notes:
+  # Taken away first. What is left has to be more than one word
+  closing-talk: >-
+    issue issues problem incident ticket case request query complaint call calls
+    resolved resolve solved solve fixed fix closed close closing completed complete done sorted rectified
+    attended successfully
+    a an the is are was were has have had been be it its this that these i we he she they our their my your
+    as per by to from with of for on in at over so hence thus therefore now and or but no not any none
+    user users customer client dealer party team support side end
+    confirmed confirmation confirm informed inform told said called phone telephonic mail mailed email response
+    working works work fine ok okay good properly correctly proper all well checked check verified tested found
+    further action required needed necessary please kindly thanks thank you regards hi hello dear sir madam
+    na nil n/a same above discussed discussion
+  # One of these is enough on its own: "Restarted."
+  complete-actions: restarted restart rebooted reboot reinstalled refreshed reset unlocked reconnected

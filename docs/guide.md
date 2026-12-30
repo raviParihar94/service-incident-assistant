@@ -96,7 +96,7 @@ A link such as `http://127.0.0.1:8080/?screen=BIL-01` opens the chat for one scr
 | Only an insult | Stays polite and asks for the problem |
 | An insult and a problem | Helps. The insult is not stored |
 
-A running fix stays open. The words are in `MessageGuard`, the answers in `Concern`.
+A running fix stays open. See "Change a rule" for the words and answers.
 
 ### See every request
 
@@ -106,6 +106,28 @@ A running fix stays open. The words are in `MessageGuard`, the answers in `Conce
 - "0 AI tokens, answer remembered": the same question was asked shortly before.
 - "AI tokens in the background": reading incidents, checking the accuracy or opening a chat.
 - The log is in the tables `request_log` and `ai_calls`. It is never deleted automatically. A deleted chat takes its entries with it.
+
+### Change a rule
+
+All words, sentences, answers and limits that decide what the bot does are in one file: [`rules.yml`](../backend/src/main/resources/rules.yml). No Java is needed.
+
+| Part | Decides |
+|---|---|
+| `safety` | What counts as danger, a request for passwords or private data, tax fraud or an insult, and the answer |
+| `replies` | What a typed reply such as "still same" means |
+| `search` | How similar a problem or an incident has to be |
+| `closing-notes` | Whether a closing note says what was done |
+
+Example: the bot should also react to "tsunami". Add the word to `safety`, `danger`, `words`.
+
+1. Change the file. Its first lines explain how to write words and sentences.
+2. Add an example message to `backend/src/test/resources/guarded-messages.txt` or `typed-replies.txt`.
+3. Run `scripts\check.ps1`. For a change to `search` also run `node scripts/run-test-plan.mjs`.
+4. Open a pull request. The new rules work after the next build and start.
+
+With a mistake in the file, such as an empty list or a wrong name, the app does not start and says what is wrong.
+
+Different words for the same thing, such as "bill" and "invoice", are in the table `glossary`. The patterns that hide phone numbers and other private data, and the limits for logins and uploads, stay in the code on purpose.
 
 ### Import past incidents from Excel
 
