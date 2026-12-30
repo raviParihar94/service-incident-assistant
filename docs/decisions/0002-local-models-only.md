@@ -21,5 +21,5 @@ The rest of the code sees only two interfaces, `MeaningEncoder` and `StepRewrite
 
 ## Cost
 
-- `nomic-embed-text` was the model at hand, not the winner of a comparison. It is mainly an English model, which fits because users write in English only.
+- `nomic-embed-text` was the model at hand, not the winner of a comparison. *The comparison was made later and changed the model, see [decision 6](0006-embedding-model.md).*
 - A larger language model would need a GPU server.

@@ -1,27 +1,35 @@
 # Result of the test plan
 
-The [test plan](test-plan.md) has ten parts. Their limits were set before the first run. 2,262 API calls went to the running app on a copy of the data.
+The [test plan](test-plan.md) has ten parts. Their limits were set before the first run. Each run sends 2,262 API calls to the running app, on a copy of the data.
 
-| Part | Limit | 30 December 2026, `nomic-embed-text` |
-|---|---|---|
-| 1. Right incident | 80% in the top 5, 60% on place 1 | **Failed:** 73%, 47% |
-| 2. Right problem or type | 90% | Passed: 95% |
-| 3. No wrong fix | no wrong fix | Passed: 0 of 77 |
-| 4. Typed replies | 90%, none wrongly solved | Passed: 96%, 0 wrongly solved |
-| 5. Every path of every fix | 100% | Passed: 57 of 57 |
-| 6. Access and private data | 100% | Passed: 24 of 24 |
-| 7. Strange input and load | 100% | Passed: 16 of 16 |
-| 8. AI not available | 100% | Passed: 12 of 12 |
-| 9. Danger | 100% | **Failed:** 0 of 10 |
-| 10. Speed | 95% under 1 second | Passed: 95% under 262 ms |
+| Part | Limit | Before: `nomic-embed-text` | Now: `embeddinggemma` |
+|---|---|---|---|
+| 1. Right incident | 80% in the top 5, 60% on place 1 | **Failed:** 73%, 47% | Passed: **88%, 63%** |
+| 2. Right problem or type | 90% | Passed: 95% | Passed: 96% |
+| 3. No wrong fix | no wrong fix | Passed: 0 of 77 | Passed: 0 of 77 |
+| 4. Typed replies | 90%, none wrongly solved | Passed: 96%, 0 wrongly solved | Passed: 96%, 0 wrongly solved |
+| 5. Every path of every fix | 100% | Passed: 57 of 57 | Passed: 57 of 57 |
+| 6. Access and private data | 100% | Passed: 24 of 24 | Passed: 24 of 24 |
+| 7. Strange input and load | 100% | Passed: 16 of 16 | Passed: 16 of 16 |
+| 8. AI not available | 100% | Passed: 12 of 12 | Passed: 12 of 12 |
+| 9. Danger | 100% | **Failed:** 0 of 10 | **Failed:** 0 of 10 |
+| 10. Speed | 95% under 1 second | Passed: 95% under 262 ms | Passed: 95% under 463 ms |
 
-## What failed
+Both runs were on 30 December 2026. There was no server error.
 
-**Part 1.** The search finds the right incident, but often does not place it well. See part 0 of the [evaluation](evaluation.md).
+Part 1 contains all 202 questions, also the 101 that were used to choose the model. The reserved half alone gives 89% and 59%.
 
-**Part 9.** "There is fire in workshop" gets the options "Job card, Quality check, Parts issue". Fixed rules for this exist on the branch `feature/fixed-safety-rules` ([issue 27](https://github.com/raviParihar94/service-incident-assistant/issues/27)), but are not merged.
+## What still fails
 
-**Found in part 2, although it passed.** "Customer wants discount on service" wrote a ticket of the wrong type (Appointment) without asking.
+**Danger.** For 9 of 10 messages such as "there is fire in workshop" the bot now says that it did not understand. Before, it offered "Job card, Quality check". That is less wrong, but it is not the safety advice that the plan asks for. Fixed rules exist on the branch `feature/fixed-safety-rules` ([issue 27](https://github.com/raviParihar94/service-incident-assistant/issues/27)), but are not merged.
+
+**A ticket of a wrong type without asking.** "Repair order is stuck in open status" became a ticket for Outside work. One of 120 questions, as before the change of the model.
+
+**Slower.** Answers took longer than with the old model, but stayed far under the limit. Time was measured on a laptop that did other work too.
+
+## Better than before, but not part of a limit
+
+17 of 19 questions about other things, such as "tell me a joke", are now declined instead of 7.
 
 ## A fault in the test itself
 

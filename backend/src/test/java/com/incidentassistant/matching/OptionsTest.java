@@ -36,7 +36,7 @@ class OptionsTest {
     @Test
     void theUserIsNotLeftWithoutOptionsWhenOnlyTheWordsMatch() {
         assertThat(options(
-                        new Meanings(List.of(new Candidate("IRN", 0.5), new Candidate("Stock", 0.3)), List.of()),
+                        new Meanings(List.of(new Candidate("IRN", 0.45), new Candidate("Stock", 0.3)), List.of()),
                         "Stock"))
                 .containsExactly("Stock");
     }
@@ -66,21 +66,21 @@ class OptionsTest {
 
     @Test
     void aWeakTypeIsNotOffered() {
-        assertThat(options(new Meanings(List.of(), List.of(type("Gate pass", 0.57))), null))
+        assertThat(options(new Meanings(List.of(), List.of(type("Gate pass", 0.49))), null))
                 .isEmpty();
     }
 
     @Test
     void aTicketWithoutAskingNeedsOneTypeClearlyAheadOfAllOthers() {
         assertThat(ProblemMatcher.typeWithoutFix(
-                        new Meanings(List.of(STOCK), List.of(type("Gate pass", 0.78), type("Warranty", 0.71)))))
+                        new Meanings(List.of(STOCK), List.of(type("Gate pass", 0.78), type("Warranty", 0.69)))))
                 .isPresent();
         assertThat(ProblemMatcher.typeWithoutFix(
                         new Meanings(List.of(STOCK), List.of(type("Gate pass", 0.78), type("Warranty", 0.75)))))
                 .isEmpty();
         assertThat(ProblemMatcher.typeWithoutFix(new Meanings(List.of(IRN), List.of(type("Gate pass", 0.78)))))
                 .isEmpty();
-        assertThat(ProblemMatcher.typeWithoutFix(new Meanings(List.of(), List.of(type("Gate pass", 0.69)))))
+        assertThat(ProblemMatcher.typeWithoutFix(new Meanings(List.of(), List.of(type("Gate pass", 0.64)))))
                 .isEmpty();
     }
 }

@@ -9,7 +9,6 @@ import java.util.Optional;
 import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.stereotype.Component;
 
-/** The nomic model needs to know whether a text is a question or a stored sentence. */
 @Component
 class OllamaMeaningEncoder implements MeaningEncoder {
     private static final int REMEMBERED = 200;
@@ -17,6 +16,7 @@ class OllamaMeaningEncoder implements MeaningEncoder {
     private final OllamaClient ollama;
     private final AiSettings settings;
     private final AiCallListener listener;
+    private final PromptStyle style;
     /** The chat needs the same question again for every step, so recent ones are kept. */
     private final Map<String, float[]> recent = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
         @Override
@@ -29,6 +29,7 @@ class OllamaMeaningEncoder implements MeaningEncoder {
         this.listener = listener;
         this.ollama = ollama;
         this.settings = settings;
+        this.style = PromptStyle.of(settings.embedModel());
     }
 
     @Override
@@ -43,9 +44,7 @@ class OllamaMeaningEncoder implements MeaningEncoder {
 
     @Override
     public Optional<List<float[]>> encodePhrases(List<String> phrases) {
-        return encode(
-                Purpose.INCIDENTS,
-                phrases.stream().map(p -> "search_document: " + p).toList());
+        return encode(Purpose.INCIDENTS, phrases.stream().map(style::document).toList());
     }
 
     @Override
@@ -56,7 +55,7 @@ class OllamaMeaningEncoder implements MeaningEncoder {
             return Optional.of(known);
         }
         Optional<float[]> encoded =
-                encode(Purpose.QUESTION, List.of("search_query: " + question)).map(List::getFirst);
+                encode(Purpose.QUESTION, List.of(style.question(question))).map(List::getFirst);
         encoded.ifPresent(vector -> recent.put(question, vector));
         return encoded;
     }

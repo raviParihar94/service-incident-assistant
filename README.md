@@ -23,13 +23,13 @@ A chat assistant that helps vehicle service centre staff fix common software pro
 | Document | What you will find |
 |---|---|
 | [Architecture](docs/architecture.md) | Constraints, components, the path of a message, failure handling, known limits |
-| [Decisions](docs/decisions/) | Five choices with the options, the evidence and the cost |
+| [Decisions](docs/decisions/) | Six choices with the options, the evidence and the cost |
 | [Evaluation](docs/evaluation.md) | What was measured, including an improvement that turned out not to be one |
 | [Guide](docs/guide.md) | Installation, use, troubleshooting and developer notes |
 
 ## Three results worth knowing
 
-1. **A hard test changed the picture.** Counting only the type, the search looked almost perfect. Counting the same problem, with questions in other words, the first incident was right for 37%. Searching the solution and the steps too raised it to 47%, and one of the first five is right for 71%. This is the present goal.
+1. **A hard test changed the picture.** Counting only the type, the search looked almost perfect. Counting the same problem, with questions in other words, the first incident was right for 37%. Searching the solution and the steps too raised it to 47%, and a better embedding model to 59%. One of the first five is now right for 89%, up from 67%.
 2. **Rules after the search hid good results.** The right type is in the top 3 for all 65 test questions, but strict rules hid it from users. Changing only the rules raised useful answers from 17 to 30 of 30.
 3. **A language model was not better at choosing the problem,** and made the order of the incidents worse. It was better at noticing questions that do not belong here.
 
@@ -62,7 +62,7 @@ Open http://127.0.0.1:8080 and sign in as `dealer`, `team` or `approver` with th
 
 On macOS or Linux use `cp` and `./backend/mvnw`.
 
-**Optional AI.** Without it the app uses spelling search only. Install [Ollama](https://ollama.com), run `ollama pull nomic-embed-text` and restart the app.
+**Optional AI.** Without it the app uses spelling search only. Install [Ollama](https://ollama.com), run `ollama pull embeddinggemma` and restart the app.
 
 **Tests:** `.\backend\mvnw.cmd -f backend/pom.xml test` with Docker running, and `npm test` in `frontend`.
 

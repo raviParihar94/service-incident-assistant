@@ -25,6 +25,12 @@ public class IncidentRepository {
         1 - ((v.embedding <=> cast(:vector as vector))
           + coalesce(w.embedding <=> cast(:vector as vector), v.embedding <=> cast(:vector as vector))) / 2""";
 
+    /**
+     * Incidents below this are not shown. For embeddinggemma: with 0.4, the right incident was hidden for 5 of 101
+     * questions, although it was among the first five. Other models have other scores.
+     */
+    private static final double WORTH_SHOWING = 0.3;
+
     private static final String CLOSED = " status in ('Resolved','Closed') ";
     private static final Comparator<PastItem> MOST_USED_FIRST =
             Comparator.comparingInt((PastItem item) -> item.ticketNos().size()).reversed();
@@ -76,7 +82,7 @@ public class IncidentRepository {
                 BY_MEANING,
                 "join phrase_vectors v on v.phrase = t.clean_text and v.model = :model"
                         + " left join phrase_vectors w on w.phrase = t.full_text and w.model = :model",
-                0.5,
+                WORTH_SHOWING,
                 categoryId,
                 Map.of("vector", vector, "model", model));
     }
