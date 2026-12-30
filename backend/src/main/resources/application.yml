@@ -16,7 +16,8 @@ server:
 app.ai:   # Ollama on this machine. With enabled: false the chat runs without AI
   enabled: ${AI_ENABLED:true}
   url: ${OLLAMA_URL:http://127.0.0.1:11434}
-  embed-model: nomic-embed-text
+  # After a change, set the limits in ProblemMatcher again: every model has its own scores
+  embed-model: embeddinggemma
   # Lets the AI rewrite steps. Off, because llama3.2 and llama3 both changed the meaning of demo steps.
   # With a new model, read its answers for every step before setting this to true.
   simple-words: false

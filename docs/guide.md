@@ -118,7 +118,7 @@ The app works without it, but understands fewer ways of describing a problem.
 
 ```powershell
 winget install Ollama.Ollama
-ollama pull nomic-embed-text
+ollama pull embeddinggemma
 ```
 
 Open a new PowerShell window between the two commands, and restart the app after them. To switch the AI off, add `AI_ENABLED=false` to `.env`.

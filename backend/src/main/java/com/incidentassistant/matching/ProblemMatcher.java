@@ -20,15 +20,12 @@ public class ProblemMatcher {
     private static final double SOME_WORDS = 0.12;
     /** With AI on and no match by meaning, words must be at least this similar. */
     private static final double MANY_WORDS = 0.25;
-    // The limits below are for nomic-embed-text. Measure again after changing the model.
-    private static final double SAME_MEANING = 0.55;
-    private static final double SAME_TYPE = 0.7;
-    private static final double TYPE_GAP = 0.06;
-    /**
-     * From here on a type without a fix is offered. Most off-topic questions on the TUNE list are near or below
-     * this.
-     */
-    private static final double KNOWN_TYPE = 0.58;
+    // The limits below are for embeddinggemma. Measure again after changing the model.
+    private static final double SAME_MEANING = 0.5;
+    private static final double SAME_TYPE = 0.65;
+    private static final double TYPE_GAP = 0.08;
+    /** From here on a type without a fix is offered. All real TUNE questions are above it, all off-topic ones below. */
+    private static final double KNOWN_TYPE = 0.5;
     /**
      * An option this much further away in meaning than the best one is noise. The right one was never lost on the
      * TUNE questions.

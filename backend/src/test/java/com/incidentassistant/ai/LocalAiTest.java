@@ -74,13 +74,18 @@ class LocalAiTest extends ApiTest {
     /** "cash paper" gets the same meaning as receipt. Everything else points another way. */
     static float[] vector(String text) {
         var v = new float[768];
+        if (text.contains("faint hint")) { // 0.35 like the rare key
+            v[5] = 0.35f;
+            v[6] = 0.9367f;
+            return v;
+        }
         if (text.contains("rare key")) {
             v[5] = 1;
             return v;
         }
         if (text.contains("calendar entry")) { // near an appointment, but not sure
-            v[3] = 0.65f;
-            v[4] = 0.76f;
+            v[3] = 0.6f;
+            v[4] = 0.8f;
             return v;
         }
         v[
@@ -88,7 +93,7 @@ class LocalAiTest extends ApiTest {
                         ? 3
                         : text.contains("receipt") && !text.contains("stock") || text.contains("cash paper")
                                 ? 0
-                                : text.contains("search_query") ? 1 : 2] = 1;
+                                : text.contains("query: ") ? 1 : 2] = 1;
         return v;
     }
 
@@ -190,6 +195,24 @@ class LocalAiTest extends ApiTest {
         assertThat(closest.size()).isPositive();
         assertThat(closest.get(0).get("type").asString()).isEqualTo("Payment / receipt");
         assertThat(closest.get(0).get("similarity").asInt()).isEqualTo(100);
+    }
+
+    @Test
+    void aRightIncidentIsShownAlsoWhenItIsOnlyALittleAlike() throws InterruptedException {
+        byte[] file = Workbooks.of(
+                Workbooks.HEADINGS,
+                List.of("UP-AI", "Rare key is lost", "Reports", "Closed", "2026-12-01", "Used the rare key."));
+        try {
+            assertThat(upload("approver", "/api/admin/incidents?source=SYNTHETIC", file)
+                            .status())
+                    .isEqualTo(200);
+            waitForTicketVectors();
+            var closest = ask("dealer", "faint hint").body().get("matches");
+            assertThat(closest.size()).isEqualTo(1);
+            assertThat(closest.get(0).get("similarity").asInt()).isEqualTo(35);
+        } finally {
+            jdbc.sql("delete from tickets where ticket_no = 'UP-AI'").update();
+        }
     }
 
     /** The title says nothing about it, only the solution does. */

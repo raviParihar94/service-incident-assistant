@@ -16,11 +16,12 @@ This measurement uses 505 incidents: 101 problems of 36 types, each reported in 
 |---|---|---|---|---|
 | By words only | 12% | 21% | 5% | 8% |
 | Before: meaning of the title | 37% | 67% | 24% | 35% |
-| **Now: meaning of the title and of the whole incident** | **47%** | **71%** | **29%** | **41%** |
+| Then: meaning of the title and of the whole incident | 47% | 71% | 29% | 41% |
+| **Now: the same with `embeddinggemma`** | **59%** | **89%** | **47%** | **58%** |
 
-Set `T` went from 34% to 46% for the first incident and stayed at 74% for the top 5.
+Set `T` went from 34% to 46% and then 67% for the first incident, and from 74% to 87% for the top 5.
 
-This is the second measurement on set `C`. The first one gave 69% for the top 5. A comparison with the separate script then showed a fault: sentences were joined with two full stops. That alone changed the result by 2 points, so differences of a few points say little with 101 questions.
+Set `C` has been measured several times by now, so it is no longer a blind test. The second row was measured twice. The first one gave 69% for the top 5. A comparison with the separate script then showed a fault: sentences were joined with two full stops. That alone changed the result by 2 points, so differences of a few points say little with 101 questions.
 
 **What changed.** Half of the similarity comes from the title, half from title, solution and steps together. Users often use the words of the solution. Closing notes that say nothing are left out.
 
@@ -38,7 +39,7 @@ This is the second measurement on set `C`. The first one gave 69% for the top 5.
 
 **The vector database is not the limit.** For all 101 questions of set `T` it returned the same five incidents as an exact calculation. There is no approximate index yet that could miss something.
 
-**What limits the search now.** The right incident is among the first 20 different solutions for 94% of the questions in set `T`, but only for 77% among the first 5. It is found, but not placed well. A better embedding model or a model made for sorting search results is the next thing to try.
+**What limited the search was the embedding model.** With the old model the right incident was among the first 20 different solutions for 94% of the questions in set `T`, but only for 77% among the first 5. Four models were compared, see [decision 6](decisions/0006-embedding-model.md).
 
 Repeat it with Ollama running: `.\backend\mvnw.cmd -f backend/pom.xml test -Dtest=MeasureSearch`
 
@@ -188,7 +189,7 @@ The third and fourth rows are the honest ones, because I had seen the results of
 
 ## 7. Next steps
 
-1. Raise the numbers of part 0: compare other embedding models, and a model made for sorting search results.
+1. Raise the first place in part 0, for example with a model made for sorting search results.
 2. Decline more off-topic questions, for example with the language model from [decision 5](decisions/0005-llm-as-a-gate.md).
 3. Add fixed safety rules, tested with broken English.
 4. Repeat everything with real questions, labelled by two people, after written permission.

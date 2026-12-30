@@ -28,7 +28,7 @@ flowchart LR
   subgraph Server["One server"]
     UI["Browser UI<br/>plain ES modules"] -->|JSON| APP["Spring Boot app"]
     APP -->|SQL| DB[("PostgreSQL<br/>pgvector and pg_trgm")]
-    APP -->|HTTP, optional| AI["Ollama<br/>nomic-embed-text"]
+    APP -->|HTTP, optional| AI["Ollama<br/>embeddinggemma"]
   end
 ```
 
