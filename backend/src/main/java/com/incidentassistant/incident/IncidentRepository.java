@@ -17,6 +17,14 @@ public class IncidentRepository {
     /** Counted back from the newest ticket and not from today, because files are uploaded only now and then. */
     private static final int TOP_DAYS = 30;
 
+    /**
+     * Half the title, half the whole incident. The title alone put the right incident first less often. The whole
+     * incident alone lost more in the top 5. See part 0 of docs/evaluation.md.
+     */
+    private static final String BY_MEANING = """
+        1 - ((v.embedding <=> cast(:vector as vector))
+          + coalesce(w.embedding <=> cast(:vector as vector), v.embedding <=> cast(:vector as vector))) / 2""";
+
     private static final String CLOSED = " status in ('Resolved','Closed') ";
     private static final Comparator<PastItem> MOST_USED_FIRST =
             Comparator.comparingInt((PastItem item) -> item.ticketNos().size()).reversed();
@@ -65,8 +73,9 @@ public class IncidentRepository {
     /** Needs the meaning of the tickets in phrase_vectors. Tickets that are not encoded yet are missing. */
     public List<SimilarIncident> similarByMeaning(String vector, String model, Long categoryId) {
         return similar(
-                "1 - (v.embedding <=> cast(:vector as vector))",
-                "join phrase_vectors v on v.phrase = t.clean_text and v.model = :model",
+                BY_MEANING,
+                "join phrase_vectors v on v.phrase = t.clean_text and v.model = :model"
+                        + " left join phrase_vectors w on w.phrase = t.full_text and w.model = :model",
                 0.5,
                 categoryId,
                 Map.of("vector", vector, "model", model));
