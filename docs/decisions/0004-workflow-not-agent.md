@@ -13,7 +13,7 @@ An agent lets a language model decide the next action and call tools in a loop. 
 
 ## Decision
 
-Fixed workflow. The path is known in advance: find the problem, ask for the screen, guide the steps, write a ticket if it fails. Each state can be tested, and the same input gives the same result.
+Fixed workflow. The path is known in advance: find the problem, ask for the screen, guide the steps, ask the user to raise a ticket if it fails. Each state can be tested, and the same input gives the same result.
 
 ## When this should change
 

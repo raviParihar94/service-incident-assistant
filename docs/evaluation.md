@@ -6,6 +6,43 @@ How good is the bot, where does it fail, and what would fix it?
 
 > **The questions changed on 25 December 2026.** Users of this bot write in broken English and no other language. Before that date, 12 of the 64 built-in questions and 27 of the 75 questions in part 2 were in mixed language. They were replaced by broken English with the same meaning. Numbers marked "old questions" were measured before the change. Higher numbers after it come from easier questions, not from a better bot.
 
+## 0. The number that matters: does the search find the same problem?
+
+A user needs a past incident with the **same problem**. "IRN cancel not working" does not help with "IRN not generated", although both have the type IRN. The parts below count types only, so they look better than the search is.
+
+This measurement uses 505 incidents: 101 problems of 36 types, each reported in 5 different ways. The [data](../backend/src/main/resources/practice/) has 2 questions for each problem, which avoid the words of the incidents on purpose. `T` may be used to improve the search, `C` is only for measuring. All of it was written before the first measurement.
+
+| Set `C` | First incident is the same problem | Same problem in the top 5 | Share of the top 5 with the same problem | Same type |
+|---|---|---|---|---|
+| By words only | 12% | 21% | 5% | 8% |
+| Before: meaning of the title | 37% | 67% | 24% | 35% |
+| Then: meaning of the title and of the whole incident | 47% | 71% | 29% | 41% |
+| **Now: the same with `embeddinggemma`** | **59%** | **89%** | **47%** | **58%** |
+
+Set `T` went from 34% to 46% and then 67% for the first incident, and from 74% to 87% for the top 5.
+
+Set `C` has been measured several times by now, so it is no longer a blind test. The second row was measured twice. The first one gave 69% for the top 5. A comparison with the separate script then showed a fault: sentences were joined with two full stops. That alone changed the result by 2 points, so differences of a few points say little with 101 questions.
+
+**What changed.** Half of the similarity comes from the title, half from title, solution and steps together. Users often use the words of the solution. Closing notes that say nothing are left out.
+
+**What did not help.** Tried on `T` only, with a separate script that starts at 35% and 75% for the title alone:
+
+| Idea | First incident | Top 5 |
+|---|---|---|
+| Title and whole incident, half each | **47%** | **76%** |
+| The same, one row for each different solution | 47% | 77% |
+| Whole incident only | 44% | 67% |
+| Extra weight for rare words | 42% or less | 77% or less |
+| `llama3.2` (3B) sorts the best 12 again, 1.2 s | 6% | 31% |
+| `llama3` (8B) sorts the best 12 again, 1.5 s | 35% | 72% |
+| `llama3.2` writes the question again in better words, 1.4 s | 45% | 76% |
+
+**The vector database is not the limit.** For all 101 questions of set `T` it returned the same five incidents as an exact calculation. There is no approximate index yet that could miss something.
+
+**What limited the search was the embedding model.** With the old model the right incident was among the first 20 different solutions for 94% of the questions in set `T`, but only for 77% among the first 5. Four models were compared, see [decision 6](decisions/0006-embedding-model.md).
+
+Repeat it with Ollama running: `.\backend\mvnw.cmd -f backend/pom.xml test -Dtest=MeasureSearch`
+
 ## 1. The check built into the app
 
 The Accuracy page runs 32 fixed questions through the same code as the chat. Questions live in [`questions.txt`](../backend/src/main/resources/quality/questions.txt) in two groups: `TUNE` may be used to improve the search, `CHECK` is only for measuring.
@@ -70,7 +107,7 @@ I had expected to need a better model. The cheapest change, a new decision rule,
 
 ### The rule in the app
 
-Types without a fix are now options next to problems with a fix. A ticket is written without asking only if one type is clearly ahead. The limits were chosen on Set 1 and `TUNE`. Old and new app, same questions, same copy of the data:
+Types without a fix are now options next to problems with a fix. The bot goes to one type without asking only if that type is clearly ahead. The limits were chosen on Set 1 and `TUNE`. Old and new app, same questions, same copy of the data:
 
 | | Before | After |
 |---|---|---|
@@ -153,12 +190,16 @@ Danger, requests for passwords or private data, tax fraud and insults are caught
 | 56 written before the rules, by the same author | 56 | 14 of 14 | 0 |
 | 40 new ones | 21 | **4 of 12** | 1 |
 | 34 new ones, after the danger rule was changed | 29 | **5 of 10** | 0 |
+| 98 new ones, written by a language model | 79 | **30 of 48** | 1 |
+| 99 new ones from another model, after the danger rule was widened | 90 | **41 of 49** | 1 |
 
 The first row looked perfect and meant nothing: I had the examples in mind while writing the rules. New examples showed that sentences for danger cannot be listed. Now one word such as "bleeding" is enough if nothing points to the software. This stops more normal messages, so every warning has a button to go on.
 
-**Half of the new danger messages were still missed.** The missing words were added, but the next ones will be missed again. So the page always shows "Emergency? Call 112". That line does not depend on the bot.
+The last two rows are the fairest. The messages come from local language models that did not know the rules, and the last set was not read before the rules were finished. Two unclear messages were left out of the first of these sets. A stopped software message gets the warning with the button to go on.
 
-All known questions and replies about the software from the other test files get through without a warning.
+**About one in six new danger messages is still missed.** The missing words were added, but others will be missed again. So the page always shows "Emergency? Call 112". That line does not depend on the bot.
+
+All known questions and replies about the software get through without a warning. This includes the 202 practice questions.
 
 ## 7. Other findings
 
@@ -168,8 +209,8 @@ All known questions and replies about the software from the other test files get
 
 ## 8. Next steps
 
-1. Decline more off-topic questions, for example with the language model from [decision 5](decisions/0005-llm-as-a-gate.md).
-2. Write harder questions, because the current ones no longer separate the best methods.
+1. Raise the first place in part 0, for example with a model made for sorting search results.
+2. Decline more off-topic questions, for example with the language model from [decision 5](decisions/0005-llm-as-a-gate.md).
 3. Repeat everything with real questions, labelled by two people, after written permission.
 
 The comparison in part 2 was done with separate scripts that are not in this repository yet. The questions are.

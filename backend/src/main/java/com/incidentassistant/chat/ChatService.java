@@ -99,7 +99,8 @@ class ChatService {
         Concern concern = checked.concern().get();
         List<Button> next = new ArrayList<>(buttons);
         if (concern == Concern.DANGER && !next.contains(EVERYBODY_IS_SAFE)) next.add(EVERYBODY_IS_SAFE);
-        conversations.add(c.id, Message.user(text));
+        // After danger the user can go on with this text, so it is kept without insults
+        conversations.add(c.id, Message.user(concern == Concern.DANGER ? checked.text() : text));
         conversations.add(c.id, Message.bot(concern.reply(), next));
     }
 
@@ -140,9 +141,9 @@ class ChatService {
         if (c.problemText == null)
             conversations.add(
                     c.id,
-                    Message.bot("Please type your problem first. If I cannot solve it, I will write a ticket for the "
-                            + "support team."));
-        else escalation.escalate(c);
+                    Message.bot("I cannot connect you to a person. Please type your problem first."
+                            + " If I cannot solve it, please raise a ticket with the support team."));
+        else escalation.escalate(c, "I cannot connect you to a person.");
     }
 
     private void back(Conversation c, String text, List<Button> buttons) {

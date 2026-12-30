@@ -75,7 +75,14 @@ class MessageGuardTest {
         Files.readAllLines(Path.of("../docs/evaluation-questions.txt")).stream()
                 .filter(line -> line.contains("|") && !line.startsWith("#") && !line.startsWith("NONE"))
                 .forEach(line -> known.add(last(line)));
-        assertThat(known).hasSizeGreaterThan(250);
+        for (String file : List.of("practice/incidents-1.txt", "practice/incidents-2.txt"))
+            new ClassPathResource(file)
+                    .getContentAsString(StandardCharsets.UTF_8)
+                    .lines()
+                    .filter(line -> line.matches("(-|\\? [TC]) .*"))
+                    .forEach(line ->
+                            known.add(line.replaceFirst("^(-|\\? [TC]) ", "").strip()));
+        assertThat(known).hasSizeGreaterThan(950);
         assertThat(known).allMatch(text -> MessageGuard.check(text).concern().isEmpty());
         assertThat(known).allMatch(text -> MessageGuard.check(text).text().equals(text));
     }

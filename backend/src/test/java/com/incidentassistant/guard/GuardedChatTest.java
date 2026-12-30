@@ -12,10 +12,10 @@ class GuardedChatTest extends ApiTest {
     }
 
     @Test
-    void dangerComesBeforeEverythingElseAndWritesNoTicket() {
+    void dangerComesBeforeEverythingElseAndIsNoCaseForATicket() {
         Reply r = ask("dealer", "there is fire in workshop");
         assertThat(r.last().get("text").asString()).contains("safe place", "112");
-        assertThat(r.body().toString()).doesNotContain("DRAFT", "STEP", "did not understand");
+        assertThat(r.body().toString()).doesNotContain("DRAFT", "STEP", "did not understand", "raise a ticket");
     }
 
     @Test
@@ -33,7 +33,7 @@ class GuardedChatTest extends ApiTest {
     }
 
     @Test
-    void twoGuardedMessagesDoNotBecomeATicket() {
+    void twoGuardedMessagesDoNotEndTheChat() {
         Reply r = say("dealer", ask("dealer", "you are stupid"), "useless idiot");
         assertThat(r.body().get("state").asString()).isEqualTo("NEW");
         assertThat(say("dealer", r, "irn not generated").last().get("text").asString())
@@ -60,5 +60,12 @@ class GuardedChatTest extends ApiTest {
         r = press("dealer", r, "Everybody is safe, continue");
         assertThat(r.last().get("text").asString()).doesNotContain("112");
         assertThat(r.last().get("buttons").findValuesAsString("label")).contains("IRN not generated");
+    }
+
+    @Test
+    void anInsultNextToDangerDoesNotReachTheTextForTheTicket() {
+        Reply r = ask("dealer", "damn smoke is coming from car and gate pass not generated");
+        r = press("dealer", r, "Everybody is safe, continue");
+        assertThat(r.body().get("messages").toString()).contains("gate pass").doesNotContain("damn");
     }
 }

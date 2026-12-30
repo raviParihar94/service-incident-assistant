@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Incident assistant test report</title>
+<meta name="claude:search" content="Test report of a service incident assistant. It shows which parts of a test plan passed or failed against limits set before, how often the search finds the right past incident, every failed case, and a searchable log of every request with question, answer, closest incidents, time and AI tokens. White page with a red tab, serif headline and bars.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef3f5);--dim:light-dark(#4c5a62,#a9b8c0);--red:light-dark(#c9100a,#ff7a70);--slate:light-dark(#2e6f8e,#7fb9d3);--panel:light-dark(#e3ecf0,#1b2930);--line:light-dark(#b9c8cf,#3a4b54)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+section>*,header>*,footer>*{max-width:1180px;margin-inline:auto}
+header{border-top:14px solid #e3120b}
+h1,h2,.big{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1}
+h1{font-size:clamp(32px,5vw,50px);margin-block:0 14px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin-block:0 10px}
+h3{font-size:17px;margin:22px 0 6px}
+p{margin-block:0 12px}.lead{max-width:70ch}.dim{color:var(--dim)}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:24px;margin-top:28px}
+.keys div{border-top:2px solid var(--ink);padding-top:10px}.big{display:block;font-size:clamp(38px,5vw,56px)}
+.panel{background:var(--panel)}
+.part{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) 150px;gap:4px 24px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.part b{display:block}.part small{display:block;color:var(--dim);font-size:14px;line-height:1.4}
+.bar{height:18px;background:light-dark(#fff,#10191e);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--slate);border-radius:0 4px 4px 0}.failed .bar i{background:var(--red)}
+.verdict{font-weight:600}.failed .verdict{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-size:14px}th,td{padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:12px 0;min-height:44px}
+summary small{display:block;color:var(--dim)}details p{white-space:pre-line}
+.filter{display:flex;flex-wrap:wrap;gap:12px;margin:14px auto}
+input,select,button{font:inherit;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input{flex:1 1 240px}button{cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+ul{padding-inline-start:20px;margin-block:0}li{margin-bottom:6px}
+@media(max-width:700px){.part{grid-template-columns:minmax(0,1fr)}table{font-size:14px}thead{display:none}tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0}td::before{content:attr(data-l) ": ";color:var(--dim)}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="keys" id="keys"></div>
+</header>
+<section class="panel">
+  <h2>Every part against its limit</h2>
+  <p class="lead">The limits were written down before the first run. A bar shows the share of cases that were right.</p>
+  <div id="parts"></div>
+</section>
+<section>
+  <h2>What failed</h2>
+  <p class="lead">Every wrong case of every part, also of the parts that passed.</p>
+  <div id="failures"></div>
+</section>
+<section class="panel">
+  <h2>What the AI does</h2>
+  <div id="ai" class="lead"></div>
+</section>
+<section>
+  <h2>Every message to the chat</h2>
+  <p class="lead">Open a row to see the answer, the closest incidents and the use of the AI.</p>
+  <div class="filter">
+    <input id="search" type="search" placeholder="Search in questions and answers" aria-label="Search in questions and answers">
+    <select id="which" aria-label="Part of the test plan"></select>
+  </div>
+  <p id="found" class="dim" role="status"></p>
+  <div id="log"></div>
+  <p><button id="more" type="button">Show 50 more</button></p>
+</section>
+<footer class="panel">
+  <h2>What this report cannot show</h2>
+  <ul class="lead">
+    <li>All incidents and questions are made up by one author. Real tickets will give other, probably lower, numbers.</li>
+    <li>No real users took part.</li>
+    <li>One laptop and hundreds of incidents. Nothing is known about 30,000 incidents or a real server.</li>
+  </ul>
+  <p class="dim" id="made"></p>
+</footer>
+<script>
+{
+  const data = /*DATA*/null;
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children.filter((child) => child !== null && child !== undefined && child !== ''));
+    return node;
+  };
+  const f = data.figures;
+  const number = (n) => n.toLocaleString('en-IN');
+  const passed = data.parts.filter((p) => p.passed).length;
+  const failedNames = data.parts.filter((p) => !p.passed).map((p) => p.name.toLowerCase());
+
+  $('title').textContent = `The right incident is in the first five for ${f.top5}% of the questions`;
+  $('lead').textContent = `${passed} of ${data.parts.length} parts of the test plan passed.${failedNames.length ? ` Failed: ${failedNames.join(' and ')}.` : ''} `
+    + `${number(f.calls)} API calls went to the running app. ${f.wrongFixes === 0 ? 'No question started the steps of a wrong fix' : `${f.wrongFixes} questions started the steps of a wrong fix`}, and there ${f.serverErrors === 1 ? 'was 1 server error' : `were ${f.serverErrors || 'no'} server errors`}.`;
+  const key = (value, text) => el('div', {}, el('span', { className: 'big', textContent: value }), text);
+  $('keys').append(
+    key(`${f.top5}%`, 'right incident among the first five'),
+    key(`${f.first}%`, 'right incident on place 1'),
+    key(String(f.wrongFixes), 'wrong fixes started'),
+    key(`${number(f.p95)} ms`, '95 of 100 answers are faster'),
+  );
+
+  for (const p of data.parts) {
+    const share = Math.round(100 * p.right / p.total);
+    const fill = el('i');
+    fill.style.width = `${share}%`;
+    $('parts').append(el('div', { className: p.passed ? 'part' : 'part failed' },
+      el('div', {}, el('b', { textContent: `${p.nr}. ${p.name}` }), el('small', { textContent: p.meaning })),
+      el('div', { className: 'bar', title: `${p.right} of ${p.total} cases` }, fill),
+      el('div', {}, el('span', { className: 'verdict', textContent: `${p.passed ? 'Passed' : 'Failed'}, ${share}%` }), el('small', { textContent: `${p.right} of ${p.total}. Limit: ${p.limit}` }))));
+  }
+
+  const cell = (label, text) => { const td = el('td', { textContent: text }); td.dataset.l = label; return td; };
+  for (const p of data.parts.filter((x) => x.failed.length)) {
+    const rows = p.failed.map((c) => el('tr', {}, cell('Tried', c.input), cell('Expected', c.expected), cell('Got', c.actual)));
+    $('failures').append(el('details', { open: p.failed.length < 11 },
+      el('summary', {}, el('b', { textContent: p.name }), ` ${p.failed.length} of ${p.total}`),
+      el('table', {}, el('thead', {}, el('tr', {}, ...['Tried', 'Expected', 'Got'].map((t) => el('th', { textContent: t })))), el('tbody', {}, ...rows))));
+  }
+
+  const facts = [
+    `The AI turns a question into numbers that stand for its meaning (${data.model}). The database then finds the incidents with the closest numbers.`,
+    'The AI never writes a repair step. Every step comes from a fix that a person approved.',
+    `${number(f.withAi)} of ${number(f.messages)} messages needed the AI. The others were buttons, clear matches by words, or questions that were still remembered.`,
+    `A question used ${f.tokens} tokens and ${f.aiMs} ms of AI time on average. A token is a piece of a word.`,
+    'The AI runs on the same computer. No question and no ticket leaves it.',
+  ];
+  $('ai').append(el('ul', {}, ...facts.map((textContent) => el('li', { textContent }))));
+
+  const [NR, PART, USER, ASKED, STATUS, MS, STATE, ANSWER, OPTIONS, CLOSEST, TOKENS, AIMS] = [...Array(12).keys()];
+  const names = Object.fromEntries(data.parts.map((p) => [p.nr, p.name]));
+  $('which').append(el('option', { value: '', textContent: 'All parts' }), ...data.parts.filter((p) => p.nr < 10).map((p) => el('option', { value: p.nr, textContent: p.name })));
+  const messages = data.calls.filter((c) => c[ASKED] !== '');
+  let shown = 50;
+  const row = (c) => el('details', {},
+    el('summary', {}, el('b', { textContent: c[ASKED].slice(0, 160) }),
+      el('small', { textContent: `Call ${c[NR]}, ${names[parseInt(c[PART])] ?? ''}, status ${c[STATUS]}, ${c[MS]} ms${c[TOKENS] ? `, ${c[TOKENS]} AI tokens` : ''}` })),
+    ...[['Answer', c[ANSWER]], ['Options', c[OPTIONS]], ['State', c[STATE]], ['Closest incidents', c[CLOSEST].replaceAll(' | ', '\n')], ['AI time', c[AIMS] ? `${c[AIMS]} ms` : '']]
+      .filter(([, text]) => text).map(([name, text]) => el('p', {}, el('b', { textContent: `${name}: ` }), text)));
+  const draw = () => {
+    const words = $('search').value.toLowerCase();
+    const found = messages.filter((c) => (!$('which').value || parseInt(c[PART]) === Number($('which').value)) && `${c[ASKED]} ${c[ANSWER]} ${c[CLOSEST]}`.toLowerCase().includes(words));
+    $('found').textContent = `${number(found.length)} messages`;
+    $('log').replaceChildren(...found.slice(0, shown).map(row));
+    $('more').hidden = found.length <= shown;
+  };
+  for (const id of ['search', 'which']) $(id).addEventListener('input', () => { shown = 50; draw(); });
+  $('more').addEventListener('click', () => { shown += 50; draw(); });
+  draw();
+  $('made').textContent = `Made on ${new Date(data.started).toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'short' })} with scripts/run-test-plan.mjs. The plan and its limits are in docs/test-plan.md.`;
+}
+</script>
+</body>
+</html>

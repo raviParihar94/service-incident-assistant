@@ -20,25 +20,42 @@ public final class MessageGuard {
             "(is|are|got|badly) (hurt|injured|burning|bleeding|unconscious|trapped)",
             "(electric|electrical) shock",
             "ambulance|heart attack|electrocuted",
+            "(hit|hits|cut|crushed) (my|his|her) (hand|arm|leg|foot|finger|head|face|eye)s?",
             "(kill|hurt|harm) myself|want to die");
     /** One is enough if nothing points to the software. People describe danger in too many ways to list them. */
     private static final Pattern DANGER_WORD = oneOf("""
             fire smoke burning shock chemical poison acid spark sparks sparking blast exploded explosion bleeding blood
             injured injury hurt unconscious fainted collapsed breathing trapped crushed accident emergency fell fallen
-            falling beating fighting suicide""");
+            falling fighting suicide medical doctor danger dangerous evacuate toxic fume fumes flammable propane
+            flame flames burned burnt pinned choking dizzy seizure
+            chemicals bandage medkit oxygen bones blaze""");
 
     private static final Pattern DANGER_PHRASE = words(
             "got current",
+            "(is|are|was|started) beating",
             "short circuit",
-            "gas leak|leaking gas",
+            "gas leak|leaking gas|gas smell|smell(s|ing)? (of|like) gas",
+            "(exposed|live|open|naked) wire|wire( is)? (exposed|open|naked)",
+            "(electric|electrical) arc|electrocution",
+            "(severe|deep|bad) cuts?",
+            "(cut|cuts|hit|hits|broke|crushed) (my |his |her )?(hand|arm|leg|foot|finger|head|face)s?",
+            "hit by (a |the )?(car|vehicle|truck|bike)",
             "(hand|finger|leg|foot|head|eye|arm)( is| got)? (cut|stuck|burnt|burned)",
             "lost (his|her|my|a) (finger|hand|leg|eye)",
             "(roof|wall|lift) is (coming|falling)",
             "under the (car|vehicle|lift)");
+    /** With the owner in front, because "back button" and "head office" are no parts of a body. */
+    private static final Pattern BODY =
+            words("(his|her|my|mans|workers|mechanics|technicians|helpers|someones|customers) "
+                    + "(\\w+ )?(hand|arm|leg|foot|finger|face|head|back|neck|eye|spine|heart|chest|skin|body)s?");
+
+    private static final Pattern DAMAGE = oneOf("""
+            cut cuts broken broke stopped twisted crushed stuck pain swollen bruised smashed caught""");
+
     private static final Pattern ABOUT_SOFTWARE = oneOf("""
             irn invoice bill receipt job jobcard claim insurance policy warranty complaint stock part parts absorber
             extinguisher screen software login print estimate entry ticket status booking appointment towing save saved
-            saving showing""");
+            saving showing form report reports record records file files""");
 
     private static final Pattern ASKS =
             oneOf("give tell share send show need want provide get what whats much where please");
@@ -90,8 +107,11 @@ public final class MessageGuard {
     }
 
     private static boolean isDanger(String line) {
-        return has(DANGER_NOW, line)
-                || (has(DANGER_WORD, line) || has(DANGER_PHRASE, line)) && !has(ABOUT_SOFTWARE, line);
+        return has(DANGER_NOW, line) || mayBeDanger(line) && !has(ABOUT_SOFTWARE, line);
+    }
+
+    private static boolean mayBeDanger(String line) {
+        return has(DANGER_WORD, line) || has(DANGER_PHRASE, line) || has(BODY, line) && has(DAMAGE, line);
     }
 
     private static boolean asksForPrivateData(String line) {

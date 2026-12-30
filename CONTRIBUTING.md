@@ -30,6 +30,7 @@ After the tests, `backend/target/site/jacoco/index.html` shows which lines they 
 
 - Code, comments, commit messages and documents are in English.
 - Never commit `.env`, real tickets, customer data or Excel files from a real system.
+- The bot must not raise a ticket, and must not sound as if it did. It asks the user to raise one.
 - AI must not write repair steps. See [decision 1](docs/decisions/0001-ai-never-writes-steps.md).
 - A change to the search needs accuracy numbers from before and after. Wrong answers must stay at zero. See [evaluation](docs/evaluation.md).
 - Do not change a database migration after it was released. Add a new one.

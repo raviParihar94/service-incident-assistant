@@ -6,5 +6,7 @@ import java.util.Optional;
 public interface StepRewriter {
     String modelName();
 
+    boolean enabled();
+
     Optional<String> rewrite(String instruction, String explanation, String question);
 }

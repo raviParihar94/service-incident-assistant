@@ -1,0 +1,514 @@
+# Second part. The format is explained in incidents-1.txt.
+@ Payment / receipt | Receipt list | Selected the correct printer and printed the receipt again.
+> Opened the receipt list; Selected Reprint; Saw that another printer was selected; Selected the correct one; Printed
+- receipt not printing
+- payment slip print not coming
+- receipt going to other printer
+- cash counter printer not giving receipt
+- receipt print command given but no paper
+? T customer paid and no slip comes out of machine
+? C paper for the money taken is printed in another room
+@ Payment / receipt | Payment | Found the first receipt and cancelled the second one.
+> Opened the receipt list; Found two receipts for one payment; Checked the bank message; Cancelled the second receipt
+- two receipts made for one payment
+- payment entered double
+- duplicate receipt for same invoice
+- customer amount deducted twice in system
+- how to cancel extra receipt
+? T same money is recorded two times
+? C by mistake i took one collection twice
+@ Payment / receipt | Payment | Checked the card machine slip and entered the payment by hand.
+> Opened the payment; Saw that the card payment was pending; Checked the slip of the card machine; Entered the reference number; Saved the receipt
+- card payment done but status pending
+- card machine amount not coming in system
+- upi payment received but invoice unpaid
+- online payment not updated in bill
+- swipe successful but receipt not generated
+? T client money left his bank and bill is still due
+? C phone payment completed and software does not know
+@ Payment / receipt | Payment | Changed the payment type of the receipt from cash to card.
+> Opened the receipt; Saw the wrong payment type; Asked an approver to release it; Changed cash to card; Saved
+- cash selected instead of card in receipt
+- wrong payment mode in receipt
+- receipt mode need to change
+- cheque payment entered as cash
+- how to correct payment type
+? T i chose notes but he paid with plastic
+? C mode of collection is not right in slip
+@ Payment / receipt | Invoice | Allocated the payment to the correct invoice.
+> Opened the customer account; Found the payment on another invoice; Removed the allocation; Allocated it to the correct invoice
+- payment adjusted in wrong invoice
+- receipt linked to other customer bill
+- invoice still showing due after payment
+- payment not matching with invoice
+- amount posted to wrong bill
+? T money went against a different bill of same party
+? C he cleared this bill yet balance is on it and other one is paid
+@ Advance and refund | Invoice | Selected the advance in the invoice, so that the amount was reduced.
+> Opened the invoice; Saw that the advance was not selected; Opened the advances of the customer; Selected the advance; Saved the invoice
+- advance not adjusted in invoice
+- advance amount not reducing from bill
+- customer advance not showing at billing
+- deposit paid earlier not deducted
+- token amount not coming in final bill
+? T he gave money at booking and bill shows full amount
+? C prepaid sum is ignored when we make the final bill
+@ Advance and refund | Refund | Asked an approver to release the refund and paid it to the customer.
+> Opened the refund; Saw that it waits for approval; Asked an approver to release it; Paid the amount; Printed the refund slip
+- refund not getting processed
+- refund pending for approval
+- customer refund stuck
+- how to return advance to customer
+- cancelled service advance refund not done
+? T client wants his booking money back
+? C giving money back is waiting for the manager
+@ Credit note | Credit note | Made a credit note for the wrong invoice and a new invoice for the correct customer.
+> Opened the invoice; Selected Make credit note; Chose the reason wrong customer; Made a new invoice for the correct customer
+- invoice made on wrong customer name
+- bill generated for other party how to cancel
+- need credit note for wrong bill
+- customer name wrong in final invoice
+- invoice to be reversed wrong gst number
+? T bill went to brother name instead of owner
+? C document is in the name of a different person
+@ Credit note | Credit note | Reduced the amount of the credit note to the open amount of the invoice.
+> Opened the credit note; Saw that the amount is higher than the invoice; Entered the open amount; Saved it
+- credit note amount more than invoice error
+- credit note not saving amount exceeds
+- partial credit note not possible
+- credit note error balance less
+- cannot make credit note for full value
+? T system refuses reversal because value is too big
+? C want to reverse a part of the bill only and get an error
+@ Discount | Invoice | Asked the manager to approve the discount, which was above the limit.
+> Opened the invoice; Saw that the discount is above the limit; Sent it to the manager; Saved the invoice after the approval
+- discount not allowed more than limit
+- discount approval pending
+- cannot give 15 percent discount
+- discount option disabled in invoice
+- extra discount needs manager permission
+? T want to reduce the price for old client but field is locked
+? C rebate above my right is refused
+@ Discount | Invoice | Entered the coupon before the invoice was made final.
+> Opened the invoice; Saw that it was final; Cancelled the final step; Entered the coupon code; Made the invoice final again
+- coupon code not applying in bill
+- offer discount not coming in invoice
+- promo code invalid message
+- campaign discount missing in bill
+- festival offer not working in billing
+? T voucher of client gives no benefit
+? C scheme price is not taken by the bill
+@ Discount | Invoice | Entered the discount on the labour line instead of the parts line.
+> Opened the invoice; Saw the discount on the parts line; Removed it; Entered it on the labour line; Saved
+- discount applied on parts instead of labour
+- labour discount not coming
+- discount showing on wrong line
+- only labour discount required
+- discount calculated on total not on labour
+? T reduction should be for work charges not for spares
+? C rebate came on material and not on service charge
+@ Estimate | Estimate | Changed the estimate into a job card after the customer approved it.
+> Opened the estimate; Entered the approval of the customer; Selected Make job card; Checked the lines
+- estimate not converting to job card
+- how to make job card from estimate
+- convert button disabled in estimate
+- estimate approved but job card not created
+- estimate lines not coming in job card
+? T customer agreed to the quotation and i need a repair order from it
+? C price offer accepted next step not opening
+@ Estimate | Estimate | Entered a new validity date and saved the estimate again.
+> Opened the estimate; Saw that it is expired; Entered a new validity date; Checked the prices; Saved
+- estimate expired cannot use
+- estimate validity over
+- old estimate not opening for billing
+- estimate date finished message
+- how to renew estimate
+? T quotation of last month cannot be taken any more
+? C price offer is too old says system
+@ Estimate | Estimate | Added the tax to the estimate, so that it matched the invoice.
+> Opened the estimate; Saw that it was without tax; Selected Show with tax; Printed it again; Compared it with the invoice
+- estimate and invoice amount different
+- estimate total not matching final bill
+- tax not included in estimate
+- customer complains bill is more than estimate
+- estimate amount showing less
+? T we told one price and the bill is higher
+? C quotation did not count gst so client is angry
+@ Additional work approval | Additional work | Sent the approval link to the correct mobile number of the customer.
+> Opened additional work; Saw that the number was wrong; Corrected the mobile number; Sent the link again; Saw the approval
+- customer not getting approval link
+- additional work approval message not received
+- approval link not opening for customer
+- extra work approval sms not sent
+- approval link sent to wrong number
+? T owner says no message came for the extra repair
+? C link for saying yes to more work did not arrive
+@ Additional work approval | Additional work | Entered the approval that the customer gave on the phone.
+> Opened additional work; Selected Approved by phone; Entered name and time; Saved; Continued the job
+- customer approved on call but system shows pending
+- additional job pending for approval
+- how to approve extra work manually
+- extra work approved by phone not updated
+- work stopped because approval is pending
+? T he said yes on telephone and screen still waits
+? C verbal ok of client has no place in software
+@ Quality check | Final inspection | Completed the open check points and saved the final inspection.
+> Opened the final inspection; Found two check points open; Completed them; Saved the inspection
+- final inspection not saving
+- quality check pending cannot make bill
+- inspection checklist incomplete error
+- final check submit button not working
+- qc not completed message in invoice
+? T last checking page does not accept and bill is stopped
+? C car is tested but the testing form is refused
+@ Quality check | Final inspection | Sent the job back to the technician with the reason.
+> Opened the final inspection; Marked the failed point; Selected Send back; Entered the reason; Allocated the technician
+- quality check failed how to send back to technician
+- rework after final inspection
+- inspection failed job not going back
+- car failed in test drive
+- return job to workshop from qc
+? T checker found noise and work must start again
+? C vehicle not passed at the end give it back to bay
+@ Gate pass | Gate pass | Posted the payment and made the gate pass.
+> Opened the gate pass; Saw that a payment is open; Opened the receipt; Posted it against the invoice; Made the gate pass
+- gate pass not generated after payment
+- gate pass error amount due
+- gate pass blocked invoice unpaid
+- customer paid but gate pass not coming
+- exit pass not created balance showing
+? T car cannot leave as system thinks money is open
+? C bill is settled but guard gets no permission slip
+@ Gate pass | Gate pass | Printed the gate pass again from the list of gate passes.
+> Opened the list of gate passes; Searched the vehicle; Selected Print again; Gave it to the customer
+- gate pass print not coming
+- gate pass lost need another print
+- reprint gate pass
+- gate pass printed without vehicle number
+- duplicate copy of gate pass required
+? T security paper is misplaced give one more
+? C exit slip came blank from printer
+@ Gate pass | Gate pass | Made a temporary gate pass for the test drive.
+> Opened the gate pass; Selected Temporary; Entered test drive and the driver; Printed it; Closed it after the return
+- gate pass for test drive
+- vehicle going out for trial gate pass not possible
+- temporary gate pass option
+- how to take car out without invoice
+- outside work vehicle exit pass
+? T technician must drive on road before billing and gate stops him
+? C car goes to painter and comes back need a permission
+@ Service reminder | Service reminder | Corrected the mobile number and sent the reminder again.
+> Opened the reminder list; Saw the failed messages; Corrected the mobile numbers; Sent them again
+- service reminder sms not going
+- customer not receiving service message
+- reminder message failed status
+- next service sms not delivered
+- reminder sent to old mobile number
+? T people do not come as no message about due service reaches them
+? C texts for coming maintenance show failure
+@ Service reminder | Service reminder | Set the correct next service date from the last visit.
+> Opened the vehicle; Saw the wrong next service date; Compared it with the last visit; Entered the correct date; Saved
+- wrong next service date
+- reminder came just after service
+- next service due date not updated
+- service due showing for car serviced last week
+- reminder list has already serviced vehicles
+? T client was here on monday and today we ask him to come again
+? C maintenance calendar of the car is not correct
+@ Free service | Free service | Entered the sale date of the vehicle, so that the coupon was accepted.
+> Opened the free service; Saw that the sale date was missing; Entered it from the sale invoice; Selected the coupon; Saved
+- free service coupon not accepting
+- first free service not available
+- free service not showing for new car
+- coupon rejected sale date missing
+- free service eligibility error
+? T new car owner is asked to pay for first check
+? C complimentary check is not offered for recently sold vehicle
+@ Free service | Free service | Changed the job card to paid service, because the time limit for the free service was over.
+> Opened the free service; Saw that the limit of days is over; Told the customer; Changed the job card to paid service
+- free service period expired
+- second free service not allowed days over
+- free service km limit crossed
+- coupon expired for free service
+- late for free service system not allowing
+? T he came after allowed months so no complimentary check
+? C more kilometres than permitted for the free one
+@ Body and paint | Body and paint | Completed the denting stage, so that the paint stage could start.
+> Opened body and paint; Saw that the denting stage was open; Completed it; Started the paint stage
+- body shop stage not moving
+- cannot start painting stage
+- paint job stage not changing
+- denting completed but next stage not opening
+- body repair status not updating
+? T panel beating is over and colour work cannot begin in system
+? C the car is in booth but status stays at old step
+@ Body and paint | Body and paint | Added the paint material to the job, so that it was in the bill.
+> Opened body and paint; Saw that no material was entered; Added panels and paint material; Checked the bill
+- paint material cost not coming in bill
+- paint charges missing in invoice
+- painting material not added
+- panel wise paint rate not showing
+- body shop consumables not billed
+? T thinner and colour are not charged to the client
+? C amount for coating the door is zero
+@ Insurance claim | Insurance claim | Uploaded the missing survey report and sent the claim again.
+> Opened the insurance claim; Saw that the survey report was missing; Uploaded it; Sent the claim again
+- insurance claim documents pending
+- survey report not uploaded in claim
+- claim rejected missing document
+- insurance claim not submitted
+- surveyor report attach error
+? T insurer wants paper of inspector and claim is waiting
+? C accident file is incomplete so it did not go
+@ Insurance claim | Insurance claim | Entered the amount that the insurer approved and split the bill.
+> Opened the insurance claim; Entered the approved amount; Saw the share of the customer; Made two invoices
+- insurance approved amount less than bill
+- customer share and insurance share not splitting
+- how to make two bills in insurance job
+- depreciation amount not coming in claim
+- difference amount to be paid by customer
+? T insurer pays a part and the rest is from the owner how to bill
+? C divide the invoice between company of policy and client
+@ Insurance claim | Insurance claim | Entered the correct policy number and its end date.
+> Opened the insurance claim; Saw that the policy is not valid; Checked the policy paper; Entered number and end date; Saved
+- policy number not accepted
+- insurance policy expired message
+- wrong insurance company selected
+- policy details not found
+- cashless not available policy invalid
+? T cover of the car is active but software says ended
+? C cannot save insurer details for accident job
+@ Warranty | Warranty claim | Added the photo of the failed part and sent the claim again.
+> Opened the warranty claim; Read the reason photo missing; Added the photo; Sent the claim again
+- warranty claim rejected photo missing
+- claim returned need part photo
+- warranty image not attached
+- claim rejected without evidence
+- warranty claim asks for picture of failed part
+? T factory sent back our request as it had no picture
+? C proof of the broken piece is wanted for free replacement
+@ Warranty | Warranty claim | Entered the correct labour code for the failed part and sent the claim again.
+> Opened the warranty claim; Read the reason labour code does not match the part; Searched the correct code; Entered it; Sent the claim again
+- warranty claim rejected wrong labour code
+- labour operation not matching with part in claim
+- claim error operation code invalid
+- warranty labour hours not accepted
+- claim returned causal part and labour mismatch
+? T work number and failed item do not belong together says factory
+? C request under guarantee came back for job code problem
+@ Warranty | Warranty claim | Changed the job to paid repair, because the warranty time was over.
+> Opened the vehicle; Checked the sale date and the kilometres; Saw that the warranty is over; Told the customer; Changed the job to paid
+- vehicle not in warranty message
+- warranty expired claim not possible
+- warranty period over by few days
+- system shows out of warranty
+- extended warranty not showing for vehicle
+? T guarantee ended last week can we still claim
+? C coverage of the car is finished as per computer
+@ Warranty | Warranty claim | Sent the claim within the allowed days after asking for an extension.
+> Opened the warranty claim; Saw that the last day has passed; Asked the claims team for an extension; Sent the claim again
+- warranty claim submission time over
+- late warranty claim not accepting
+- claim days exceeded
+- old job card claim not going
+- warranty claim last date crossed
+? T forgot to send guarantee request of last month
+? C repair is 40 days old and claim is refused for delay
+@ Warranty | Warranty parts | Printed the tag for the failed part and sent the part back.
+> Opened warranty parts; Selected the claim; Printed the tag; Fixed it on the part; Entered the dispatch number
+- warranty part return tag not printing
+- old part to be sent back to company
+- failed part dispatch entry
+- warranty scrap part pending
+- part return pending for approved claim
+? T broken piece must go to factory where is the label
+? C factory asks for the defective item and i have no slip
+@ Recall campaign | Recall campaign | Searched the campaign by chassis number and added it to the job card.
+> Opened recall campaigns; Entered the chassis number; Found the open campaign; Added it to the job card
+- campaign not showing for vehicle
+- recall job not coming in job card
+- open campaign alert missing
+- company campaign not found
+- free replacement campaign not adding
+? T maker announced a free fix and system does not show it for this car
+? C safety notice exists for the car but nothing appears
+@ AMC and package | Customer packages | Activated the package after posting its payment.
+> Opened customer packages; Saw that the payment was not posted; Posted it; Activated the package; Added it to the job card
+- amc not applying in job card
+- maintenance package not active
+- service package bought but not showing
+- package benefit not coming in bill
+- annual contract not linked to vehicle
+? T he bought yearly plan and we still charge him
+? C prepaid maintenance is not taken in the bill
+@ AMC and package | Customer packages | Told the customer that all services of the package are used.
+> Opened customer packages; Saw the number of services left; Saw that all were used; Offered a renewal
+- package services finished
+- amc balance zero
+- no free labour left in package
+- package visits exhausted
+- amc expired renewal required
+? T plan has nothing left but customer thinks two visits remain
+? C yearly contract count is used up
+@ Outside work | Outside work | Entered the invoice of the vendor in the outside work order.
+> Opened the outside work order; Entered the vendor invoice number and amount; Saved it; Saw the cost on the job card
+- vendor bill not coming in job card
+- outside work cost missing
+- sublet invoice not added
+- lathe work bill entry
+- outside vendor amount not showing
+? T machine shop gave us a bill where to put it
+? C cost of job done by third party is absent
+@ Outside work | Outside work | Did the inward entry against the outside work order.
+> Opened the outside work order; Saw that the part is still outside; Did the inward entry; Checked the part; Closed the order
+- part sent outside not received in system
+- outside work order still open
+- inward entry pending from vendor
+- vendor returned part but status outside
+- sublet job not closing
+? T radiator is back from repairer and system says it is with him
+? C item came home from vendor how to tell the software
+@ Breakdown and towing | Breakdown | Assigned another tow vehicle that was free.
+> Opened the breakdown; Saw that the tow vehicle was busy; Selected a free one; Told the customer the time
+- tow truck not getting assigned
+- breakdown call no driver available
+- towing vehicle not showing in list
+- assign button not working in breakdown
+- breakdown request pending
+? T car stopped on the road and nobody can be sent from the screen
+? C rescue vehicle is standing here but i cannot choose it
+@ Repeat complaint | Job card | Marked the job card as repeat repair, so that the labour was free.
+> Opened the job card; Linked the last job card; Selected Repeat repair; Saw the labour at zero; Saved
+- same complaint again how to make free job
+- repeat repair charged to customer
+- rework job card labour not zero
+- customer came back with same problem
+- repeat job option not coming
+? T fault returned after three days and bill asks money
+? C second visit for the old fault should cost nothing
+@ Express service | Express service | Freed the bay whose last job was still open.
+> Opened express service; Saw that all bays are busy; Found a finished job that was still open; Closed it; Booked the bay
+- express bay showing busy
+- quick service slot not available
+- express service cannot be booked
+- fast bay blocked by completed job
+- express service timer still running
+? T quick lane is empty but system says occupied
+? C ninety minutes service cannot be started as lane is not free
+@ Customer master | Customer master | Merged the two entries of the same customer.
+> Searched the mobile number; Found two entries; Selected Merge; Kept the entry with the GSTIN; Saved
+- duplicate customer in system
+- same customer two times
+- customer already exists with this mobile number
+- merge customer accounts
+- two customer codes for one person
+? T one man is stored under two names
+? C number is taken by another record of the same client
+@ Customer master | Customer master | Transferred the vehicle to the new owner.
+> Opened the vehicle; Selected Change owner; Entered the new owner; Attached the papers; Saved
+- vehicle owner change
+- car sold to other person name not changed
+- old owner name coming in job card
+- ownership transfer in system
+- new owner cannot be added to vehicle
+? T second hand car still shows the previous man
+? C bought from a friend and papers come in his name
+@ Customer master | Customer master | Corrected the mobile number and confirmed it with a code.
+> Opened the customer; Entered the new mobile number; Sent the code; Entered the code; Saved
+- customer mobile number wrong
+- how to update phone number of customer
+- mobile number change not saving
+- customer contact details incorrect
+- otp for number change not coming
+? T client has a new sim and we call the old one
+? C digits of telephone are mistyped in profile
+@ Customer complaint | Customer complaint | Entered the cause and the solution, then closed the complaint.
+> Opened the complaint; Saw that the cause was empty; Entered cause and solution; Closed the complaint
+- complaint not getting closed
+- customer complaint pending
+- complaint closing remarks mandatory
+- complaint status still open
+- escalated complaint cannot close
+? T client is happy now but his grievance remains in the list
+? C remark field stops me from finishing the grievance
+@ Day closing | Day closing | Posted the open receipt and closed the day.
+> Opened day closing; Read the message open receipts; Found one receipt in draft; Posted it; Closed the day
+- day closing not happening
+- day end error open receipt
+- unable to close the day
+- day close pending from yesterday
+- cashier closing blocked by draft receipt
+? T evening finish does not go because a slip is not final
+? C cannot end today as one collection is unfinished
+@ Day closing | Day closing | Found the cash expense that was not entered and closed the day without a difference.
+> Opened day closing; Saw a difference in cash; Counted the cash; Found an expense that was not entered; Entered it; Closed the day
+- cash difference in day closing
+- cash not matching with system
+- counter cash short in day end
+- excess cash showing at closing
+- cash and report total different
+? T money in drawer is less than on screen
+? C counted notes and computer figure do not agree
+@ Credit customer | Credit customer | Asked the accounts team to raise the credit limit and made the invoice.
+> Opened the credit customer; Saw that the limit is used; Asked the accounts team; Saw the new limit; Made the invoice
+- credit limit exceeded for company
+- credit bill not possible limit over
+- fleet customer credit blocked
+- credit invoice not saving outstanding high
+- increase credit limit of customer
+? T company cars cannot be billed on account any more
+? C taxi firm has too much unpaid so system stops the bill
+@ Login / access | Login | Waited 15 minutes and then reset the password one time.
+> Saw that the user is locked; Waited 15 minutes; Selected Forgot password; Entered the new password; Logged in
+- user id locked
+- login blocked after wrong password
+- account locked too many attempts
+- cannot login user is locked
+- password wrong three times now blocked
+? T typed secret word wrongly many times and now shut out
+? C my entry to software is stopped after some tries
+@ Login / access | Login | Corrected the email address of the user, so that the reset message arrived.
+> Opened the user; Saw the old email address; Corrected it; Sent the reset message again; The user set a new password
+- password reset link not coming
+- forgot password mail not received
+- reset otp not coming on mobile
+- password reset email going to old id
+- unable to reset password no message
+? T asked for new secret word but no mail arrives
+? C code for making a fresh password never reaches me
+@ Login / access | Login | Ended the old session of the user and logged in again.
+> Saw the message already logged in; Opened active sessions; Ended the old session; Logged in again
+- user already logged in message
+- session active on other computer
+- login not allowed already in use
+- logout automatically again and again
+- session expired error every few minutes
+? T it says i am working on another machine but i am not
+? C system throws me out all the time
+@ User role | User role | Gave the user the role service advisor, so that the menu was visible.
+> Opened the user; Saw that no role was assigned; Assigned the role service advisor; The user logged in again
+- menu not showing for new user
+- job card menu missing after login
+- access denied error on screen
+- new employee has no rights
+- screen not visible for advisor
+? T joined yesterday and i see an empty page
+? C you are not permitted message when opening billing
+@ User role | User role | Moved the user to the new branch.
+> Opened the user; Saw the old branch; Selected the new branch; Saved; The user logged in again
+- user branch change
+- transferred employee seeing old branch
+- login opens wrong branch
+- branch not available for user
+- need access to second branch
+? T i was shifted to city workshop and still get data of old place
+? C other location is not in my list after login
+@ Reports | Reports | Selected a shorter time and exported the report.
+> Opened the report; Saw that it does not finish; Selected one month instead of one year; Exported it to Excel
+- report not opening
+- report taking too much time
+- excel export not working
+- report download stuck
+- blank page when opening monthly report
+? T yearly figures never load
+? C cannot get the list out into a sheet

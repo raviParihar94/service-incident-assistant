@@ -12,7 +12,7 @@ A chat assistant that helps vehicle service centre staff fix common software pro
 
 - Understands short, misspelled messages in broken English, using error codes, similar spelling and similar meaning
 - Guides the user through an approved fix and asks what happened after each step
-- Writes the support ticket, with the steps already tried, when the fix does not help
+- Asks the user to raise a ticket when the fix does not help, and offers a text for it with the steps already tried. It never raises a ticket itself
 - Shows how similar incidents were solved before, step by step
 - Shows the support team its most frequent problems, so they know which fix to write next
 - Imports past incidents from Excel, checks every row and hides personal data
@@ -23,14 +23,15 @@ A chat assistant that helps vehicle service centre staff fix common software pro
 | Document | What you will find |
 |---|---|
 | [Architecture](docs/architecture.md) | Constraints, components, the path of a message, failure handling, known limits |
-| [Decisions](docs/decisions/) | Five choices with the options, the evidence and the cost |
+| [Decisions](docs/decisions/) | Six choices with the options, the evidence and the cost |
 | [Evaluation](docs/evaluation.md) | What was measured, including an improvement that turned out not to be one |
 | [Guide](docs/guide.md) | Installation, use, troubleshooting and developer notes |
 
-## Two results worth knowing
+## Three results worth knowing
 
-1. **Search was not the weak part.** The right type is in the top 3 for all 65 test questions, but strict rules after the search hid it from users. Changing only the rules raised useful answers from 17 to 30 of 30.
-2. **A language model was not better at choosing the problem.** It was better at noticing questions that do not belong here.
+1. **A hard test changed the picture.** Counting only the type, the search looked almost perfect. Counting the same problem, with questions in other words, the first incident was right for 37%. Searching the solution and the steps too raised it to 47%, and a better embedding model to 59%. One of the first five is now right for 89%, up from 67%.
+2. **Rules after the search hid good results.** The right type is in the top 3 for all 65 test questions, but strict rules hid it from users. Changing only the rules raised useful answers from 17 to 30 of 30.
+3. **A language model was not better at choosing the problem,** and made the order of the incidents worse. It was better at noticing questions that do not belong here.
 
 These come from small, made-up test sets. The [evaluation](docs/evaluation.md) explains the limits.
 
@@ -61,7 +62,7 @@ Open http://127.0.0.1:8080 and sign in as `dealer`, `team` or `approver` with th
 
 On macOS or Linux use `cp` and `./backend/mvnw`.
 
-**Optional AI.** Without it the app uses spelling search only. Install [Ollama](https://ollama.com), run `ollama pull nomic-embed-text` and restart the app.
+**Optional AI.** Without it the app uses spelling search only. Install [Ollama](https://ollama.com), run `ollama pull embeddinggemma` and restart the app.
 
 **Tests:** `.\backend\mvnw.cmd -f backend/pom.xml test` with Docker running, and `npm test` in `frontend`.
 

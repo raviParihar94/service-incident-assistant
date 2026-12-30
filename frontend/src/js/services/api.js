@@ -69,6 +69,8 @@ export const api = {
   checkUpload: (file) => request('POST', '/api/admin/incidents/check', form(file)),
   addUpload: (file, source) => request('POST', `/api/admin/incidents?source=${source}`, form(file)),
 
+  requests: (before) => request('GET', `/api/admin/requests${before ? `?before=${before}` : ''}`),
+
   accuracy: () => request('GET', '/api/admin/accuracy'),
   runAccuracy: () => request('POST', '/api/admin/accuracy'),
 };

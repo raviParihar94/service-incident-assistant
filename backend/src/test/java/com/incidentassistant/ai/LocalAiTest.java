@@ -36,22 +36,7 @@ class LocalAiTest extends ApiTest {
                         broken; // decided on arrival, so a test can switch the AI back on without changing this answer
                 SEEN.add(body);
                 JsonNode in = mapper.readTree(body);
-                Object out;
-                if (x.getRequestURI().getPath().equals("/api/embed")) {
-                    List<float[]> vectors = new ArrayList<>();
-                    for (JsonNode t : in.get("input"))
-                        vectors.add(vector(t.asString().toLowerCase()));
-                    out = java.util.Map.of("model", "fake", "embeddings", vectors);
-                } else {
-                    if (duringReply != null) duringReply.run();
-                    out = java.util.Map.of(
-                            "model",
-                            "fake",
-                            "done",
-                            true,
-                            "message",
-                            java.util.Map.of("role", "assistant", "content", reply));
-                }
+                Object out = answer(x.getRequestURI().getPath(), in);
                 byte[] bytes = mapper.writeValueAsBytes(out);
                 x.getResponseHeaders().add("Content-Type", "application/json");
                 x.sendResponseHeaders(fail ? 500 : 200, bytes.length);
@@ -66,12 +51,41 @@ class LocalAiTest extends ApiTest {
         }
     }
 
+    static Object answer(String path, JsonNode in) {
+        if (path.equals("/api/embed")) {
+            List<float[]> vectors = new ArrayList<>();
+            for (JsonNode t : in.get("input")) vectors.add(vector(t.asString().toLowerCase()));
+            return java.util.Map.of("model", "fake", "embeddings", vectors, "prompt_eval_count", 7);
+        }
+        if (duringReply != null) duringReply.run();
+        return java.util.Map.of(
+                "prompt_eval_count",
+                20,
+                "eval_count",
+                9,
+                "model",
+                "fake",
+                "done",
+                true,
+                "message",
+                java.util.Map.of("role", "assistant", "content", reply));
+    }
+
     /** "cash paper" gets the same meaning as receipt. Everything else points another way. */
     static float[] vector(String text) {
         var v = new float[768];
+        if (text.contains("faint hint")) { // 0.35 like the rare key
+            v[5] = 0.35f;
+            v[6] = 0.9367f;
+            return v;
+        }
+        if (text.contains("rare key")) {
+            v[5] = 1;
+            return v;
+        }
         if (text.contains("calendar entry")) { // near an appointment, but not sure
-            v[3] = 0.65f;
-            v[4] = 0.76f;
+            v[3] = 0.6f;
+            v[4] = 0.8f;
             return v;
         }
         v[
@@ -79,7 +93,7 @@ class LocalAiTest extends ApiTest {
                         ? 3
                         : text.contains("receipt") && !text.contains("stock") || text.contains("cash paper")
                                 ? 0
-                                : text.contains("search_query") ? 1 : 2] = 1;
+                                : text.contains("query: ") ? 1 : 2] = 1;
         return v;
     }
 
@@ -184,6 +198,43 @@ class LocalAiTest extends ApiTest {
     }
 
     @Test
+    void aRightIncidentIsShownAlsoWhenItIsOnlyALittleAlike() throws InterruptedException {
+        byte[] file = Workbooks.of(
+                Workbooks.HEADINGS,
+                List.of("UP-AI", "Rare key is lost", "Reports", "Closed", "2026-12-01", "Used the rare key."));
+        try {
+            assertThat(upload("approver", "/api/admin/incidents?source=SYNTHETIC", file)
+                            .status())
+                    .isEqualTo(200);
+            waitForTicketVectors();
+            var closest = ask("dealer", "faint hint").body().get("matches");
+            assertThat(closest.size()).isEqualTo(1);
+            assertThat(closest.get(0).get("similarity").asInt()).isEqualTo(35);
+        } finally {
+            jdbc.sql("delete from tickets where ticket_no = 'UP-AI'").update();
+        }
+    }
+
+    /** The title says nothing about it, only the solution does. */
+    @Test
+    void anIncidentIsFoundByItsSolution() throws InterruptedException {
+        byte[] file = Workbooks.of(
+                Workbooks.HEADINGS,
+                List.of("UP-AI", "Screen does not open", "Reports", "Closed", "2026-12-01", "Used the rare key."));
+        try {
+            assertThat(upload("approver", "/api/admin/incidents?source=SYNTHETIC", file)
+                            .status())
+                    .isEqualTo(200);
+            waitForTicketVectors();
+            var closest = ask("dealer", "rare key vanished").body().get("matches");
+            assertThat(closest.size()).isEqualTo(1);
+            assertThat(closest.get(0).get("ticketNo").asString()).isEqualTo("UP-AI");
+        } finally {
+            jdbc.sql("delete from tickets where ticket_no = 'UP-AI'").update();
+        }
+    }
+
+    @Test
     void uploadedIncidentsReachMeaningSearchWithoutRestart() throws InterruptedException {
         waitForTicketVectors();
         byte[] file = Workbooks.of(
@@ -223,8 +274,8 @@ class LocalAiTest extends ApiTest {
 
     /** After a failure the app encodes again when the next unclear question arrives, so waiting alone is not enough. */
     void waitForTicketVectors() throws InterruptedException {
-        String missing = "select count(*) from tickets t where not exists (select 1 from phrase_vectors v where "
-                + "v.phrase = t.clean_text)";
+        String missing = "select count(*) from tickets t where 2 > (select count(*) from phrase_vectors v"
+                + " where v.phrase in (t.clean_text, t.full_text)) and t.full_text is distinct from t.clean_text";
         for (int i = 0; i < 100 && jdbc.sql(missing).query(Integer.class).single() > 0; i++) {
             if (i % 10 == 0) ask("dealer", "qwxz vvkk");
             Thread.sleep(100);
@@ -278,11 +329,11 @@ class LocalAiTest extends ApiTest {
     void aiDoesNotWriteAnythingUnlessItIsSwitchedOn() {
         String url = "http://127.0.0.1:" + OLLAMA.getAddress().getPort();
         var settings = new AiSettings(true, false, url, "e", "c", java.time.Duration.ZERO);
-        var ollama = new OllamaClient(settings);
+        var ollama = new OllamaClient(settings, call -> {});
         assertThat(new OllamaStepRewriter(ollama, settings).rewrite("Open the bill.", "Read it.", null))
                 .isEmpty();
         assertThat(SEEN).noneMatch(request -> request.contains("\"messages\""));
-        assertThat(new OllamaMeaningEncoder(ollama, settings).encodeQuestion("hello"))
+        assertThat(new OllamaMeaningEncoder(ollama, settings, call -> {}).encodeQuestion("hello"))
                 .isPresent();
     }
 
@@ -296,6 +347,43 @@ class LocalAiTest extends ApiTest {
                         .get("kind")
                         .asString())
                 .isEqualTo("STEP");
+    }
+
+    private JsonNode newestLogged() {
+        return call("team", HttpMethod.GET, "/api/admin/requests", null)
+                .body()
+                .get("requests")
+                .get(0);
+    }
+
+    @Test
+    void tokensOfEveryAiCallAreInTheRequestLog() {
+        String text = "cash paper vanished " + System.nanoTime();
+        ask("dealer", text);
+        JsonNode first = newestLogged();
+        assertThat(first.get("inputTokens").asInt()).isEqualTo(7);
+        assertThat(first.get("outputTokens").asInt()).isZero();
+        assertThat(first.get("aiCalls").get(0).get("purpose").asString()).isEqualTo("QUESTION");
+        ask("dealer", text);
+        assertThat(newestLogged().get("inputTokens").asInt()).isZero();
+        assertThat(newestLogged().get("aiCalls").get(0).get("remembered").asBoolean())
+                .isTrue();
+    }
+
+    @Test
+    void simplerWordsAreLoggedWithInputAndOutputTokens() {
+        explain(explained());
+        assertThat(newestLogged().get("input").asString()).isEqualTo("SIMPLER_WORDS");
+        assertThat(newestLogged().get("inputTokens").asInt()).isEqualTo(20);
+        assertThat(newestLogged().get("outputTokens").asInt()).isEqualTo(9);
+        assertThat(newestLogged().get("answer").asString()).isEqualTo(reply);
+    }
+
+    @Test
+    void aFailedAiCallIsVisibleInTheLog() {
+        broken = true;
+        ask("dealer", "cash paper vanished " + System.nanoTime());
+        assertThat(newestLogged().get("aiCalls").get(0).get("ok").asBoolean()).isFalse();
     }
 
     @Test

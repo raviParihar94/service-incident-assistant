@@ -80,9 +80,9 @@ A link such as `http://127.0.0.1:8080/?screen=BIL-01` opens the chat for one scr
 | The user types | The bot |
 |---|---|
 | "now coming properly" | Closes the chat as solved |
-| "still same problem", "yes same problem" | Goes on to the next step or writes the ticket |
+| "still same problem", "yes same problem" | Goes on to the next step, or asks the user to raise a ticket |
 | "previous step" | Shows the step before and forgets its answer |
-| "i want talk support person" | Writes the ticket for the support team |
+| "i want talk support person" | Asks the user to raise a ticket, and offers a text for it |
 | Another problem | Starts it. If it has no approved fix, asks first |
 | Anything that is not clear, such as "done" | Asks again |
 
@@ -97,6 +97,15 @@ A link such as `http://127.0.0.1:8080/?screen=BIL-01` opens the chat for one scr
 | An insult and a problem | Helps. The insult is not stored |
 
 A running fix stays open. The words are in `MessageGuard`, the answers in `Concern`.
+
+### See every request
+
+`team` and `approver` find the page **Requests**. For each message it shows the question, the answer, the time and the AI tokens. Open a row to see the decision, the options, the five closest incidents with their similarity, and every call to the AI.
+
+- Tokens come from Ollama itself. Without `simple-words` the AI only reads, so there are no output tokens.
+- "0 AI tokens, answer remembered": the same question was asked shortly before.
+- "AI tokens in the background": reading incidents, checking the accuracy or opening a chat.
+- The log is in the tables `request_log` and `ai_calls`. It is never deleted automatically. A deleted chat takes its entries with it.
 
 ### Import past incidents from Excel
 
@@ -121,7 +130,7 @@ The app works without it, but understands fewer ways of describing a problem.
 
 ```powershell
 winget install Ollama.Ollama
-ollama pull nomic-embed-text
+ollama pull embeddinggemma
 ```
 
 Open a new PowerShell window between the two commands, and restart the app after them. To switch the AI off, add `AI_ENABLED=false` to `.env`.
@@ -154,6 +163,8 @@ Open a new PowerShell window between the two commands, and restart the app after
 | `styles` | Colours and sizes are in `tokens.css` |
 
 **Changing the search.** Measure with `.\backend\mvnw.cmd -f backend/pom.xml test -Dtest=MeasureWithOllama` while Ollama is running. It uses only the `TUNE` questions. Do not use the `CHECK` questions to make changes.
+
+**Practice incidents.** The 505 made-up incidents are in `backend/src/main/resources/practice`. After a change run `node scripts/make-practice-data.mjs`. For real data, keep only `classpath:db/migration` in `spring.flyway.locations`.
 
 **Docker image.** After building the jar, run `docker build -t app .` and then `bash scripts/smoke-test.sh app`. Behind a reverse proxy, set `TRUSTED_PROXIES` to a pattern that matches only the address of the proxy, for example `172\.18\.0\.2`. Without it the app ignores `X-Forwarded-*` headers: redirects do not use HTTPS, and all users share one address for the login limit. The image needs `DB_URL`, `DB_PASSWORD`, the three login passwords, and either `OLLAMA_URL` or `AI_ENABLED=false`.
 

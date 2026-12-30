@@ -26,7 +26,8 @@ import tools.jackson.databind.json.JsonMapper;
             "app.users.dealer.password=t1",
             "app.users.team.password=t2",
             "app.users.approver.password=t3",
-            "app.ai.enabled=false"
+            "app.ai.enabled=false",
+            "spring.flyway.locations=classpath:db/migration,classpath:db/demo"
         })
 @AutoConfigureMockMvc
 public abstract class ApiTest {

@@ -19,7 +19,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
             "app.users.dealer.password=t1",
             "app.users.team.password=t2",
             "app.users.approver.password=t3",
-            "app.ai.enabled=false"
+            "app.ai.enabled=false",
+            "spring.flyway.locations=classpath:db/migration,classpath:db/demo"
         })
 class ForwardedHeaderTest extends ApiTest {
     @LocalServerPort

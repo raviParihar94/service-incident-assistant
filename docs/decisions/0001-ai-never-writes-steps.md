@@ -22,6 +22,6 @@ Option 3. A step reaches a user only if a person with the approver role publishe
 
 ## Cost
 
-- Someone has to write each fix. Without one, the user gets a ticket draft and similar incidents, not steps.
+- Someone has to write each fix. Without one, the user gets similar incidents and the advice to raise a ticket, not steps.
 - The text is less conversational.
 - Coverage grows only as fast as the team approves fixes, so the screen shows the team its most frequent problems first.
