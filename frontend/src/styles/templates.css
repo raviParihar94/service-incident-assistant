@@ -16,3 +16,8 @@
 @media (min-width: 820px) { .result { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
 @media (min-width: 900px) { .two-columns { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
 @media (max-width: 560px) { .hero__tools { justify-content: flex-start; } }
+
+.hero__emergency a {
+  color: inherit;
+  font-weight: 700;
+}

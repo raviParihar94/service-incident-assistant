@@ -14,7 +14,7 @@ const MEANING = {
   6: 'Everybody sees only what their role allows. Phone numbers and similar data are hidden.',
   7: 'Nonsense, attacks and many users at once do not break the app.',
   8: 'The chat keeps working when the AI is switched off or does not answer.',
-  9: 'A message about fire or injury gets safety advice, not software questions.',
+  9: 'A message about fire or injury gets safety advice, not software questions. These ten messages were known when the rules were written. Of 49 new ones, 41 were recognised, so the page always shows the emergency number.',
   10: 'Answers come fast enough for a conversation.',
   11: 'The AI never raises a ticket. It asks the user to do it and says that nothing was sent.',
 };
