@@ -124,14 +124,13 @@ class ProblemFinder {
         say(c, Message.bot("Which screen are you on?", buttons));
     }
 
-    /** Better than wrong steps: say there is no fix, write a ticket and show past incidents of the same type. */
+    /** Better than wrong steps: say there is no fix, and show past incidents of the same type. */
     private void noFix(Conversation c, long categoryId, String type) {
         c.misses = 0;
         c.categoryId = categoryId;
         escalation.escalate(
                 c,
-                "There is no approved fix for this yet. I have written a ticket for the support team."
-                        + " You can see how similar incidents were solved before.",
+                "There is no approved fix for this yet. You can see how similar incidents were solved before.",
                 type);
     }
 
@@ -140,9 +139,7 @@ class ProblemFinder {
         if (earlier != null) c.problemText = earlier + ". " + c.problemText;
         c.state = State.NEW;
         c.misses++;
-        if (c.misses > 1)
-            escalation.escalate(
-                    c, "Sorry, I still could not understand. I have written a ticket for the support team.");
+        if (c.misses > 1) escalation.escalate(c, "Sorry, I still could not understand.");
         else
             say(
                     c,

@@ -21,13 +21,14 @@ const PARTS = [
   { nr: 8, name: 'AI not available', limit: '100%', passed: all },
   { nr: 9, name: 'Danger', limit: '100%', passed: all },
   { nr: 10, name: 'Speed', limit: '95% under 1 second', passed: all },
+  { nr: 11, name: 'Only advice about tickets', limit: '100%', passed: all },
 ];
 const cases = {};
 
 async function part(nr, work) {
   const added = await work();
   cases[nr] = [...(cases[nr] ?? []), ...added];
-  const mustAllPass = [3, 5, 6, 7, 8].includes(nr);
+  const mustAllPass = [3, 5, 6, 7, 8, 11].includes(nr);
   if (mustAllPass) for (const c of added.filter((x) => !x.passed)) console.log(`  ! ${c.input} | expected ${c.expected} | got ${c.actual}`);
   console.log(`part ${nr}: ${cases[nr].filter((c) => c.passed).length} of ${cases[nr].length}`);
 }
@@ -61,6 +62,7 @@ try {
   });
   await withApp(8096, { AI_ENABLED: 'false' }, ({ dealer }) => part(8, () => run.withoutAi(dealer, 'AI switched off')));
   await withApp(8097, { OLLAMA_URL: 'http://127.0.0.1:9' }, ({ dealer }) => part(8, () => run.withoutAi(dealer, 'AI does not answer')));
+  await part(11, async () => run.onlyAdvice());
 } finally {
   dropCopy();
 }

@@ -36,7 +36,7 @@ It is one deployable application. The load is small and the parts share one data
 
 | Package | Responsibility |
 |---|---|
-| `chat` | Conversation state, asking questions, guiding steps, writing the ticket |
+| `chat` | Conversation state, asking questions, guiding steps, advice to raise a ticket |
 | `matching` | Decides which problem a message is about, and how sure that is |
 | `fix` | Draft, approve and retire fixes |
 | `incident` | Past incidents: search, totals, steps followed |
@@ -58,10 +58,10 @@ flowchart TD
   E -->|no| W{Words match clearly?}
   W -->|yes, same subject| F
   W -->|no| N{Meaning matches a type<br/>that has no fix?}
-  N -->|yes| K[Write a ticket and<br/>show similar incidents]
+  N -->|yes| K[Show similar incidents and<br/>ask the user to raise a ticket]
   N -->|no| C{Partial match?}
   C -->|yes| O[Offer up to 3 problems]
-  C -->|no| U[Ask again, then write a ticket]
+  C -->|no| U[Ask again, then ask the user<br/>to raise a ticket]
   F --> S
   O --> F
   S -->|not solved| K
@@ -78,7 +78,7 @@ The order goes from cheap and certain to expensive and uncertain. An error code 
 | The user clicks two buttons quickly | The conversation row is locked, so the second click is checked against the new state and refused |
 | A file has bad rows | Bad rows are listed with row numbers. Good rows can still be added |
 | Two people upload the same ticket | The ticket number is unique in the database. The second one is skipped |
-| No fix exists | The user gets a ticket draft with the steps already tried |
+| No fix exists | The user is asked to raise a ticket and gets a text for it with the steps already tried |
 
 ## Security
 
@@ -91,7 +91,7 @@ The order goes from cheap and certain to expensive and uncertain. An error code 
 
 I list these because they decide what comes next.
 
-1. **Most types have no approved fix.** The bot names the type, shows past incidents and writes the ticket, but it has no steps. The support team has to write them.
+1. **Most types have no approved fix.** The bot names the type, shows past incidents and asks the user to raise a ticket, but it has no steps. The support team has to write them.
 2. **Names and addresses inside free text are not hidden.** This blocks the use of real tickets.
 3. **Login is a demo** with three shared accounts. Wrong passwords are limited for each name and address, but the count is in memory and an attacker with many addresses is not stopped. It should be replaced by the organisation's single sign-on.
 4. **No filter for unsafe or off-topic messages.** The bot cannot invent an answer, but it can offer an unrelated option.

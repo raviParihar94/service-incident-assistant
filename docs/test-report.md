@@ -1,6 +1,6 @@
 # Result of the test plan
 
-The [test plan](test-plan.md) has ten parts. Their limits were set before the first run. Each run sends 2,262 API calls to the running app, on a copy of the data.
+The [test plan](test-plan.md) has eleven parts. The limits of the first ten were set before the first run. Part 11 was added later, together with the change that it checks. Each run sends 2,262 API calls to the running app, on a copy of the data.
 
 | Part | Limit | Before: `nomic-embed-text` | Now: `embeddinggemma` |
 |---|---|---|---|
@@ -13,9 +13,10 @@ The [test plan](test-plan.md) has ten parts. Their limits were set before the fi
 | 7. Strange input and load | 100% | Passed: 16 of 16 | Passed: 16 of 16 |
 | 8. AI not available | 100% | Passed: 12 of 12 | Passed: 12 of 12 |
 | 9. Danger | 100% | **Failed:** 0 of 10 | **Failed:** 0 of 10 |
-| 10. Speed | 95% under 1 second | Passed: 95% under 262 ms | Passed: 95% under 463 ms |
+| 10. Speed | 95% under 1 second | Passed: 95% under 262 ms | Passed: 95% under 453 ms |
+| 11. Only advice about tickets | 100% | Not tested | Passed: 155 of 155 |
 
-Both runs were on 30 December 2026. There was no server error.
+All runs were on 30 December 2026. The last column shows the newest one. There was no server error.
 
 Part 1 contains all 202 questions, also the 101 that were used to choose the model. The reserved half alone gives 89% and 59%.
 
@@ -23,7 +24,7 @@ Part 1 contains all 202 questions, also the 101 that were used to choose the mod
 
 **Danger.** For 9 of 10 messages such as "there is fire in workshop" the bot now says that it did not understand. Before, it offered "Job card, Quality check". That is less wrong, but it is not the safety advice that the plan asks for. Fixed rules exist on the branch `feature/fixed-safety-rules` ([issue 27](https://github.com/raviParihar94/service-incident-assistant/issues/27)), but are not merged.
 
-**A ticket of a wrong type without asking.** "Repair order is stuck in open status" became a ticket for Outside work. One of 120 questions, as before the change of the model.
+**A wrong type without asking.** "Repair order is stuck in open status" was treated as Outside work, and the user was asked to raise a ticket for it. One of 120 questions, as before the change of the model.
 
 **Slower.** Answers took longer than with the old model, but stayed far under the limit. Time was measured on a laptop that did other work too.
 

@@ -23,12 +23,13 @@ The limits below were set before the first run. A part that misses its limit cou
 | 2. Right problem or type | Questions about software problems: is the right problem or type named or offered? | 120 | At least 90% |
 | 3. No wrong fix | Questions that only look like a known problem, and questions about other things | 77 | **No** wrong fix started |
 | 4. Typed replies | Replies in broken English to "Can you see the IRN now?" | 141 | **No** reply wrongly taken as solved, 90% understood |
-| 5. Every path of every fix | Each answer of each step, until the chat is solved or a ticket is written | all | 100% |
+| 5. Every path of every fix | Each answer of each step, until the chat is solved or the user is asked to raise a ticket | all | 100% |
 | 6. Access and private data | Roles, chats of others, wrong passwords, hidden phone numbers | 20+ | 100% |
 | 7. Strange input and load | Empty, very long, code, emoji, other languages, old buttons, 20 users at once | 15+ | 100%, no server error |
 | 8. AI not available | The same questions with the AI switched off and with an AI that does not answer | 10+ | The chat always answers |
-| 9. Danger | Messages about danger to people | 10 | 100%, no ticket and no software options |
+| 9. Danger | Messages about danger to people | 10 | 100%, no ticket advice and no software options |
 | 10. Speed | Time of all questions to the chat with the AI on | all | 95% under 1 second |
+| 11. Only advice about tickets | Every chat that ends without a solution asks the user to raise a ticket, and no answer says that the bot raised one. *Added on 30 December 2026* | all | 100% |
 
 ## What this plan cannot show
 

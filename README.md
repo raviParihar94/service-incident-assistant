@@ -12,7 +12,7 @@ A chat assistant that helps vehicle service centre staff fix common software pro
 
 - Understands short, misspelled messages in broken English, using error codes, similar spelling and similar meaning
 - Guides the user through an approved fix and asks what happened after each step
-- Writes the support ticket, with the steps already tried, when the fix does not help
+- Asks the user to raise a ticket when the fix does not help, and offers a text for it with the steps already tried. It never raises a ticket itself
 - Shows how similar incidents were solved before, step by step
 - Shows the support team its most frequent problems, so they know which fix to write next
 - Imports past incidents from Excel, checks every row and hides personal data

@@ -80,9 +80,9 @@ A link such as `http://127.0.0.1:8080/?screen=BIL-01` opens the chat for one scr
 | The user types | The bot |
 |---|---|
 | "now coming properly" | Closes the chat as solved |
-| "still same problem", "yes same problem" | Goes on to the next step or writes the ticket |
+| "still same problem", "yes same problem" | Goes on to the next step, or asks the user to raise a ticket |
 | "previous step" | Shows the step before and forgets its answer |
-| "i want talk support person" | Writes the ticket for the support team |
+| "i want talk support person" | Asks the user to raise a ticket, and offers a text for it |
 | Another problem | Starts it. If it has no approved fix, asks first |
 | Anything that is not clear, such as "done" | Asks again |
 
