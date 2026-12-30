@@ -6,12 +6,14 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
-/** Writes a ticket for the support team when the chat cannot solve the problem, so the user does not type it again. */
+/**
+ * Ends a chat that could not solve the problem. The bot never raises a ticket: it asks the user to do it, and offers a
+ * text for it, so that nothing has to be typed again.
+ */
 @Component
 class Escalation {
-    private static final String SORRY =
-            "Sorry, this needs the support team. I have written the ticket for you, so you do not have "
-                    + "to type it again.";
+    private static final String RAISE_A_TICKET = " Please raise a ticket with the support team."
+            + " Nothing has been sent. You can use the text under this chat for your ticket.";
     private static final String DEFAULT_CHECKLIST = "Screen name, error screenshot";
 
     private final ConversationRepository conversations;
@@ -23,21 +25,24 @@ class Escalation {
     }
 
     void escalate(Conversation c) {
-        escalate(c, SORRY);
+        escalate(c, "Sorry, I could not solve this.");
     }
 
     void escalate(Conversation c, String reason) {
         escalate(c, reason, null);
     }
 
-    /** knownType: used in the ticket when the type is known but there is no fix. */
+    /**
+     * reason: why the chat ends. The advice to raise a ticket always follows. knownType: used in the text when the type
+     * is known but there is no fix.
+     */
     void escalate(Conversation c, String reason, String knownType) {
-        conversations.add(c.id, Message.bot(reason));
-        conversations.add(c.id, Message.draft(ticket(c, currentFix.of(c), knownType)));
+        conversations.add(c.id, Message.bot(reason + RAISE_A_TICKET));
+        conversations.add(c.id, Message.draft(textForTicket(c, currentFix.of(c), knownType)));
         c.state = State.ESCALATED;
     }
 
-    private static String ticket(Conversation c, Optional<Fix> fix, String knownType) {
+    private static String textForTicket(Conversation c, Optional<Fix> fix, String knownType) {
         List<String> lines = new ArrayList<>(List.of("Problem: " + c.problemText));
         if (knownType != null) lines.add("Type: " + knownType);
         fix.ifPresent(f -> {

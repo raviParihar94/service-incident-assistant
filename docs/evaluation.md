@@ -107,7 +107,7 @@ I had expected to need a better model. The cheapest change, a new decision rule,
 
 ### The rule in the app
 
-Types without a fix are now options next to problems with a fix. A ticket is written without asking only if one type is clearly ahead. The limits were chosen on Set 1 and `TUNE`. Old and new app, same questions, same copy of the data:
+Types without a fix are now options next to problems with a fix. The bot goes to one type without asking only if that type is clearly ahead. The limits were chosen on Set 1 and `TUNE`. Old and new app, same questions, same copy of the data:
 
 | | Before | After |
 |---|---|---|

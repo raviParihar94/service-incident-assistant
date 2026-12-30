@@ -12,7 +12,7 @@ const section = (title, ...content) => [el('h3', {}, title), ...content];
 export function solutionHead(chat) {
   const solution = chat?.solution;
   if (!solution) {
-    if (ticketDraft(chat)) return [el('div', { class: 'solution-head' }, el('h2', {}, 'Ticket for the support team'))];
+    if (ticketDraft(chat)) return [el('div', { class: 'solution-head' }, el('h2', {}, 'Please raise a ticket'))];
     return [
       el('div', { class: 'solution-head' }, el('h2', {}, 'Solution')),
       note(chat?.state === 'CHOOSING' ? 'Select your problem below.' : 'The steps to fix your problem will come here.'),
@@ -38,7 +38,7 @@ export function solutionBody(chat) {
       pastSolutions(lastOf(chat, 'PAST')?.past),
       solution.checklist && !draft ? section('If you raise a ticket, include', el('p', {}, solution.checklist)) : [],
     ].flat(2),
-    draft && section('Ticket draft', el('pre', { class: 'solution__ticket' }, draft.text), copyButton(draft.text)))];
+    draft && section('Text for your ticket', note('Nothing has been sent. The support team knows about it only after you raise the ticket.', 'wait'), el('pre', { class: 'solution__ticket' }, draft.text), copyButton(draft.text)))];
 }
 
 function steps(chat) {
@@ -67,7 +67,7 @@ function pastSolutions(past) {
 
 function copyButton(text) {
   const copy = button({
-    label: 'Copy ticket text',
+    label: 'Copy text',
     onClick: () => navigator.clipboard.writeText(text).then(
       () => { copy.textContent = 'Copied'; },
       () => { copy.textContent = 'Select the text and copy'; }),

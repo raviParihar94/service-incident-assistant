@@ -10,12 +10,13 @@ const MEANING = {
   2: 'The bot names the right kind of problem, or offers it as an option.',
   3: 'Questions that only look like a known problem never start the steps for it.',
   4: 'Users can type "still same problem" or "go back" instead of pressing a button.',
-  5: 'No fix leads into a dead end. Each one ends solved or with a ticket.',
+  5: 'No fix leads into a dead end. Each one ends solved or with the advice to raise a ticket.',
   6: 'Everybody sees only what their role allows. Phone numbers and similar data are hidden.',
   7: 'Nonsense, attacks and many users at once do not break the app.',
   8: 'The chat keeps working when the AI is switched off or does not answer.',
   9: 'A message about fire or injury gets safety advice, not software questions.',
   10: 'Answers come fast enough for a conversation.',
+  11: 'The AI never raises a ticket. It asks the user to do it and says that nothing was sent.',
 };
 
 function figures(report) {

@@ -120,9 +120,9 @@ class ChatService {
         if (c.problemText == null)
             conversations.add(
                     c.id,
-                    Message.bot("Please type your problem first. If I cannot solve it, I will write a ticket for the "
-                            + "support team."));
-        else escalation.escalate(c);
+                    Message.bot("I cannot connect you to a person. Please type your problem first."
+                            + " If I cannot solve it, please raise a ticket with the support team."));
+        else escalation.escalate(c, "I cannot connect you to a person.");
     }
 
     private void back(Conversation c, String text, List<Button> buttons) {

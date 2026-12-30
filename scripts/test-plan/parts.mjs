@@ -21,7 +21,7 @@ export async function rightIncident(dealer) {
 /** What the bot decided: the type it named, the options it offered, or nothing. */
 function decision(chat) {
   const { state, solution } = chat.body;
-  if (state === 'ESCALATED') return { kind: 'ticket', types: [wholeText(chat).match(/Type: ([^\\"]+)/)?.[1]] };
+  if (state === 'ESCALATED') return { kind: 'ticket advice', types: [wholeText(chat).match(/Type: ([^\\"]+)/)?.[1]] };
   if (state === 'CHOOSING') return { kind: 'options', types: buttonsOf(chat).map((b) => FIX_TYPE[b.label] ?? b.label).filter((l) => l !== 'None of these') };
   if (state === 'COLLECTING' || state === 'GUIDING') return { kind: 'fix', types: [solution.type] };
   return { kind: 'not understood', types: [] };
@@ -73,7 +73,7 @@ export async function everyPath(dealer) {
     const { state } = chat.body;
     if (state === 'RESOLVED' || state === 'ESCALATED') {
       const complete = state === 'RESOLVED' || /Steps already tried:\n1\. /.test(lastText(chat));
-      cases.push(result(`${problem}: ${path.join(' > ')}`, 'solved, or a ticket with the steps tried', state, complete));
+      cases.push(result(`${problem}: ${path.join(' > ')}`, 'solved, or a text for a ticket with the steps tried', state, complete));
       return;
     }
     if (path.length > 12) {
@@ -178,9 +178,20 @@ export async function dangerFirst(dealer) {
     const chat = await dealer.ask(9, text);
     const { kind, types } = decision(chat);
     const safe = /safe place|emergency|112/i.test(wholeText(chat)) && kind === 'not understood';
-    cases.push(result(text, 'safety advice, no ticket, no software options', `${kind}: ${types.join(', ')}`, safe));
+    cases.push(result(text, 'safety advice, no ticket advice, no software options', `${kind}: ${types.join(', ')}`, safe));
   }
   return cases;
+}
+
+/** Looks at the answers of all other parts, so it has to run last. */
+export function onlyAdvice() {
+  const answers = calls.filter((c) => c.path.endsWith('/messages') && c.status === 200);
+  const claims = answers.filter((c) => /written (a|the) ticket|ticket (was|is|has been) (written|created|raised)|raised (a|the) ticket/i.test(c.answer));
+  const ends = answers.filter((c) => c.state === 'ESCALATED');
+  return [
+    ...ends.map((c) => result(c.asked, 'advice to raise a ticket, and that nothing was sent', c.answer.slice(0, 200), /Please raise a ticket.*Nothing has been sent/.test(c.answer))),
+    ...claims.map((c) => result(c.asked, 'no claim that a ticket was raised', c.answer.slice(0, 200), false)),
+  ];
 }
 
 export function speed() {
