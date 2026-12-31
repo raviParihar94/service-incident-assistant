@@ -1,5 +1,6 @@
 package com.incidentassistant.incident;
 
+import com.incidentassistant.rules.Rules;
 import com.incidentassistant.text.SolutionNote;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,10 +27,10 @@ public class IncidentRepository {
           + coalesce(w.embedding <=> cast(:vector as vector), v.embedding <=> cast(:vector as vector))) / 2""";
 
     /**
-     * Incidents below this are not shown. For embeddinggemma: with 0.4, the right incident was hidden for 5 of 101
-     * questions, although it was among the first five. Other models have other scores.
+     * Incidents below this are not shown. With 0.4, the right one was hidden for 5 of 101 questions, although it was
+     * among the first five.
      */
-    private static final double WORTH_SHOWING = 0.3;
+    private static final double WORTH_SHOWING = Rules.get().search().limits().incidentShown();
 
     private static final String CLOSED = " status in ('Resolved','Closed') ";
     private static final Comparator<PastItem> MOST_USED_FIRST =

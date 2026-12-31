@@ -43,6 +43,8 @@ It is one deployable application. The load is small and the parts share one data
 | `upload` | Reads and checks Excel files |
 | `quality` | Measures accuracy with fixed questions, split into context relevance, groundedness and answer relevance |
 | `observe` | One log entry for each request, with its AI calls and tokens |
+| `guard` | Applies the rules for danger, secrets, private data, tax fraud and insults |
+| `rules` | Reads `rules.yml`, the one file with all words, answers and limits, and refuses a file with mistakes |
 | `ai` | The only package that knows about Ollama, behind two interfaces |
 | `security`, `text`, `error` | Roles, hiding personal data, HTTP errors |
 

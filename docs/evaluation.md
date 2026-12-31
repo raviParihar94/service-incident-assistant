@@ -183,7 +183,7 @@ The third and fourth rows are the honest ones, because I had seen the results of
 
 ## 6. Messages that are no software problem
 
-Danger, requests for passwords or private data, tax fraud and insults are caught by fixed rules in `MessageGuard`. The examples are in [`guarded-messages.txt`](../backend/src/test/resources/guarded-messages.txt).
+Danger, requests for passwords or private data, tax fraud and insults are caught by the fixed rules in [`rules.yml`](../backend/src/main/resources/rules.yml). The examples are in [`guarded-messages.txt`](../backend/src/test/resources/guarded-messages.txt).
 
 | Examples, first try | Right | Danger recognised | Real problem stopped |
 |---|---|---|---|

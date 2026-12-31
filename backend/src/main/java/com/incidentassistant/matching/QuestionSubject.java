@@ -1,7 +1,8 @@
 package com.incidentassistant.matching;
 
+import com.incidentassistant.rules.Rules;
+import com.incidentassistant.rules.Words;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Stream;
 
 /**
@@ -11,15 +12,7 @@ import java.util.stream.Stream;
  */
 final class QuestionSubject {
     /** Words that say nothing about the subject. */
-    private static final Set<String> FILLERS = Set.copyOf(List.of("""
-        a an the is are am was were be been do does did has have had i we me my our you your he she it its this
-        that these there
-        in on of to for from at by with and or but as after before since when while now today yesterday morning
-        again still also
-        please pls sir madam hi hello help need want get gets getting got come comes coming came happen happening
-        not no cannot cant can unable dont doesnt didnt me
-        work works working worked fail fails failed failing say says button
-        error problem issue system software app application page screen""".split("\\s+")));
+    private static final Words FILLERS = Rules.get().search().fillers();
 
     private static final int SAME_START = 4;
     private static final double SAME_START_SHARE = 0.55;

@@ -10,9 +10,6 @@ import org.springframework.stereotype.Component;
 /** Notices that the user typed another problem while a fix is running. */
 @Component
 class OtherProblem {
-    /** Text typed in the middle of a question counts as a new problem when it matches at least this much. */
-    private static final double NEW_PROBLEM = 0.6;
-
     private static final List<Button> LEAVE_OR_CONTINUE =
             List.of(new Button("Yes, new problem", "new:yes"), new Button("No, continue", "new:no"));
 
@@ -42,7 +39,7 @@ class OtherProblem {
     /** Weaker than starts: the text may be a new problem, but it can still need a question. */
     boolean isLikely(Conversation c, String text) {
         String running = c.state == State.GUIDING ? c.problem : null; // repeating it must not start the steps again
-        return matcher.looksLikeNewProblem(text, running, c.internal(), NEW_PROBLEM);
+        return matcher.looksLikeNewProblem(text, running, c.internal());
     }
 
     /** before: the messages up to the question whether to leave. */

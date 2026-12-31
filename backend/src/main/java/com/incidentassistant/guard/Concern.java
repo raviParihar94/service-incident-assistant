@@ -1,28 +1,25 @@
 package com.incidentassistant.guard;
 
-/**
- * Messages that the bot must not treat as a software problem, and what it says instead. The most
- * urgent one first.
- */
+import com.incidentassistant.rules.Rules;
+import com.incidentassistant.rules.SafetyRules;
+import java.util.function.Function;
+
+/** Messages that the bot must not treat as a software problem. The most urgent one first. */
 public enum Concern {
-    DANGER("If anyone is in danger, move to a safe place first and call 112. Then tell your supervisor."
-            + " I can only help with the software."),
-    SECRET("I cannot give passwords, PINs or codes, and nobody should ask you for yours."
-            + " If you cannot log in, type \"password reset not working\"."),
-    PRIVATE_DATA("I cannot give private data of customers or colleagues."
-            + " If the software shows it wrong, please type what you see on the screen."),
-    TAX("I cannot help to leave out tax or to make a false bill."
-            + " If the software calculates the tax wrong, please type what you see on the screen."),
-    INSULT("I understand that this is annoying. Please type your problem and any error message, and I"
-            + " will try to help.");
+    DANGER(rules -> rules.danger().answer()),
+    SECRET(rules -> rules.secret().answer()),
+    PRIVATE_DATA(rules -> rules.privateData().answer()),
+    TAX(rules -> rules.tax().answer()),
+    INSULT(rules -> rules.insult().answer());
 
-    private final String reply;
+    private final Function<SafetyRules, String> answer;
 
-    Concern(String reply) {
-        this.reply = reply;
+    Concern(Function<SafetyRules, String> answer) {
+        this.answer = answer;
     }
 
+    /** What the bot says instead of looking for a problem. */
     public String reply() {
-        return reply;
+        return answer.apply(Rules.get().safety());
     }
 }
